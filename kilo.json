@@ -1,0 +1,23 @@
+{
+  "model": "qwen-plus",
+  "provider": {
+    "qwen": {
+      "options": {
+        "apiKey": "sk-ab8811608b1e447e8d8ef2db38887dd0",
+        "baseURL": "https://ws-909w02a1h6119sad.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"
+      },
+      "models": {
+        "qwen-plus": {
+          "name": "Qwen Plus"
+        },
+        "qwen-turbo": {
+          "name": "Qwen Turbo"
+        },
+        "qwen-long": {
+          "name": "Qwen Long"
+        }
+      }
+    }
+  },
+  "enabled_providers": ["qwen"]
+}

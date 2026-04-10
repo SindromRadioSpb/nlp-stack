@@ -1,0 +1,101 @@
+# Architecture — Hebrew-first EdTech Platform
+
+## Architecture Decision: Balanced Modernization
+Базовая стратегия: локальный Hebrew-first anchor (морфология/никуд/неоднозначность/объяснения) + controlled cloud escalation для редких/тяжёлых случаев. Цель: предсказуемое качество и управляемые риски (privacy/стоимость/согласованность), при сохранении возможности усиливаться frontier-моделями там, где это даёт измеримый выигрыш.
+
+См. ADR: [ADR-001](ADR/ADR-001-balanced-modernization.md).
+
+## Current State (as-is)
+Фактическое состояние зафиксировано в [docs/GAP_ANALYSIS.md](GAP_ANALYSIS.md) и исходном step-артефакте [gap_analysis.md](../gap_analysis.md):
+- SQL migrations (raw) покрывают 38 таблиц и создаются без Alembic.
+- Есть domain entities/policies, DTO, contracts.
+- Есть частичный infra слой (ORM models, repositories, concrete SQLAlchemyUnitOfWork) в baseline starter pack v0.2.0.
+- Полностью отсутствуют: application layer (config/DI/use-cases), API layer (FastAPI routes/auth), NLP/AI adapters runtime (`ai/`, `document_pipeline/`).
+
+## Target State (14 logical services)
+Ниже границы логических сервисов. На старте они могут жить в modular monolith, но boundaries должны соблюдаться (responsibility и anti-responsibility).
+
+1. **Identity/Access**
+Responsibility: users/roles/permissions/mode resolution.
+Anti-responsibility: course/content/NLP/ocr.
+2. **Course & Cohort**
+Responsibility: course/module/lesson/cohort/assignments/publish targets.
+Anti-responsibility: morphology/translation/OCR.
+3. **Content Package**
+Responsibility: source documents, packages, text units, package lifecycle.
+Anti-responsibility: linguistic inference beyond storing links.
+4. **Document Pipeline**
+Responsibility: ingest, OCR, layout/reading order, segmentation, parse confidence, tables.
+Anti-responsibility: pedagogy logic, SRS.
+5. **Hebrew NLP Core**
+Responsibility: tokenization/morphology/lemma/nikud/ambiguity artifacts + confidence.
+Anti-responsibility: “LLM as black box без оценок”.
+6. **Bilingual Mediation**
+Responsibility: he↔ru translation, alignment, simplification, RU explanations.
+Anti-responsibility: publish decisions.
+7. **Glossary/Termbase**
+Responsibility: scopes, entries, precedence, provenance, phrase bank.
+Anti-responsibility: silently overriding teacher choices.
+8. **Exercise & Assessment**
+Responsibility: exercise sets/items, grading schema, assessment templates.
+Anti-responsibility: direct NLP implementation.
+9. **Review & Governance**
+Responsibility: queues, review bundles, decisions, gates, audit trail, version compare.
+Anti-responsibility: bypassing human approval for publish.
+10. **Learning State/SRS**
+Responsibility: learning events/state, SRS queue, next action.
+Anti-responsibility: content authoring.
+11. **Retrieval/Search**
+Responsibility: indexing, query, rerank, traces, citations/faithfulness hooks.
+Anti-responsibility: changing truth of content.
+12. **Speech**
+Responsibility: TTS/STT/pronunciation support.
+Anti-responsibility: core content lifecycle.
+13. **Evaluation/Observability**
+Responsibility: golden sets, regression gates, metrics, provider logs, dashboards.
+Anti-responsibility: subjective “качество на глаз”.
+14. **AI Provider Router**
+Responsibility: policy-based routing, quotas/cost, fallbacks, logging.
+Anti-responsibility: direct model calls bypassing router/logs.
+
+## Layered Architecture
+### Presentation
+FastAPI routes (и будущий frontend) как boundary layer. Валидация входа, auth, DTO.
+
+### Application
+Services + use-cases. Оркестрация workflows, транзакционные границы (UoW), enforcement policies.
+
+### Domain
+Entities, policies, events. Hebrew-first инварианты (review gate, ambiguity rules, glossary precedence).
+
+### Infrastructure
+DB (SQLAlchemy models, repositories, migrations), external adapters (OCR/NLP/LLM/speech), observability.
+
+## Data Flow (3 core flows)
+### Document ingest flow (Teacher)
+Import → (OCR/layout/segmentation) → draft package → attach text units → glossary candidates → review bundle → approve → publish.
+
+### Student learning flow
+Open reading workspace → click token → morphology/lemma/nikud/ambiguity → practice (SRS) → learning events → next action.
+
+### Review/publish flow
+Create review bundle → assign → submit decision → write audit events → materialize artifact_version → publish gates.
+
+## Database Schema Overview (by category)
+- Security/users: `organization`, `user_account`, `role`, `user_role`
+- Courses: `course`, `module`, `lesson`, `cohort`, `cohort_member`
+- Content: `source_document`, `document_segment`, `content_package`, `text_unit`
+- Hebrew NLP: `lemma`, `token`, `word_form_analysis`, `diacritized_form`, `ambiguity_flag`
+- Glossary: `glossary_scope`, `glossary_entry`, `phrase_bank_entry`, `term_candidate`
+- Exercises/Review: `exercise_set`, `exercise_item`, `review_bundle`, `review_comment`, `review_decision`, `artifact_version`, `audit_event`
+- Assignments: `assignment`, `submission`
+- Learning state: `learning_state`, `learning_event`, `srs_card`
+- Search/traces: `search_index_job`, `retrieval_trace`
+- Eval/provider logs: `evaluation_run`, `provider_invocation_log`
+
+## Hebrew-First Architecture Layer
+Hebrew-first требования реализуются не “в UI тексте”, а системно:
+- Нормализация/рендеринг: стабильные RTL/LTR split panes, safe Unicode normalization (без потери никуд).
+- Морфология/никуд/омография: отдельный service boundary + confidence artifacts + review workflow для low-confidence.
+- Quality gates: morphology/nikud gate, OCR reading-order gate, glossary consistency gate, bilingual alignment gate, retrieval faithfulness gate.
+
