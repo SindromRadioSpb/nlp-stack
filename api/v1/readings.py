@@ -6,9 +6,10 @@ from pydantic import BaseModel
 from api.v1.dependencies import require_actor_id
 from app.container import get_container
 from app.dto.content import ContentPackageDTO, TextUnitDTO
-from app.dto.learning import LearningStateDTO
+from app.dto.learning import LearningEventDTO, LearningStateDTO
 from app.dto.nlp import HebrewAnalysisResultDTO
 from app.services.content_package_service import ContentPackageService
+from app.services.learning_state_service import LearningStateService
 
 
 router = APIRouter()
@@ -23,6 +24,10 @@ class ReadingProgressRequest(BaseModel):
 
 def get_content_package_service() -> ContentPackageService:
     return get_container().content_package_service()
+
+
+def get_learning_state_service() -> LearningStateService:
+    return get_container().learning_state_service()
 
 
 @router.get("/{package_id}", response_model=ContentPackageDTO)
@@ -74,7 +79,7 @@ async def update_reading_progress(
     package_id: str,
     request: ReadingProgressRequest,
     actor_id: str = Depends(require_actor_id),
-    service: ContentPackageService = Depends(get_content_package_service),
+    service: LearningStateService = Depends(get_learning_state_service),
 ) -> LearningStateDTO:
     if actor_id != request.learner_id:
         raise HTTPException(
@@ -83,7 +88,7 @@ async def update_reading_progress(
         )
     try:
         return await service.update_progress(
-            package_id,
+            package_id=package_id,
             learner_id=request.learner_id,
             completion_percent=request.completion_percent,
             current_text_unit_id=request.current_text_unit_id,
@@ -91,3 +96,43 @@ async def update_reading_progress(
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/{package_id}/progress", response_model=LearningStateDTO)
+async def get_reading_progress(
+    package_id: str,
+    learner_id: str = Query(..., min_length=1),
+    actor_id: str = Depends(require_actor_id),
+    service: LearningStateService = Depends(get_learning_state_service),
+) -> LearningStateDTO:
+    if actor_id != learner_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Actor cannot read another learner progress.",
+        )
+    state = await service.get_state(learner_id=learner_id, package_id=package_id)
+    if state is None:
+        raise HTTPException(status_code=404, detail="Learning state not found.")
+    return state
+
+
+@router.get("/{package_id}/events", response_model=list[LearningEventDTO])
+async def get_reading_events(
+    package_id: str,
+    learner_id: str = Query(..., min_length=1),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
+    actor_id: str = Depends(require_actor_id),
+    service: LearningStateService = Depends(get_learning_state_service),
+) -> list[LearningEventDTO]:
+    if actor_id != learner_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Actor cannot read another learner events.",
+        )
+    return await service.list_events(
+        learner_id=learner_id,
+        package_id=package_id,
+        limit=limit,
+        skip=skip,
+    )

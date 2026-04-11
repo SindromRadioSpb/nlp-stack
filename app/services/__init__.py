@@ -2,6 +2,7 @@ from app.services.assignment_service import AssignmentService
 from app.services.content_package_service import ContentPackageService
 from app.services.course_service import CourseDTO, CourseService
 from app.services.glossary_service import GlossaryService
+from app.services.learning_state_service import LearningStateService
 from app.services.review_service import ReviewService
 
 __all__ = [
@@ -10,5 +11,6 @@ __all__ = [
     "CourseDTO",
     "CourseService",
     "GlossaryService",
+    "LearningStateService",
     "ReviewService",
 ]

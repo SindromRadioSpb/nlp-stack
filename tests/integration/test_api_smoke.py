@@ -62,6 +62,14 @@ async def _seed_api_baseline() -> dict[str, str]:
             locale="ru",
             is_active=True,
         )
+        learner = await uow.users.create(
+            user_id="learner-api",
+            organization_id=organization.organization_id,
+            email="learner-api@example.com",
+            display_name="Learner API",
+            locale="ru",
+            is_active=True,
+        )
         course = await uow.courses.create(
             course_id="course-api",
             organization_id=organization.organization_id,
@@ -110,6 +118,7 @@ async def _seed_api_baseline() -> dict[str, str]:
         return {
             "organization_id": organization.organization_id,
             "teacher_id": teacher.user_id,
+            "learner_id": learner.user_id,
             "lesson_id": lesson.lesson_id,
             "cohort_id": cohort.cohort_id,
             "source_document_id": source_document.document_id,
@@ -346,6 +355,37 @@ async def test_api_end_to_end_smoke(api_client: AsyncClient) -> None:
     )
     assert units_response.status_code == 200
     assert len(units_response.json()) == 1
+
+    progress_update_response = await api_client.post(
+        f"/api/v1/readings/{package['package_id']}/progress",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        json={
+            "learner_id": seeded["learner_id"],
+            "completion_percent": 35,
+            "current_text_unit_id": "unit-api-1",
+            "next_recommended_action": "continue_reading",
+        },
+    )
+    assert progress_update_response.status_code == 200
+    assert progress_update_response.json()["completion_percent"] == 35
+
+    progress_state_response = await api_client.get(
+        f"/api/v1/readings/{package['package_id']}/progress",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        params={"learner_id": seeded["learner_id"]},
+    )
+    assert progress_state_response.status_code == 200
+    assert progress_state_response.json()["current_text_unit_id"] == "unit-api-1"
+
+    events_response = await api_client.get(
+        f"/api/v1/readings/{package['package_id']}/events",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        params={"learner_id": seeded["learner_id"]},
+    )
+    assert events_response.status_code == 200
+    assert any(
+        item["event_type"] == "progress_updated" for item in events_response.json()
+    )
 
     review_bundle_response = await api_client.post(
         "/api/v1/review/bundles",

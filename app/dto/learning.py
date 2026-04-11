@@ -11,3 +11,11 @@ class LearningStateDTO(DTOModel):
     weak_spots_json: list
     next_recommended_action: str | None = None
     last_seen_at: str | None = None
+
+
+class LearningEventDTO(DTOModel):
+    learning_event_id: str
+    learner_id: str
+    package_id: str | None = None
+    event_type: str
+    event_payload: dict

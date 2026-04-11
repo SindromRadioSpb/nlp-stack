@@ -8,6 +8,7 @@ from app.services import (
     ContentPackageService,
     CourseService,
     GlossaryService,
+    LearningStateService,
     ReviewService,
 )
 from infra.db.session import build_async_engine, build_async_session_factory
@@ -48,6 +49,10 @@ class Container(containers.DeclarativeContainer):
     )
     course_service = providers.Factory(
         CourseService,
+        session_factory=session_factory,
+    )
+    learning_state_service = providers.Factory(
+        LearningStateService,
         session_factory=session_factory,
     )
 
