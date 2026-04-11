@@ -51,3 +51,10 @@ class ContentPackageDTO(DTOModel):
     review_state: str
     current_version_id: str | None = None
     created_by: str
+
+
+class PackageAuthoringContextDTO(DTOModel):
+    package: ContentPackageDTO
+    source_ingestion_state: str | None = None
+    glossary_readiness: dict[str, int]
+    assignment_publish_prerequisites: dict[str, bool]

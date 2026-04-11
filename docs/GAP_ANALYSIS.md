@@ -28,7 +28,7 @@
 
 Planning note:
 - **Strategic level:** service completeness остаётся незавершённым направлением до закрытия полного EP-002/EP-005 scope.
-- **Immediate execution level:** после trust/perf hardening тактический фокус временно смещён на bootstrap/migration re-check и UI/API alignment verification.
+- **Immediate execution level:** после закрытия teacher/reviewer payload alignment verification фокус смещён на Student Reading Workspace vertical slice и вход в EP-005/PATCH-032.
 
 ## Layer Readiness (from report)
 | Layer | Readiness | Notes |
@@ -46,8 +46,8 @@ Planning note:
 | Priority | Work item | Why now |
 |---|---|---|
 | Urgent | Service completeness (`learning_state`, `analytics`, deeper orchestration) | runnable shell уже есть, следующий реальный риск теперь в неполном application layer |
-| Urgent | Re-check bootstrap/Alembic hardening under EP-012 | после серии миграций и новых индексов нужно удержать repeatable migration discipline |
-| Important | Continue UI/API payload alignment under EP-013 | после trust/perf hardening нужно подтвердить соответствие backend behaviour workspace contracts |
+| Urgent | EP-005 / PATCH-032 (SRS queue + repeatable next-action loop) | после trust-layer и verified workspace alignment главный незакрытый learning-loop gap теперь в SRS baseline |
+| Important | Bootstrap/migration discipline as merge ritual | migration smoke должен выполняться системно, а не выборочно |
 | Important | Extend governance/API regression matrix | после закрытия базового matrix нужна поддержка новых сценариев без drift |
 | Important | Hardening of bootstrap/Alembic workflow | нужно закрепить repeatable startup и migration discipline |
 | Important | UI/UX workspace contracts and payload alignment | нужен отдельный delivery track, чтобы не допустить backend-first drift |

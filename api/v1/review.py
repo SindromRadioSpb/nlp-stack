@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from api.v1.dependencies import ensure_actor_match, require_actor_id
 from app.container import get_container
-from app.dto.review import DiffResultDTO, ReviewBundleDTO
+from app.dto.review import DiffResultDTO, ReviewBundleContextDTO, ReviewBundleDTO
 from app.services.review_service import ReviewService
 
 
@@ -104,6 +104,18 @@ async def submit_decision(
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/bundles/{bundle_id}/context", response_model=ReviewBundleContextDTO)
+async def get_bundle_context(
+    bundle_id: str,
+    _: str = Depends(require_actor_id),
+    service: ReviewService = Depends(get_service),
+) -> ReviewBundleContextDTO:
+    try:
+        return await service.get_bundle_context(bundle_id=bundle_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.post("/diff", response_model=DiffResultDTO)

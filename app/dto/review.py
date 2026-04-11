@@ -28,3 +28,11 @@ class DiffResultDTO(DTOModel):
     left_version_id: str
     right_version_id: str
     changes: dict[str, dict[str, str | None]]
+
+
+class ReviewBundleContextDTO(DTOModel):
+    bundle: ReviewBundleDTO
+    version_lineage: list[str]
+    decision_preconditions: dict[str, bool]
+    latest_decision: str | None = None
+    audit_event_types_recent: list[str]

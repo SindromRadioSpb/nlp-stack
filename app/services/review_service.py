@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from app.dto.review import DiffResultDTO, ReviewBundleDTO
+from app.dto.review import DiffResultDTO, ReviewBundleContextDTO, ReviewBundleDTO
 from infra.db.session import AsyncSessionFactory
 from infra.db.unit_of_work import SQLAlchemyUnitOfWork
 
@@ -65,6 +65,45 @@ class ReviewService:
                 limit=limit,
             )
             return [ReviewBundleDTO.model_validate(row.to_dict()) for row in rows]
+
+    async def get_bundle_context(self, *, bundle_id: str) -> ReviewBundleContextDTO:
+        async with SQLAlchemyUnitOfWork(self._session_factory) as uow:
+            bundle = await uow.review_bundles.get_by_id(bundle_id)
+            if bundle is None:
+                raise LookupError(f"Review bundle {bundle_id} not found.")
+
+            versions = await uow.artifact_versions.get_for_artifact(
+                bundle.artifact_type,
+                bundle.artifact_id,
+                limit=50,
+            )
+            version_lineage = [row.version_id for row in versions]
+
+            latest_decision = await uow.review_decisions.get_latest(bundle_id)
+            audit_events = await uow.audit.get_for_artifact(
+                artifact_type=bundle.artifact_type,
+                artifact_id=bundle.artifact_id,
+                limit=50,
+            )
+
+            decision_preconditions = {
+                "is_open": bundle.status == "open",
+                "has_assignee": bundle.assigned_to is not None,
+                "artifact_is_package": bundle.artifact_type == "package",
+                "has_version_history": bool(version_lineage),
+                "decision_allowed_for_assignee": (
+                    bundle.status == "open" and bundle.assigned_to is not None
+                ),
+            }
+            return ReviewBundleContextDTO(
+                bundle=ReviewBundleDTO.model_validate(bundle.to_dict()),
+                version_lineage=version_lineage,
+                decision_preconditions=decision_preconditions,
+                latest_decision=(
+                    latest_decision.decision if latest_decision is not None else None
+                ),
+                audit_event_types_recent=[row.event_type for row in audit_events],
+            )
 
     async def assign_bundle(
         self,

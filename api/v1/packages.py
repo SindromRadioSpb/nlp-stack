@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from api.v1.dependencies import ensure_actor_match, require_actor_id
 from app.container import get_container
-from app.dto.content import ContentPackageDTO
+from app.dto.content import ContentPackageDTO, PackageAuthoringContextDTO
 from app.services.content_package_service import ContentPackageService
 
 
@@ -85,3 +85,22 @@ async def adapt_package(
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get(
+    "/{package_id}/authoring-context", response_model=PackageAuthoringContextDTO
+)
+async def get_authoring_context(
+    package_id: str,
+    actor_id: str = Depends(require_actor_id),
+    service: ContentPackageService = Depends(get_service),
+) -> PackageAuthoringContextDTO:
+    try:
+        return await service.get_authoring_context(
+            package_id=package_id,
+            actor_id=actor_id,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc

@@ -218,8 +218,12 @@
   runtime покрывает `completion_percent`, `current_text_unit_id`, `next_recommended_action` и actor-boundary checks.
 - `Learning events payload`:
   runtime покрывает `event_type`, `event_payload`, learner/package binding; это база для analytics и SRS evolution.
+- `Teacher authoring context payload`:
+  runtime покрывает `source_ingestion_state`, `glossary_readiness`, `assignment_publish_prerequisites` через dedicated authoring-context endpoint.
+- `Reviewer governance context payload`:
+  runtime покрывает `version_lineage`, `decision_preconditions`, `latest_decision`, `audit_event_types_recent` через dedicated bundle-context endpoint.
 - `Remaining alignment gaps`:
-  advanced provenance/confidence UX surfaces, richer loading/error semantics DTO, и policy-level reviewer context для premium panels остаются следующим шагом.
+  advanced provenance/confidence UX surfaces и richer loading/error semantics DTO остаются следующим шагом.
 
 ## Empty / Loading / Error / Review States Matrix
 | Surface Type | Empty State Requirement | Loading State Requirement | Error State Requirement | Review/Governance Requirement |
@@ -238,6 +242,7 @@
 - Hebrew-first interaction rules
 - execution control integration
 - UI/API alignment framing
+- readiness-gate driven UI delivery planning (vertical slices instead of big-bang frontend)
 
 ### Next Phase
 - P0 workspace implementation surfaces:
@@ -245,6 +250,20 @@
   - Teacher authoring workspace
   - Reviewer/governance workspace
 - behavioural validation of payloads and state transitions
+
+### Vertical Slice Rule
+- UI implementation идёт не “после всего backend” и не “сразу для всех ролей”, а по surface readiness-gates.
+- Первый production slice: Student Reading Workspace (contract + runtime payload support уже подтверждены).
+- Teacher/Reviewer runtime alignment уже закрыт; следующий шаг для них — production shell/components implementation над verified contracts.
+
+### Readiness Gates for Surface Implementation
+| Gate | Requirement |
+|---|---|
+| 1 | Workspace contract documented |
+| 2 | Required payload fields available on runtime boundary |
+| 3 | Empty/loading/error/review semantics documented |
+| 4 | Critical-path behaviour verified (`tested`/`runtime_verified`) |
+| 5 | Migration/perf baseline stable for affected workflows |
 
 ### Later Phases
 - expanded learning/course/admin surfaces

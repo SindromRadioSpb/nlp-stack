@@ -667,6 +667,168 @@ async def test_reading_workspace_payload_alignment_runtime_contract(
 
 
 @pytest.mark.asyncio
+async def test_teacher_authoring_payload_alignment_runtime_contract(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+    await _create_glossary_scope(
+        scope_id="scope-api-teacher",
+        owner_ref_id=seeded["lesson_id"],
+        created_by=seeded["teacher_id"],
+    )
+    package_response = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": seeded["source_document_id"],
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert package_response.status_code == 200
+    package = package_response.json()
+
+    context_response = await api_client.get(
+        f"/api/v1/packages/{package['package_id']}/authoring-context",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+    )
+    assert context_response.status_code == 200
+    context = context_response.json()
+    assert context["source_ingestion_state"] == "parsed"
+    assert context["glossary_readiness"]["candidate_count"] == 0
+    assert context["assignment_publish_prerequisites"]["has_current_version"] is False
+    assert context["assignment_publish_prerequisites"]["review_is_approved"] is False
+    assert (
+        context["assignment_publish_prerequisites"]["can_publish_assignment"] is False
+    )
+
+    forbidden_context_response = await api_client.get(
+        f"/api/v1/packages/{package['package_id']}/authoring-context",
+        headers={"X-Actor-Id": "reviewer-api"},
+    )
+    assert forbidden_context_response.status_code == 403
+
+    missing_context_response = await api_client.get(
+        "/api/v1/packages/missing-package/authoring-context",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+    )
+    assert missing_context_response.status_code == 404
+
+    await _promote_package_for_publish(package["package_id"], seeded["teacher_id"])
+    await _set_package_review_state(package["package_id"], "approved")
+
+    approved_context_response = await api_client.get(
+        f"/api/v1/packages/{package['package_id']}/authoring-context",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+    )
+    assert approved_context_response.status_code == 200
+    approved_context = approved_context_response.json()
+    assert approved_context["assignment_publish_prerequisites"]["has_current_version"]
+    assert approved_context["assignment_publish_prerequisites"]["review_is_approved"]
+    assert approved_context["assignment_publish_prerequisites"][
+        "package_status_is_published"
+    ]
+    assert approved_context["assignment_publish_prerequisites"][
+        "can_publish_assignment"
+    ]
+
+
+@pytest.mark.asyncio
+async def test_reviewer_governance_payload_alignment_runtime_contract(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+    package_response = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": seeded["source_document_id"],
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert package_response.status_code == 200
+    package = package_response.json()
+    version_id = await _promote_package_for_publish(
+        package["package_id"], seeded["teacher_id"]
+    )
+
+    review_bundle_response = await api_client.post(
+        "/api/v1/review/bundles",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "artifact_type": "package",
+            "artifact_id": package["package_id"],
+            "queue_type": "publish_approval",
+            "severity": "normal",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert review_bundle_response.status_code == 200
+    review_bundle = review_bundle_response.json()
+
+    assign_response = await api_client.post(
+        f"/api/v1/review/bundles/{review_bundle['review_bundle_id']}/assign",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={"reviewer_id": "reviewer-api"},
+    )
+    assert assign_response.status_code == 200
+
+    context_response = await api_client.get(
+        f"/api/v1/review/bundles/{review_bundle['review_bundle_id']}/context",
+        headers={"X-Actor-Id": "reviewer-api"},
+    )
+    assert context_response.status_code == 200
+    context = context_response.json()
+    assert context["bundle"]["review_bundle_id"] == review_bundle["review_bundle_id"]
+    assert version_id in context["version_lineage"]
+    assert context["decision_preconditions"]["is_open"] is True
+    assert context["decision_preconditions"]["has_assignee"] is True
+    assert context["decision_preconditions"]["artifact_is_package"] is True
+    assert context["decision_preconditions"]["has_version_history"] is True
+    assert context["decision_preconditions"]["decision_allowed_for_assignee"] is True
+    assert "review_bundle_created" in context["audit_event_types_recent"]
+    assert "review_bundle_assigned" in context["audit_event_types_recent"]
+    assert context["latest_decision"] is None
+
+    decision_response = await api_client.post(
+        f"/api/v1/review/bundles/{review_bundle['review_bundle_id']}/decision",
+        headers={"X-Actor-Id": "reviewer-api"},
+        json={
+            "reviewer_id": "reviewer-api",
+            "decision": "approved",
+            "comment": "ready",
+        },
+    )
+    assert decision_response.status_code == 200
+
+    closed_context_response = await api_client.get(
+        f"/api/v1/review/bundles/{review_bundle['review_bundle_id']}/context",
+        headers={"X-Actor-Id": "reviewer-api"},
+    )
+    assert closed_context_response.status_code == 200
+    closed_context = closed_context_response.json()
+    assert closed_context["bundle"]["status"] == "approved"
+    assert closed_context["latest_decision"] == "approved"
+    assert closed_context["decision_preconditions"]["is_open"] is False
+    assert (
+        closed_context["decision_preconditions"]["decision_allowed_for_assignee"]
+        is False
+    )
+    assert "review_decision_submitted" in closed_context["audit_event_types_recent"]
+
+    missing_context_response = await api_client.get(
+        "/api/v1/review/bundles/missing-bundle/context",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+    )
+    assert missing_context_response.status_code == 404
+
+
+@pytest.mark.asyncio
 async def test_api_end_to_end_smoke(api_client: AsyncClient) -> None:
     seeded = await _seed_api_baseline()
 

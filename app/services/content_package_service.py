@@ -5,7 +5,7 @@ from uuid import uuid4
 
 from sqlalchemy import select
 
-from app.dto.content import ContentPackageDTO, TextUnitDTO
+from app.dto.content import ContentPackageDTO, PackageAuthoringContextDTO, TextUnitDTO
 from app.dto.learning import LearningStateDTO
 from app.dto.nlp import (
     AmbiguityFlagDTO,
@@ -83,6 +83,62 @@ class ContentPackageService:
             if row is None:
                 return None
             return ContentPackageDTO.model_validate(row.to_dict())
+
+    async def get_authoring_context(
+        self,
+        *,
+        package_id: str,
+        actor_id: str,
+    ) -> PackageAuthoringContextDTO:
+        async with SQLAlchemyUnitOfWork(self._session_factory) as uow:
+            package = await uow.content_packages.get_by_id(package_id)
+            if package is None:
+                raise LookupError(f"Package {package_id} not found.")
+            if package.created_by != actor_id:
+                raise PermissionError(
+                    "Only package creator can access authoring context."
+                )
+
+            source_ingestion_state: str | None = None
+            if package.source_document_id is not None:
+                source = await uow.source_documents.get_by_id(
+                    package.source_document_id
+                )
+                if source is not None:
+                    source_ingestion_state = source.ingestion_status
+
+            term_candidates = await uow.term_candidates.get_for_package(package_id)
+            scope_ids = await uow.glossary_scopes.resolve_scope_ids_for_package(
+                package_id
+            )
+            approved_entries = await uow.glossary_entries.resolve_entries(scope_ids)
+            glossary_readiness = {
+                "candidate_count": len(term_candidates),
+                "approved_entry_count": len(approved_entries),
+                "unresolved_candidate_count": len(
+                    [
+                        item
+                        for item in term_candidates
+                        if item.candidate_status != "approved"
+                    ]
+                ),
+            }
+
+            has_current_version = package.current_version_id is not None
+            assignment_publish_prerequisites = {
+                "has_current_version": has_current_version,
+                "review_is_approved": package.review_state == "approved",
+                "package_status_is_published": package.status == "published",
+                "can_publish_assignment": (
+                    has_current_version and package.review_state == "approved"
+                ),
+            }
+            return PackageAuthoringContextDTO(
+                package=ContentPackageDTO.model_validate(package.to_dict()),
+                source_ingestion_state=source_ingestion_state,
+                glossary_readiness=glossary_readiness,
+                assignment_publish_prerequisites=assignment_publish_prerequisites,
+            )
 
     async def get_text_units(
         self,
