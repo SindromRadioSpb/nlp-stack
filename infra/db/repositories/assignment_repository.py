@@ -24,7 +24,9 @@ class AssignmentRepository:
         stmt = select(Assignment).where(Assignment.cohort_id == cohort_id)
         if status is not None:
             stmt = stmt.where(Assignment.status == status)
-        stmt = stmt.offset(offset).limit(limit)
+        stmt = (
+            stmt.order_by(Assignment.assignment_id.desc()).offset(offset).limit(limit)
+        )
         return list((await self.session.execute(stmt)).scalars().all())
 
     async def get_published(

@@ -2,11 +2,11 @@
 
 Premium Hebrew-first workstation для русскоязычных студентов и ивритоязычных преподавателей: student learning loop + teacher/content ops loop + review/governance loop на базе document pipeline, Hebrew NLP core и glossary-aware билингвальной медиaции.
 
-## Current Reality (Step_0, after PROMPT 8)
+## Current Reality (Step_0 baseline)
 - **Runnable now:** Alembic baseline, `app/config.py`, DI container, FastAPI app factory, `app/main.py`, health/content/review/assignment/course API smoke.
-- **Verified now:** infra integration tests + API integration smoke + runtime import.
+- **Verified now:** infra integration tests + API behavioural trust layer + runtime import + query/index tuning groundwork.
 - **Not complete as product:** real NLP/document pipeline/speech/provider router всё ещё вне текущей фазы.
-- **Immediate focus after this step:** query/index hardening (`PATCH-031`), operational hardening и UI/UX workspace delivery как control-plane track без ухода в side quests.
+- **Immediate focus after this step:** bootstrap/migration hardening re-check (EP-012), UI/API payload alignment verification (EP-013), затем возврат к SRS queue baseline (EP-005).
 
 ## Quick Start (dev)
 1. Install Python 3.12+ (target) and create venv.

@@ -45,7 +45,11 @@ class GlossaryEntryRepository:
         stmt = select(GlossaryEntry).where(GlossaryEntry.scope_id == scope_id)
         if status is not None:
             stmt = stmt.where(GlossaryEntry.status == status)
-        stmt = stmt.offset(offset).limit(limit)
+        stmt = (
+            stmt.order_by(GlossaryEntry.glossary_entry_id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 
@@ -95,6 +99,7 @@ class GlossaryEntryRepository:
                     GlossaryEntry.target_term_ru.ilike(like_q),
                 ),
             )
+            .order_by(GlossaryEntry.glossary_entry_id.desc())
             .limit(limit)
         )
         result = await self.session.execute(stmt)

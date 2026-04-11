@@ -42,6 +42,7 @@ class ContentPackageRepository:
                 ContentPackage.source_document_id == SourceDocument.document_id,
             )
             .where(SourceDocument.organization_id == organization_id)
+            .order_by(ContentPackage.package_id.desc())
             .offset(offset)
             .limit(limit)
         )
@@ -58,7 +59,9 @@ class ContentPackageRepository:
         stmt = select(ContentPackage).where(ContentPackage.status == status)
         if review_state is not None:
             stmt = stmt.where(ContentPackage.review_state == review_state)
-        stmt = stmt.offset(offset).limit(limit)
+        stmt = (
+            stmt.order_by(ContentPackage.package_id.desc()).offset(offset).limit(limit)
+        )
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 

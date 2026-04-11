@@ -14,6 +14,7 @@
 - Добавлен `learning_state` orchestration baseline: service-level progress validation, event logging и API endpoints для progress/state/events.
 - Добавлен `analytics` baseline как event-driven operational слой поверх `learning_event`/`learning_state` с authoritative metric set без dashboard scope.
 - Закрыты API/gov trust patches: behavioural matrix для readings/packages/glossary + review/publish invariants + audit trail coverage.
+- Закрыт performance groundwork (`PATCH-031`): hotspot-карта для inbox/list/history workloads, targeted indexes и deterministic ordering для list-запросов.
 - Зафиксирована migration discipline: явный local workflow `reset/stamp/rebuild` в PowerShell для SQLite + Alembic.
 
 ## Summary (layer-by-layer)
@@ -31,7 +32,7 @@
 | SQL migrations | 90–95% | Alembic baseline есть, но нужна дальнейшая дисциплина миграций и bootstrap-проверок |
 | Domain entities/policies | 68–84% | есть модель и тесты политик |
 | DTO/contracts | 72–88% | покрывают core контуры, но runtime adapters отсутствуют |
-| Services | 78–86% | core content/glossary/review/assignment/course/learning/analytics runtime усилен, полный SRS loop и perf/index hardening остаются неполными |
+| Services | 80–88% | core content/glossary/review/assignment/course/learning/analytics runtime усилен, базовый perf/index слой закрыт; полный SRS loop и дальнейший policy hardening остаются неполными |
 | ORM/repositories/UoW | 84–92% | relationships + async repositories + concrete UoW + integration tests |
 | Application/API | 55–68% | runnable baseline есть, но coverage пока smoke-level и service layer ещё не полный |
 | UI/UX execution/control plane | 38–52% | governing logic сильная, но delivery register/workspace contracts только сейчас формализуются |
@@ -41,7 +42,8 @@
 | Priority | Work item | Why now |
 |---|---|---|
 | Urgent | Service completeness (`learning_state`, `analytics`, deeper orchestration) | runnable shell уже есть, следующий реальный риск теперь в неполном application layer |
-| Urgent | ORM query/index tuning (`PATCH-031`) | trust-layer закрыт, следующий риск — производительность и стабильность list/inbox workloads |
+| Urgent | Re-check bootstrap/Alembic hardening under EP-012 | после серии миграций и новых индексов нужно удержать repeatable migration discipline |
+| Important | Continue UI/API payload alignment under EP-013 | после trust/perf hardening нужно подтвердить соответствие backend behaviour workspace contracts |
 | Important | Extend governance/API regression matrix | после закрытия базового matrix нужна поддержка новых сценариев без drift |
 | Important | Hardening of bootstrap/Alembic workflow | нужно закрепить repeatable startup и migration discipline |
 | Important | UI/UX workspace contracts and payload alignment | нужен отдельный delivery track, чтобы не допустить backend-first drift |
