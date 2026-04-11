@@ -588,6 +588,85 @@ async def test_review_publish_invariants_and_audit_coverage(
 
 
 @pytest.mark.asyncio
+async def test_reading_workspace_payload_alignment_runtime_contract(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+    package_response = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": seeded["source_document_id"],
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert package_response.status_code == 200
+    package = package_response.json()
+    await _promote_package_for_publish(package["package_id"], seeded["teacher_id"])
+
+    package_payload = (
+        await api_client.get(f"/api/v1/readings/{package['package_id']}")
+    ).json()
+    assert {"package_id", "status", "review_state", "target_level"}.issubset(
+        package_payload.keys()
+    )
+
+    units_payload = (
+        await api_client.get(f"/api/v1/readings/{package['package_id']}/units")
+    ).json()
+    assert len(units_payload) == 1
+    assert {
+        "text_unit_id",
+        "package_id",
+        "unit_order",
+        "source_text_he",
+        "aligned_text_ru",
+    }.issubset(units_payload[0].keys())
+
+    missing_state_response = await api_client.get(
+        f"/api/v1/readings/{package['package_id']}/progress",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        params={"learner_id": seeded["learner_id"]},
+    )
+    assert missing_state_response.status_code == 404
+
+    update_progress_response = await api_client.post(
+        f"/api/v1/readings/{package['package_id']}/progress",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        json={
+            "learner_id": seeded["learner_id"],
+            "completion_percent": 55,
+            "current_text_unit_id": "unit-api-1",
+            "next_recommended_action": "practice",
+        },
+    )
+    assert update_progress_response.status_code == 200
+    progress_payload = update_progress_response.json()
+    assert {
+        "learner_id",
+        "package_id",
+        "completion_percent",
+        "current_text_unit_id",
+        "next_recommended_action",
+    }.issubset(progress_payload.keys())
+
+    events_payload = (
+        await api_client.get(
+            f"/api/v1/readings/{package['package_id']}/events",
+            headers={"X-Actor-Id": seeded["learner_id"]},
+            params={"learner_id": seeded["learner_id"]},
+        )
+    ).json()
+    assert events_payload
+    assert {"event_type", "event_payload", "package_id", "learner_id"}.issubset(
+        events_payload[0].keys()
+    )
+
+
+@pytest.mark.asyncio
 async def test_api_end_to_end_smoke(api_client: AsyncClient) -> None:
     seeded = await _seed_api_baseline()
 

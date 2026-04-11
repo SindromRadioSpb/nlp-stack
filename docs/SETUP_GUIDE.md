@@ -55,6 +55,18 @@ python -m alembic upgrade head
   python -m alembic upgrade head
   ```
 
+## Migration Smoke Checklist (PowerShell)
+Минимальный hardening-checklist перед крупными merge:
+1. Fresh upgrade на чистой БД.
+2. Повторный `upgrade head` (idempotency).
+3. Симуляция dirty drift.
+4. Deterministic recovery через reset и повторный `upgrade head`.
+
+Готовый автоматизированный прогон:
+```powershell
+.\scripts\migration_smoke.ps1
+```
+
 ## Running the App
 ```powershell
 uvicorn app.main:app --reload

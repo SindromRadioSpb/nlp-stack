@@ -26,6 +26,10 @@
 
 Это больше не блокирует системный запуск приложения, но всё ещё ограничивает продуктовую полноту Iteration 1, глубину Hebrew-first сценариев и зрелость workspace delivery.
 
+Planning note:
+- **Strategic level:** service completeness остаётся незавершённым направлением до закрытия полного EP-002/EP-005 scope.
+- **Immediate execution level:** после trust/perf hardening тактический фокус временно смещён на bootstrap/migration re-check и UI/API alignment verification.
+
 ## Layer Readiness (from report)
 | Layer | Readiness | Notes |
 |---|---:|---|

@@ -209,6 +209,18 @@
   - status/review/publish fields не могут быть implicit-only.
 - Нельзя строить disconnected frontend strategy, которая позже потребует переламывать payload model.
 
+### Current Runtime Support Snapshot (post trust/perf hardening)
+- `Reading package payload`:
+  runtime покрывает `package_id`, `status`, `review_state`, `target_level`, что уже поддерживает основные reading workspace state gates.
+- `Reading units payload`:
+  runtime покрывает `text_unit_id`, `package_id`, `unit_order`, Hebrew/RU text fields для split-view continuity.
+- `Learning progress payload`:
+  runtime покрывает `completion_percent`, `current_text_unit_id`, `next_recommended_action` и actor-boundary checks.
+- `Learning events payload`:
+  runtime покрывает `event_type`, `event_payload`, learner/package binding; это база для analytics и SRS evolution.
+- `Remaining alignment gaps`:
+  advanced provenance/confidence UX surfaces, richer loading/error semantics DTO, и policy-level reviewer context для premium panels остаются следующим шагом.
+
 ## Empty / Loading / Error / Review States Matrix
 | Surface Type | Empty State Requirement | Loading State Requirement | Error State Requirement | Review/Governance Requirement |
 |---|---|---|---|---|

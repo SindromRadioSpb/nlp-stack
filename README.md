@@ -38,6 +38,10 @@ Premium Hebrew-first workstation для русскоязычных студен�
 if (Test-Path "var\app.sqlite3") { Remove-Item -LiteralPath "var\app.sqlite3" -Force }
 python -m alembic upgrade head
 ```
+Для полного migration hardening-check запускайте:
+```powershell
+.\scripts\migration_smoke.ps1
+```
 
 ## Architecture Diagram (high level)
 ```text
