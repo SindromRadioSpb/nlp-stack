@@ -159,9 +159,10 @@ class ReviewBundleRepository:
         row = await self.get_by_id(bundle_id)
         if row is None:
             return None
-        if decision == "approve":
+        normalized_decision = decision.strip().lower()
+        if normalized_decision in {"approve", "approved"}:
             row.status = "approved"
-        elif decision == "reject":
+        elif normalized_decision in {"reject", "rejected"}:
             row.status = "rejected"
         else:
             row.status = "changes_requested"

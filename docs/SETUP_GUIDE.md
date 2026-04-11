@@ -1,10 +1,11 @@
 # Setup Guide
 
-Этот гайд ориентирован на целевую структуру репозитория (см. [../README.md](../README.md) и [ARCHITECTURE.md](ARCHITECTURE.md)). В Step_0 часть runtime-слоёв ещё отсутствует; гайд фиксирует target setup.
+Этот гайд отражает текущий runnable baseline репозитория после PROMPT 8 и фиксирует, что уже работает сейчас, а что остаётся target-state для следующих фаз.
 
-## Current vs Target (Step_0, after PROMPT 7)
-- **Current:** доступен infra runtime (ORM/repositories/UoW) и integration tests.
-- **Target (PROMPT 8+):** Alembic + app/container/main + FastAPI routes/auth + API smoke.
+## Current vs Target (Step_0, after PROMPT 8)
+- **Current:** доступны Alembic, `app/config.py`, DI container, FastAPI app, health/content/review/assignment/course API smoke и integration tests.
+- **Target:** real NLP/document pipeline, richer service layer completeness, production deployment envelope.
+- **Immediate focus:** углубление application/service layer без расширения NLP/speech/provider router.
 
 ## Prerequisites
 - Python 3.12+
@@ -15,11 +16,10 @@
 ```bash
 python -m venv .venv
 source .venv/bin/activate  # on Windows use: .venv\\Scripts\\activate
-pip install -e ".[dev]"
+pip install fastapi uvicorn sqlalchemy aiosqlite asyncpg alembic dependency-injector pydantic-settings httpx asgi-lifespan pytest pytest-asyncio ruff
 cp .env.example .env
-python scripts/bootstrap_dev.py
-python scripts/seed_demo_data.py
-pytest -q
+alembic upgrade head
+python -m pytest -q
 ```
 
 ## Production Setup (PostgreSQL)
@@ -34,19 +34,14 @@ alembic upgrade head
 ```
 
 ## Running the App
-На текущем этапе это **target-state команда** (приложение ещё не собрано полностью):
 ```bash
 uvicorn app.main:app --reload
 ```
 
-## Running Smoke Tests
-```bash
-python scripts/run_smoke_iteration1.py
-```
-
-## Running Current Infra Integration Tests
+## Running Current Checks
 ```bash
 python -m pytest -q tests/integration/test_uow_repositories_async.py
+python -m pytest -q tests/integration/test_api_smoke.py
 ruff check .
 ruff format --check .
 ```

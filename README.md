@@ -2,17 +2,17 @@
 
 Premium Hebrew-first workstation для русскоязычных студентов и ивритоязычных преподавателей: student learning loop + teacher/content ops loop + review/governance loop на базе document pipeline, Hebrew NLP core и glossary-aware билингвальной медиaции.
 
-## Current Reality (Step_0, after PROMPT 7)
-- **Runnable now:** infra/data layer (SQLAlchemy models + async repositories + async UoW) и integration tests.
-- **Partially runnable:** standalone infra smoke/tests (`pytest`, import/runtime checks).
-- **Not runnable yet as app:** нет `app/main.py`, DI container, FastAPI routes/auth dependencies.
-- **Next milestone:** PROMPT 8 (Alembic/bootstrap + app/config/container/main + FastAPI entrypoint + API smoke).
+## Current Reality (Step_0, after PROMPT 8)
+- **Runnable now:** Alembic baseline, `app/config.py`, DI container, FastAPI app factory, `app/main.py`, health/content/review/assignment/course API smoke.
+- **Verified now:** infra integration tests + API integration smoke + runtime import.
+- **Not complete as product:** real NLP/document pipeline/speech/provider router всё ещё вне текущей фазы.
+- **Immediate focus after this step:** service completeness и расширение application layer без ухода в side quests.
 
 ## Quick Start (dev)
 1. Install Python 3.12+ (target) and create venv.
 2. Install deps:
    ```bash
-   pip install -e ".[dev]"
+   pip install fastapi uvicorn sqlalchemy aiosqlite asyncpg alembic dependency-injector pydantic-settings httpx asgi-lifespan pytest pytest-asyncio ruff
    ```
 3. Configure env:
    ```bash
@@ -20,13 +20,16 @@ Premium Hebrew-first workstation для русскоязычных студен�
    ```
 4. Bootstrap local DB (SQLite):
    ```bash
-   python scripts/bootstrap_dev.py
-   python scripts/seed_demo_data.py
+   alembic upgrade head
    ```
-5. Run smoke + tests:
+5. Run app:
    ```bash
-   python scripts/run_smoke_iteration1.py
-   pytest -q
+   uvicorn app.main:app --reload
+   ```
+6. Run smoke + tests:
+   ```bash
+   python -m pytest -q tests/integration/test_uow_repositories_async.py
+   python -m pytest -q tests/integration/test_api_smoke.py
    ```
 
 ## Architecture Diagram (high level)
@@ -82,13 +85,17 @@ docs/                # architecture, roadmap, setup, ADR
 ```
 
 ## Development
-- Run app (target, not implemented yet in Step_0):
+- Run app:
   ```bash
   uvicorn app.main:app --reload
   ```
 - Current infra tests:
   ```bash
   python -m pytest -q tests/integration/test_uow_repositories_async.py
+  ```
+- Current API smoke:
+  ```bash
+  python -m pytest -q tests/integration/test_api_smoke.py
   ```
 - Full tests:
   ```bash

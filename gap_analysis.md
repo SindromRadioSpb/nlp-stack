@@ -6,8 +6,9 @@
 - Repositories закрыты до full async CRUD baseline (`infra/db/repositories/*`).
 - Concrete async UoW реализован (`infra/db/unit_of_work.py`).
 - Добавлены async integration tests на SQLite/aiosqlite (`tests/integration/test_uow_repositories_async.py`, 4 passing tests).
+- После PROMPT 8 добавлены Alembic baseline, `app/config.py`, `app/container.py`, `app/app_factory.py`, `app/main.py`, `api/v1/*`, middleware/dependencies и API integration smoke (`tests/integration/test_api_smoke.py`).
 
-Это обновление приоритетнее исторических формулировок “без relationships / partial repo / incomplete UoW”.
+Это обновление приоритетнее исторических формулировок “без relationships / partial repo / incomplete UoW / нет application/API layer”.
 
 **Archives analyzed**
 - `E:\projects\NLP-stack\Подготовка\4. hebrew_first_starter_pack.zip` (v0.1.0)
@@ -112,14 +113,14 @@ Current repository: concrete async UoW используется как осно�
 - `tests/integration/test_document_to_package_flow.py:20` — `raise NotImplementedError` в FakeRepo.get (не используется в тесте, но остаётся маркером незавершённого fake).
 
 ## Чего НЕТ (по факту в v0.2.0)
-Компоненты полностью отсутствуют в v0.2.0 (и, соответственно, в v0.1.0):
+Компоненты полностью отсутствуют в историческом starter pack v0.2.0 (и, соответственно, в v0.1.0):
 - [ ] NLP implementation (tokenizer/morphology/diacritics) как реальные адаптеры/сервисы: нет `ai/` и нет `document_pipeline/`.
 - [ ] AI/LLM provider integration: нет router runtime, нет provider clients, нет конфигурации quotas/cost routing.
 - [ ] Translation/simplification service: нет runtime модуля bilingual mediation.
-- [ ] API layer (FastAPI routes): нет `api/`, нет `app/main.py`, нет FastAPI factory.
-- [ ] Application factory / DI container: нет `app/container.py`.
-- [ ] Configuration management: нет `app/config.py`, нет `.env.example`.
-- [ ] Authentication/authorization middleware: нет FastAPI middleware/guards.
+- [x] API layer (current repository): `api/v1/*`, `app/main.py`, FastAPI factory и shared dependencies уже реализованы.
+- [x] Application factory / DI container (current repository): `app/container.py` и app bootstrap уже реализованы.
+- [x] Configuration management (current repository): `app/config.py`, root `.env.example`, `app/.env.example` уже есть.
+- [x] Authentication/authorization middleware (current repository): skeleton dependencies/middleware уже есть, но auth model остаётся минимальным.
 - [ ] CLI entrypoint: отсутствует.
 - [ ] Logging/observability infra как runtime (есть таблицы/аудит репозиторий, но нет системной конфигурации логов/трейсинга).
 - [ ] Alembic migration runner: есть raw SQL, но нет Alembic.
@@ -163,8 +164,8 @@ Current repository: concrete async UoW используется как осно�
 | Unit of Work | `infra/db/unit_of_work.py` | stub (Protocol-only) | partial (исторически) | complete | **current repo: ~90%** |
 | Scripts | `scripts/*` | missing | partial | partial | 0 |
 | Tests | `tests/*` | partial | partial | partial | 0 |
-| Application Layer | `app/config.py`, `app/container.py`, `app/main.py` | missing | missing | complete | +++ |
-| API Layer | `api/v1/*.py` | missing | missing | complete | +++ |
+| Application Layer | `app/config.py`, `app/container.py`, `app/main.py` | missing | missing (historical) | complete | **current repo: runnable baseline** |
+| API Layer | `api/v1/*.py` | missing | missing (historical) | complete | **current repo: runnable baseline** |
 | NLP/AI Adapters | `ai/*`, `document_pipeline/*` | missing | missing | partial (at least adapters) | +++ |
 
 ## Readiness Assessment
@@ -183,6 +184,6 @@ Current repository: concrete async UoW используется как осно�
 | Unit of Work | 84–92% | Concrete async UoW используется как основной runtime механизм транзакций |
 | Scripts | 72–81% | Dev bootstrap/seed/smoke есть и runnable, но это не production CLI |
 | Tests | 63–72% | Есть unit/integration/regression каркас, но нет API/app тестов и real NLP/document pipeline тестов |
-| **Application Layer** | 0–5% | **Полностью отсутствует**: нет config/container/main/use-cases wiring |
+| **Application Layer** | 55–68% | В текущем репозитории есть runnable bootstrap/config/DI/FastAPI wiring, но product-complete application layer ещё не достигнут |
 | **NLP/AI Adapters** | 0–5% | **Полностью отсутствует**: нет ai/document_pipeline runtime |
-| **API Layer** | 0–5% | **Полностью отсутствует**: нет FastAPI routes/auth/middleware |
+| **API Layer** | 55–68% | В текущем репозитории есть FastAPI routes/auth skeleton/middleware + API smoke, но coverage пока smoke-level |

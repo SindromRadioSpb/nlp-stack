@@ -1,0 +1,73 @@
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+
+from api.v1 import assignments, courses, glossary, health, packages, readings, review
+from api.v1.middleware import generic_exception_handler, validation_exception_handler
+from app.config import get_settings
+from app.container import get_container
+from infra.db.session import init_db
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings = get_settings()
+    container = get_container()
+    container.wire(
+        modules=[
+            health,
+            readings,
+            packages,
+            glossary,
+            review,
+            assignments,
+            courses,
+        ]
+    )
+    if settings.database.is_sqlite and settings.app.auto_init_db:
+        await init_db(engine=container.engine())
+    try:
+        yield
+    finally:
+        container.unwire()
+        await container.engine().dispose()
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(
+        title=settings.app.name,
+        version=settings.app.version,
+        debug=settings.app.debug,
+        docs_url="/docs",
+        redoc_url="/redoc",
+        openapi_url="/openapi.json",
+        lifespan=lifespan,
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.app.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    app.add_exception_handler(RequestValidationError, validation_exception_handler)
+    app.add_exception_handler(Exception, generic_exception_handler)
+
+    prefix = settings.app.api_prefix
+    app.include_router(health.router, prefix=f"{prefix}/health", tags=["Health"])
+    app.include_router(readings.router, prefix=f"{prefix}/readings", tags=["Readings"])
+    app.include_router(packages.router, prefix=f"{prefix}/packages", tags=["Packages"])
+    app.include_router(glossary.router, prefix=f"{prefix}/glossary", tags=["Glossary"])
+    app.include_router(review.router, prefix=f"{prefix}/review", tags=["Review"])
+    app.include_router(
+        assignments.router, prefix=f"{prefix}/assignments", tags=["Assignments"]
+    )
+    app.include_router(courses.router, prefix=f"{prefix}/courses", tags=["Courses"])
+    return app

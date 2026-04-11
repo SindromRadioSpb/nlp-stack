@@ -5,20 +5,20 @@
 
 См. ADR: [ADR-001](ADR/ADR-001-balanced-modernization.md).
 
-## Current State (as-is)
+## Current State (after PROMPT 8)
 Фактическое состояние зафиксировано в [docs/GAP_ANALYSIS.md](GAP_ANALYSIS.md) и исходном step-артефакте [gap_analysis.md](../gap_analysis.md):
-- SQL migrations (raw) покрывают 38 таблиц и создаются без Alembic.
+- Alembic baseline добавлен (`alembic/`, `alembic.ini`, versioned migrations).
 - Есть domain entities/policies, DTO, contracts.
 - Infra слой после PROMPT 6–7: ORM relationships, async repositories, concrete `SQLAlchemyUnitOfWork`, runtime import/smoke проверены.
 - Async integration baseline подтверждён на SQLite (`aiosqlite`): commit/rollback, CRUD, relationship eager loading, cascade, m2m, self-reference, composite key.
-- Полностью отсутствуют: application layer (`app/config.py`, `app/container.py`, `app/main.py`), API layer (FastAPI routes/auth/dependencies), NLP/AI adapters runtime (`ai/`, `document_pipeline/`).
+- Application shell теперь runnable: `app/config.py`, `app/container.py`, `app/app_factory.py`, `app/main.py`, `api/v1/*`, shared dependencies, middleware, API smoke tests.
+- Полностью отсутствуют только NLP/AI adapters runtime (`ai/`, `document_pipeline/`) и product-complete service layer поверх собранной HTTP boundary.
 
-## Immediate Focus (PROMPT 8)
-Следующий приоритет: запустить приложение как систему, не расширяя NLP/speech слой.
-1. Alembic/bootstrap.
-2. `app/config` + `app/container` + `app/main`.
-3. FastAPI entrypoint + `auth/dependencies`.
-4. API integration smoke.
+## Immediate Focus (post-PROMPT 8)
+Следующий приоритет: углублять application/service layer, не расширяя NLP/speech слой раньше времени.
+1. Service completeness (`course`, `learning_state`, `analytics` и смежные orchestration gaps).
+2. API truth tests beyond smoke.
+3. Operational hardening: repeatable bootstrap, migrations discipline, stricter merge gate.
 
 ## Target State (14 logical services)
 Ниже границы логических сервисов. На старте они могут жить в modular monolith, но boundaries должны соблюдаться (responsibility и anti-responsibility).

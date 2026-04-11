@@ -7,41 +7,42 @@
 - PROMPT 7 завершён: async repositories + concrete `SQLAlchemyUnitOfWork` реализованы.
 - Добавлены поведенческие async integration tests на SQLite (`aiosqlite`): `tests/integration/test_uow_repositories_async.py`.
 - Верификация: `python -m pytest -q tests/integration/test_uow_repositories_async.py` → `4 passed`.
+- PROMPT 8 реализован: Alembic baseline, `app/config.py`, DI container, FastAPI app factory, `app/main.py`, shared dependencies/middleware и API integration smoke.
+- Верификация: `python -m pytest -q tests/integration/test_api_smoke.py` + runtime import `from app.main import app`.
 
 ## Summary (layer-by-layer)
-Текущее baseline (starter pack v0.2.0) даёт сильный “data spine” (SQL schema + DTO + часть сервисов + ORM/repositories/UoW), но отсутствуют ключевые производственные слои:
-- Application Layer (config/DI/use-cases) — отсутствует.
-- API Layer (FastAPI routes/auth/middleware) — отсутствует.
-- NLP/AI adapters и document pipeline runtime — отсутствуют.
+Текущее baseline даёт уже не только “data spine”, но и runnable application shell:
+- Application Layer (config/DI/bootstrap/use-case orchestration) — минимально runnable.
+- API Layer (FastAPI routes/auth skeleton/middleware) — минимально runnable и покрыт smoke.
+- NLP/AI adapters и document pipeline runtime — по-прежнему отсутствуют.
 
-Это блокирует реализацию P0 сценариев, потому что нет системной точки входа и нет контролируемых boundary-интерфейсов на уровне API.
+Это больше не блокирует системный запуск приложения, но всё ещё ограничивает продуктовую полноту Iteration 1 и глубину Hebrew-first сценариев.
 
 ## Layer Readiness (from report)
 | Layer | Readiness | Notes |
 |---|---:|---|
-| SQL migrations | 93–96% | raw SQL полные, но нет Alembic |
+| SQL migrations | 90–95% | Alembic baseline есть, но нужна дальнейшая дисциплина миграций и bootstrap-проверок |
 | Domain entities/policies | 68–84% | есть модель и тесты политик |
 | DTO/contracts | 72–88% | покрывают core контуры, но runtime adapters отсутствуют |
-| Services | 58–66% | core content/glossary/review/assignment/search частично, learning/analytics/course stubs |
+| Services | 62–72% | core content/glossary/review/assignment/course minimal runtime есть, learning/analytics остаются неполными |
 | ORM/repositories/UoW | 84–92% | relationships + async repositories + concrete UoW + integration tests |
-| Application/API | 0–5% | полностью отсутствуют |
+| Application/API | 55–68% | runnable baseline есть, но coverage пока smoke-level и service layer ещё не полный |
 | NLP/AI/document pipeline | 0–5% | полностью отсутствуют |
 
 ## Priority Matrix
 | Priority | Work item | Why now |
 |---|---|---|
-| Urgent | Alembic bootstrap | migrations сейчас raw-only, риск дрейфа схемы |
-| Urgent | Application Layer (`app/config.py`, `app/container.py`, `app/main.py`) | без этого нет runnable продукта |
-| Urgent | API Layer (`api/v1/*`, auth/dependencies) | нет boundary-входов, невозможно интеграционное smoke API |
-| Important | Replace service stubs (course/learning/analytics) | roadmap Iteration 2–3 зависит |
+| Urgent | Service completeness (`learning_state`, `analytics`, deeper orchestration) | runnable shell уже есть, следующий реальный риск теперь в неполном application layer |
+| Urgent | Expand API truth tests beyond smoke | нужен более строгий behavioural confidence на HTTP boundary |
 | Important | ORM query/index tuning | базовая корректность подтверждена, следующий шаг — производительность |
+| Important | Hardening of bootstrap/Alembic workflow | нужно закрепить repeatable startup и migration discipline |
 | Important | Evaluation gates harness | Hebrew-first качество требует измеримости |
 | Later | Real NLP/document pipeline | только после стабильного publish/review spine |
 | Later | Speech/provider router runtime | Iteration 5 |
 
 ## Migration Path (current → target)
 1. **Make it runnable:** добавить config/DI/app factory + FastAPI routes (Iteration 1).
-2. **Make it trustworthy:** review gates/version snapshots/audit + тесты на publish (Iteration 1–2).
+2. **Make it trustworthy:** API truth tests, review gates/version snapshots/audit + тесты на publish (Iteration 1–2).
 3. **Make it repeatable:** learning events + SRS queue + next actions (Iteration 2).
 4. **Make it operable:** course/cohort/admin ops + library flows + performance (Iteration 3).
 5. **Make it Hebrew-premium:** NLP adapters + doc pipeline MVP + evaluation harness (Iteration 4).
