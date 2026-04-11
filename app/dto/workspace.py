@@ -8,6 +8,7 @@ from app.dto.content import (
     TextUnitDTO,
 )
 from app.dto.learning import LearningEventDTO, LearningStateDTO, SRSCardDTO
+from app.dto.review import ReviewBundleContextDTO, ReviewBundleDTO
 
 
 class StudentPackageCardDTO(DTOModel):
@@ -70,3 +71,22 @@ class TeacherPackageWorkspaceDTO(DTOModel):
     approved_glossary_entries_count: int
     text_units_count: int
     publish_blockers: list[str]
+
+
+class ReviewerBundleCardDTO(DTOModel):
+    bundle: ReviewBundleDTO
+    entry_label: str
+    latest_decision: str | None = None
+
+
+class ReviewerWorkspaceHomeDTO(DTOModel):
+    reviewer_id: str
+    assigned_bundles: list[ReviewerBundleCardDTO]
+    empty_state_title: str | None = None
+    empty_state_detail: str | None = None
+
+
+class ReviewerBundleWorkspaceDTO(DTOModel):
+    reviewer_id: str
+    context: ReviewBundleContextDTO
+    decision_consequence_preview: dict[str, str]

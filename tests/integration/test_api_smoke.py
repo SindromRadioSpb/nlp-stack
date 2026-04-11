@@ -1103,6 +1103,168 @@ async def test_teacher_authoring_workspace_returns_honest_permission_error(
 
 
 @pytest.mark.asyncio
+async def test_reviewer_home_workspace_shows_review_inbox(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+    package_response = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": seeded["source_document_id"],
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert package_response.status_code == 200
+    package = package_response.json()
+    await _promote_package_for_publish(package["package_id"], seeded["teacher_id"])
+
+    review_bundle_response = await api_client.post(
+        "/api/v1/review/bundles",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "artifact_type": "package",
+            "artifact_id": package["package_id"],
+            "queue_type": "publish_approval",
+            "severity": "normal",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert review_bundle_response.status_code == 200
+    review_bundle = review_bundle_response.json()
+
+    assign_response = await api_client.post(
+        f"/api/v1/review/bundles/{review_bundle['review_bundle_id']}/assign",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={"reviewer_id": "reviewer-api"},
+    )
+    assert assign_response.status_code == 200
+
+    response = await api_client.get("/workspace/reviewer/reviewer-api")
+    assert response.status_code == 200
+    assert "Reviewer Workspace" in response.text
+    assert "Governance shell over verified review contracts" in response.text
+    assert review_bundle["review_bundle_id"] in response.text
+
+
+@pytest.mark.asyncio
+async def test_reviewer_governance_workspace_runtime_surface_and_decision_flow(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+    package_response = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": seeded["source_document_id"],
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert package_response.status_code == 200
+    package = package_response.json()
+    await _promote_package_for_publish(package["package_id"], seeded["teacher_id"])
+
+    review_bundle_response = await api_client.post(
+        "/api/v1/review/bundles",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "artifact_type": "package",
+            "artifact_id": package["package_id"],
+            "queue_type": "publish_approval",
+            "severity": "normal",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert review_bundle_response.status_code == 200
+    review_bundle = review_bundle_response.json()
+
+    assign_response = await api_client.post(
+        f"/api/v1/review/bundles/{review_bundle['review_bundle_id']}/assign",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={"reviewer_id": "reviewer-api"},
+    )
+    assert assign_response.status_code == 200
+
+    workspace_response = await api_client.get(
+        f"/workspace/reviewer/reviewer-api/bundles/{review_bundle['review_bundle_id']}"
+    )
+    assert workspace_response.status_code == 200
+    assert "Reviewer / Governance Workspace" in workspace_response.text
+    assert "Decision Preconditions" in workspace_response.text
+    assert "Decision consequence preview" in workspace_response.text
+    assert "review_bundle_created" in workspace_response.text
+
+    decision_response = await api_client.post(
+        f"/workspace/reviewer/reviewer-api/bundles/{review_bundle['review_bundle_id']}/decision",
+        data={
+            "decision": "approved",
+            "comment": "ready for publish",
+        },
+        follow_redirects=True,
+    )
+    assert decision_response.status_code == 200
+    assert "Decision submitted. Bundle status: approved." in decision_response.text
+    assert "Bundle approved" in decision_response.text
+
+
+@pytest.mark.asyncio
+async def test_reviewer_governance_workspace_returns_honest_permission_error(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+    package_response = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": seeded["source_document_id"],
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert package_response.status_code == 200
+    package = package_response.json()
+    await _promote_package_for_publish(package["package_id"], seeded["teacher_id"])
+
+    review_bundle_response = await api_client.post(
+        "/api/v1/review/bundles",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "artifact_type": "package",
+            "artifact_id": package["package_id"],
+            "queue_type": "publish_approval",
+            "severity": "normal",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert review_bundle_response.status_code == 200
+    review_bundle = review_bundle_response.json()
+
+    assign_response = await api_client.post(
+        f"/api/v1/review/bundles/{review_bundle['review_bundle_id']}/assign",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={"reviewer_id": "reviewer-api"},
+    )
+    assert assign_response.status_code == 200
+
+    response = await api_client.get(
+        f"/workspace/reviewer/teacher-api/bundles/{review_bundle['review_bundle_id']}"
+    )
+    assert response.status_code == 403
+    assert "Bundle is outside this governance scope" in response.text
+    assert "Only the assigned reviewer can open this governance shell." in (
+        response.text
+    )
+
+
+@pytest.mark.asyncio
 async def test_api_end_to_end_smoke(api_client: AsyncClient) -> None:
     seeded = await _seed_api_baseline()
 

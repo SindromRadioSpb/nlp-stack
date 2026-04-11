@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reviewer Workspace</title>
+    <link rel="stylesheet" href="{{ request.url_for('static', path='student_workspace.css') }}">
+</head>
+<body class="workspace-shell workspace-home">
+    <main class="workspace-frame">
+        <section class="hero-panel">
+            <p class="eyebrow">Reviewer Workspace</p>
+            <h1>Governance shell over verified review contracts</h1>
+            <p class="hero-copy">
+                This production slice keeps governance operational: inbox visibility,
+                version lineage, decision preconditions, audit context and decision consequences.
+            </p>
+            <div class="hero-meta">
+                <span class="meta-chip">Reviewer {{ workspace.reviewer_id }}</span>
+                <span class="meta-chip">Assigned bundles {{ workspace.assigned_bundles|length }}</span>
+            </div>
+        </section>
+
+        {% if notice %}
+        <section class="notice-banner">{{ notice }}</section>
+        {% endif %}
+
+        {% if error %}
+        <section class="notice-banner notice-banner--error">{{ error }}</section>
+        {% endif %}
+
+        {% if workspace.empty_state_title %}
+        <section class="empty-state">
+            <h2>{{ workspace.empty_state_title }}</h2>
+            <p>{{ workspace.empty_state_detail }}</p>
+        </section>
+        {% else %}
+        <section class="card-grid">
+            {% for card in workspace.assigned_bundles %}
+            <article class="package-card">
+                <div class="card-topline">
+                    <span class="status-pill">Status {{ card.bundle.status }}</span>
+                    <span class="status-pill status-pill--muted">Severity {{ card.bundle.severity }}</span>
+                </div>
+                <h2>{{ card.bundle.review_bundle_id }}</h2>
+                <p class="card-description">
+                    {{ card.bundle.queue_type }} · {{ card.bundle.artifact_type }} {{ card.bundle.artifact_id }}
+                </p>
+                <dl class="card-facts">
+                    <div>
+                        <dt>Assigned to</dt>
+                        <dd>{{ card.bundle.assigned_to or "Unassigned" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Latest decision</dt>
+                        <dd>{{ card.latest_decision or "No decision yet" }}</dd>
+                    </div>
+                </dl>
+                <a class="card-cta" href="{{ request.url_for('reviewer_bundle_workspace', reviewer_id=workspace.reviewer_id, bundle_id=card.bundle.review_bundle_id) }}">
+                    {{ card.entry_label }}
+                </a>
+            </article>
+            {% endfor %}
+        </section>
+        {% endif %}
+    </main>
+</body>
+</html>

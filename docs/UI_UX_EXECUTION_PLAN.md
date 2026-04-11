@@ -228,6 +228,8 @@
   runtime now includes a first production server-rendered teacher home + package workspace shell over the verified authoring-context boundary.
 - `Reviewer governance context payload`:
   runtime покрывает `version_lineage`, `decision_preconditions`, `latest_decision`, `audit_event_types_recent` через dedicated bundle-context endpoint.
+- `Reviewer governance workspace surface`:
+  runtime now includes a first production server-rendered reviewer home + governance bundle shell over the verified reviewer-context boundary.
 - `Remaining alignment gaps`:
   advanced provenance/confidence UX surfaces и richer loading/error semantics DTO остаются следующим шагом.
 
@@ -253,15 +255,15 @@
 
 ### Next Phase
 - P0 workspace implementation surfaces:
-  - Reviewer/governance workspace
-- behavioural validation of reviewer/governance payloads and state transitions
-- reviewer production shell expansion over verified runtime contracts
+- multi-role service completeness hardening across student/teacher/reviewer flows
+- surface hardening and richer provenance/confidence depth over production shells
 
 ### Vertical Slice Rule
 - UI implementation идёт не “после всего backend” и не “сразу для всех ролей”, а по surface readiness-gates.
 - Первый production slice: Student Reading Workspace уже реализован поверх verified runtime contracts.
 - Второй production slice: Teacher Authoring Workspace уже реализован поверх verified authoring contracts.
-- Reviewer runtime alignment уже закрыт; следующий шаг для него — production shell/components implementation над verified contracts.
+- Третий production slice: Reviewer/Governance Workspace уже реализован поверх verified governance contracts.
+- Следующий шаг: не новый backend-only цикл, а multi-role hardening и richer shell depth над уже собранными contours.
 
 ### Readiness Gates for Surface Implementation
 | Gate | Requirement |

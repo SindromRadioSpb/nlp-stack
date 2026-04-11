@@ -11,6 +11,7 @@ from app.services import (
     GlossaryService,
     LearningStateService,
     ReviewService,
+    ReviewerWorkspaceService,
     StudentWorkspaceService,
     TeacherWorkspaceService,
 )
@@ -28,6 +29,7 @@ class Container(containers.DeclarativeContainer):
             "api.v1.packages",
             "api.v1.readings",
             "api.v1.review",
+            "app.presentation.reviewer_workspace",
             "app.presentation.student_workspace",
             "app.presentation.teacher_workspace",
         ]
@@ -75,6 +77,11 @@ class Container(containers.DeclarativeContainer):
         session_factory=session_factory,
         content_package_service=content_package_service,
         glossary_service=glossary_service,
+    )
+    reviewer_workspace_service = providers.Factory(
+        ReviewerWorkspaceService,
+        session_factory=session_factory,
+        review_service=review_service,
     )
 
 

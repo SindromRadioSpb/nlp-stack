@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reviewer Governance Workspace</title>
+    <link rel="stylesheet" href="{{ request.url_for('static', path='student_workspace.css') }}">
+</head>
+<body class="workspace-shell workspace-reading">
+    <main class="workspace-frame workspace-frame--reading">
+        <header class="workspace-header">
+            <div>
+                <p class="eyebrow">Reviewer / Governance Workspace</p>
+                <h1>{{ workspace.context.bundle.review_bundle_id }}</h1>
+                <p class="hero-copy">
+                    Version lineage, decision preconditions, audit context and publish consequence visibility are held in one governance shell.
+                </p>
+            </div>
+            <div class="header-actions">
+                <a class="secondary-link" href="{{ request.url_for('reviewer_home', reviewer_id=workspace.reviewer_id) }}">Back to reviewer home</a>
+                <span class="meta-chip">Bundle {{ workspace.context.bundle.status }}</span>
+            </div>
+        </header>
+
+        {% if notice %}
+        <section class="notice-banner">{{ notice }}</section>
+        {% endif %}
+
+        {% if error %}
+        <section class="notice-banner notice-banner--error">{{ error }}</section>
+        {% endif %}
+
+        <section class="teacher-layout">
+            <aside class="reading-rail">
+                <div class="rail-panel">
+                    <h2>Review Inbox Context</h2>
+                    <dl class="card-facts">
+                        <div>
+                            <dt>Artifact</dt>
+                            <dd>{{ workspace.context.bundle.artifact_type }} {{ workspace.context.bundle.artifact_id }}</dd>
+                        </div>
+                        <div>
+                            <dt>Queue type</dt>
+                            <dd>{{ workspace.context.bundle.queue_type }}</dd>
+                        </div>
+                        <div>
+                            <dt>Assignee</dt>
+                            <dd>{{ workspace.context.bundle.assigned_to or "Unassigned" }}</dd>
+                        </div>
+                        <div>
+                            <dt>Latest decision</dt>
+                            <dd>{{ workspace.context.latest_decision or "No decision yet" }}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Version lineage</h2>
+                    {% if workspace.context.version_lineage %}
+                    <ul class="event-list">
+                        {% for version_id in workspace.context.version_lineage %}
+                        <li>
+                            <strong>{{ version_id }}</strong>
+                            <span>Artifact version visible to governance.</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="rail-note">No version lineage is visible for this bundle.</p>
+                    {% endif %}
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Audit Context</h2>
+                    {% if workspace.context.audit_event_types_recent %}
+                    <ul class="event-list">
+                        {% for event_type in workspace.context.audit_event_types_recent %}
+                        <li>
+                            <strong>{{ event_type }}</strong>
+                            <span>Recent governance event for this artifact.</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="rail-note">No audit events are visible for this bundle yet.</p>
+                    {% endif %}
+                </div>
+            </aside>
+
+            <section class="teacher-stage">
+                <div class="rail-panel">
+                    <h2>Decision Preconditions</h2>
+                    <ul class="event-list">
+                        {% for name, state in workspace.context.decision_preconditions.items() %}
+                        <li>
+                            <strong>{{ name }}</strong>
+                            <span>{{ "ready" if state else "blocked" }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Decision Block</h2>
+                    <form class="workspace-form" method="post" action="{{ request.url_for('reviewer_submit_decision', reviewer_id=workspace.reviewer_id, bundle_id=workspace.context.bundle.review_bundle_id) }}">
+                        <label class="field-group">
+                            <span>Decision</span>
+                            <select name="decision" required>
+                                <option value="approved">approved</option>
+                                <option value="rejected">rejected</option>
+                                <option value="changes_requested">changes_requested</option>
+                            </select>
+                        </label>
+                        <label class="field-group">
+                            <span>Comment</span>
+                            <input type="text" name="comment" placeholder="Governance note">
+                        </label>
+                        <button class="action-button" type="submit">Submit decision</button>
+                    </form>
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Decision consequence preview</h2>
+                    <ul class="event-list">
+                        {% for decision, consequence in workspace.decision_consequence_preview.items() %}
+                        <li>
+                            <strong>{{ decision }}</strong>
+                            <span>{{ consequence }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </section>
+        </section>
+    </main>
+</body>
+</html>
