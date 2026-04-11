@@ -6,7 +6,7 @@ Premium Hebrew-first workstation для русскоязычных студен�
 - **Runnable now:** Alembic baseline, `app/config.py`, DI container, FastAPI app factory, `app/main.py`, health/content/review/assignment/course API smoke.
 - **Verified now:** infra integration tests + API integration smoke + runtime import.
 - **Not complete as product:** real NLP/document pipeline/speech/provider router всё ещё вне текущей фазы.
-- **Immediate focus after this step:** service completeness и расширение application layer без ухода в side quests.
+- **Immediate focus after this step:** service completeness, API truth tests, operational hardening и UI/UX workspace delivery как control-plane track без ухода в side quests.
 
 ## Quick Start (dev)
 1. Install Python 3.12+ (target) and create venv.
@@ -64,6 +64,13 @@ Premium Hebrew-first workstation для русскоязычных студен�
 | Testing | pytest, pytest-asyncio |
 | Vector Store | Qdrant |
 | Hebrew NLP | DictaLM, HebPipe/YAP, Nakdan (adapters) |
+
+## Execution Documents
+- `[docs/EPIC_PATCH_REGISTER.md](docs/EPIC_PATCH_REGISTER.md)` — active epics, patches, dependencies, evidence.
+- `[docs/UI_UX_EXECUTION_PLAN.md](docs/UI_UX_EXECUTION_PLAN.md)` — workspace delivery, navigation model, Hebrew-first interaction rules, UX acceptance framing.
+- `[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)` — boundaries, service responsibilities, UX delivery boundary.
+- `[docs/GAP_ANALYSIS.md](docs/GAP_ANALYSIS.md)` — current state and gaps.
+- `[docs/ROADMAP.md](docs/ROADMAP.md)` — iteration horizon and delivery tracks.
 
 ## Key Features (P0)
 - Role-based workspaces: Student, Teacher, Reviewer, Admin (без “одного экрана на всех”).

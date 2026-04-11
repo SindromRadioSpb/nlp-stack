@@ -1,96 +1,112 @@
 # Epic & Patch Register — Hebrew-first EdTech Platform
 
 ## Purpose
-`docs/EPIC_PATCH_REGISTER.md` фиксирует исполнение: какие эпики реально ведутся, какими patch-сериями они закрываются, что блокирует следующий шаг, и какое evidence требуется для перевода работы в `verified`.
+`docs/EPIC_PATCH_REGISTER.md` фиксирует исполнение: какие эпики реально активны, какими patch-сериями они закрываются, что блокирует следующий шаг, и какое evidence требуется для перевода работы в `verified`.
 
-Этот документ не заменяет:
-- `docs/ROADMAP.md` как стратегическую разбивку по итерациям;
-- `docs/GAP_ANALYSIS.md` как источник правды о текущем состоянии и пробелах;
-- `docs/ARCHITECTURE.md` и ADR как архитектурные границы и законы.
+Документ отличается от других источников так:
+- `docs/ROADMAP.md` задаёт итерации и стратегический горизонт.
+- `docs/GAP_ANALYSIS.md` фиксирует текущее состояние и пробелы.
+- `docs/ARCHITECTURE.md` и ADR задают архитектурные границы и законы.
+- `docs/EPIC_PATCH_REGISTER.md` управляет исполнением: active epics, operational patches, зависимости, evidence и document sync.
 
 Ежедневное использование:
-- при открытии нового направления сначала определить `Epic ID`;
-- затем открыть или обновить operational patches;
-- при изменении baseline синхронизировать статус, evidence и связанные source-of-truth документы;
-- использовать этот файл как рабочий реестр исполнения, а не как narrative-отчёт.
+- перед новым крупным изменением определить `Epic ID`;
+- открыть или обновить relevant patches;
+- явно зафиксировать expected evidence;
+- обновить зависимые source-of-truth docs, если меняется baseline;
+- использовать этот файл как рабочую плоскость управления исполнением, а не как обзорный narrative.
 
 ## Canonical Usage Rules
-- `docs/ROADMAP.md` отвечает за стратегические итерации и горизонт поставки.
-- `docs/GAP_ANALYSIS.md` отвечает за текущее состояние, пробелы и priority matrix.
-- `docs/ARCHITECTURE.md` и ADR отвечают за границы, anti-responsibilities и архитектурные законы.
-- `docs/EPIC_PATCH_REGISTER.md` отвечает за исполнение: active epics, patch-серии, зависимости, status transitions и evidence.
-- Обновление этого документа обязательно при открытии эпика, запуске patch-серии, переводе patch в `implemented`, переводе patch в `verified` и закрытии эпика.
-- Если patch меняет baseline проекта, вместе с этим документом должны быть синхронизированы `README.md`, `docs/GAP_ANALYSIS.md` и `docs/ARCHITECTURE.md`.
+- `docs/ROADMAP.md` отвечает за стратегические итерации и delivery horizon.
+- `docs/GAP_ANALYSIS.md` отвечает за текущее состояние, gaps и priority matrix.
+- `docs/ARCHITECTURE.md` и ADR отвечают за boundaries, anti-responsibilities и архитектурные законы.
+- `docs/UI_UX_EXECUTION_PLAN.md` отвечает за UI/UX delivery logic: workspace map, navigation model, interaction rules, acceptance framing.
+- `docs/EPIC_PATCH_REGISTER.md` отвечает за исполнение: active epics, patch series, status transitions, dependencies и evidence.
+- Обновление этого документа обязательно при открытии/закрытии epic, запуске patch-серии, переводе patch в `implemented`, переводе patch в `verified` и любом изменении execution baseline.
+- Если patch меняет baseline проекта, вместе с этим документом должны быть синхронизированы `README.md`, `docs/GAP_ANALYSIS.md`, `docs/ARCHITECTURE.md` и при необходимости `docs/ROADMAP.md`.
 
 ## Status Vocabulary
 
 ### Epic Status
 | Status | Meaning |
 |---|---|
-| `planned` | Эпик признан необходимым, но execution ещё не стартовал. |
+| `planned` | Эпик признан нужным, но execution ещё не стартовал. |
 | `active` | Эпик находится в текущем execution horizon. |
-| `blocked` | Эпик не может двигаться без закрытия зависимости или снятия риска. |
-| `done` | Код и документы собраны, но verification ещё не завершён полностью. |
-| `verified` | Эпик закрыт кодом, тестами, runtime-проверкой и синхронизированной документацией. |
+| `blocked` | Эпик упёрся в dependency, architectural rule или runtime risk. |
+| `done` | Обязательный объём работ реализован, но verification рамка ещё не закрыта полностью. |
+| `verified` | Эпик подтверждён кодом, тестами, runtime evidence и синхронизированной документацией. |
 
 ### Patch Status
 | Status | Meaning |
 |---|---|
 | `planned` | Patch определён, но работа ещё не началась. |
-| `in_progress` | Patch сейчас исполняется. |
-| `blocked` | Patch упёрся в dependency, runtime issue или архитектурное ограничение. |
+| `in_progress` | Patch исполняется сейчас. |
+| `blocked` | Patch не может двигаться без закрытия зависимости или снятия риска. |
 | `implemented` | Изменения внесены, но verification или evidence ещё не завершены. |
 | `verified` | Patch подтверждён требуемыми проверками и evidence. |
-| `deferred` | Patch сознательно отложен в пользу более приоритетного execution horizon. |
+| `deferred` | Patch осознанно отложен в пользу более приоритетного execution horizon. |
 
 ### Confidence / Evidence Status
 | Status | Meaning |
 |---|---|
 | `doc_only` | Тема описана, но не подтверждена кодом. |
-| `code_present` | Код и структуры присутствуют, но тестов или runtime-доказательства недостаточно. |
+| `code_present` | Код существует, но test/runtime evidence ещё недостаточны. |
 | `tested` | Есть код и релевантные тесты. |
 | `runtime_verified` | Есть код, тесты и подтверждённое поведение на runtime boundary. |
 
 ## Priority Vocabulary
 | Priority | Meaning |
 |---|---|
-| `P0` | Критично для ближайшего product spine и execution continuity. |
+| `P0` | Критично для product spine и ближайшего execution continuity. |
 | `P1` | Следующий важный слой после P0. |
-| `P2` | Значимо, но не должно обгонять текущий foundation. |
-| `P3` | Дальний горизонт или optional expansion. |
+| `P2` | Значимо, но не должно обгонять активный foundation. |
+| `P3` | Дальний горизонт или controlled expansion. |
 
 ### Execution Urgency
 | Urgency | Meaning |
 |---|---|
-| `urgent` | Непосредственно влияет на ближайший execution horizon. |
-| `important` | Нужно в обозримом цикле, но не раньше активных urgent workstreams. |
-| `later` | Осознанно отложено. |
+| `urgent` | Непосредственно влияет на текущий delivery window. |
+| `important` | Нужен в ближайшем цикле, но не раньше urgent workstreams. |
+| `later` | Осознанно отложен. |
 
 ## Strategic Epics Register
 | Epic ID | Epic Name | Horizon | Priority | Current Status | Current Iteration Alignment | Depends On | Governing Docs | ADR Links | Short Goal | Exit Criteria | Current Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| EP-001 | App/Application Shell Completion | strategic | P0 | `done` | Iteration 1 | ORM/repositories/UoW baseline | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `docs/ARCHITECTURE.md`, `README.md` | ADR-001, ADR-003, ADR-005 | Довести shell приложения до устойчивого runnable baseline. | App стартует, DI wiring работает, API shell и health/readiness проходят, docs синхронизированы. | После PROMPT 8 shell уже runnable; remaining risk переместился в hardening. |
-| EP-002 | Service Layer Completion | strategic | P0 | `active` | Iteration 1–2 | EP-001 | `docs/GAP_ANALYSIS.md`, `docs/ARCHITECTURE.md`, `context_synthesis.md` | ADR-003, ADR-004, ADR-005 | Закрыть неполные application/services flows поверх собранной HTTP boundary. | `course`, `learning_state`, `analytics` и соседние workflows больше не являются stub/partial, поведение закреплено тестами. | Это главный execution focus после PROMPT 8. |
+| EP-001 | App/Application Shell Completion | strategic | P0 | `done` | Iteration 1 | ORM/repositories/UoW baseline | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `docs/ARCHITECTURE.md`, `README.md` | ADR-001, ADR-003, ADR-005 | Довести shell приложения до устойчивого runnable baseline. | App стартует, DI wiring работает, API shell и health/readiness проходят, docs синхронизированы. | После PROMPT 8 shell runnable; основной риск ушёл в hardening и completeness. |
+| EP-002 | Service Layer Completion | strategic | P0 | `active` | Iteration 1–2 | EP-001 | `docs/GAP_ANALYSIS.md`, `docs/ARCHITECTURE.md`, `context_synthesis.md` | ADR-003, ADR-004, ADR-005 | Закрыть неполные application/services flows поверх собранной HTTP boundary. | `course`, `learning_state`, `analytics` и соседние workflows больше не являются stub/partial, поведение закреплено тестами. | Главный engineering focus после PROMPT 8. |
 | EP-003 | API Truth & Behavioural Testing | strategic | P0 | `active` | Iteration 1–2 | EP-001 | `docs/GAP_ANALYSIS.md`, `docs/ROADMAP.md`, `README.md` | ADR-003, ADR-004 | Расширить confidence от smoke до поведенческой уверенности на HTTP boundary. | Happy path, failure path, auth/dependency wiring, publish/review invariants и transaction behaviour подтверждены API-level tests. | Smoke уже есть, но coverage пока минимальный. |
 | EP-004 | Review / Governance Hardening | strategic | P0 | `active` | Iteration 1–2 | EP-001, EP-002, EP-003 | `docs/ARCHITECTURE.md`, `docs/GAP_ANALYSIS.md`, `context_synthesis.md` | ADR-004, ADR-003 | Усилить mandatory review gates, version snapshots и audit discipline. | Publish невозможен в обход review/version/audit, правила покрыты behavioural tests. | Уже есть baseline, но нужен policy-grade hardening. |
-| EP-005 | Learning State / SRS | strategic | P1 | `planned` | Iteration 2 | EP-002, EP-003 | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `context_synthesis.md` | ADR-003, ADR-005 | Сделать repeatable learning loop: events, state, next actions, SRS queue. | `learning_state`, `learning_event`, `srs_card` работают как application loop, а не как schema presence. | Рано активировать до закрытия service completeness foundation. |
-| EP-006 | Course / Cohort / Admin Operations | strategic | P1 | `planned` | Iteration 3 | EP-002, EP-003 | `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `context_synthesis.md` | ADR-005, ADR-003 | Довести course/cohort/admin surfaces до operational readiness. | Course/cohort/admin APIs покрывают рабочие сценарии, а не только shell operations. | Не должен обгонять P0 hardening. |
-| EP-007 | Hebrew NLP Core Runtime | strategic | P1 | `planned` | Iteration 4 | EP-002, EP-003, EP-004 | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `docs/HEBREW_FIRST_TECHNICAL_NOTES.md`, `context_synthesis.md` | ADR-001, ADR-002 | Реализовать отдельный Hebrew NLP runtime слой за чёткой boundary. | Runtime adapters для morphology/lemma/nikud/ambiguity существуют, проходят quality gates и не ломают review spine. | Осознанно не активен сейчас. |
-| EP-008 | Document Pipeline Runtime | strategic | P1 | `planned` | Iteration 4 | EP-002, EP-003, EP-004 | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `context_synthesis.md` | ADR-001, ADR-003 | Реализовать ingest/OCR/layout/segmentation runtime. | Документ превращается в package через runtime pipeline с evidence и quality gates. | Нельзя активировать раньше trustworthy shell. |
+| EP-005 | Learning State / SRS | strategic | P1 | `planned` | Iteration 2 | EP-002, EP-003 | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `context_synthesis.md` | ADR-003, ADR-005 | Сделать repeatable learning loop: events, state, next actions, SRS queue. | `learning_state`, `learning_event`, `srs_card` работают как application loop, а не как schema presence. | Нельзя активировать раньше service/API hardening. |
+| EP-006 | Course / Cohort / Admin Operations | strategic | P1 | `planned` | Iteration 3 | EP-002, EP-003, EP-013 | `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `context_synthesis.md` | ADR-005, ADR-003 | Довести course/cohort/admin surfaces до operational readiness. | Course/cohort/admin APIs и UX surfaces покрывают рабочие сценарии, а не только shell operations. | Не должен обгонять P0 hardening. |
+| EP-007 | Hebrew NLP Core Runtime | strategic | P1 | `planned` | Iteration 4 | EP-002, EP-003, EP-004, EP-013 | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `docs/HEBREW_FIRST_TECHNICAL_NOTES.md`, `context_synthesis.md` | ADR-001, ADR-002 | Реализовать отдельный Hebrew NLP runtime слой за чёткой boundary. | Runtime adapters для morphology/lemma/nikud/ambiguity существуют, проходят quality gates и не ломают review spine. | Осознанно не активен сейчас. |
+| EP-008 | Document Pipeline Runtime | strategic | P1 | `planned` | Iteration 4 | EP-002, EP-003, EP-004, EP-013 | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `context_synthesis.md` | ADR-001, ADR-003 | Реализовать ingest/OCR/layout/segmentation runtime. | Документ превращается в package через runtime pipeline с evidence и quality gates. | Нельзя активировать раньше trustworthy shell. |
 | EP-009 | Evaluation / Quality Gates Harness | strategic | P1 | `planned` | Iteration 4 | EP-003, EP-004, EP-007, EP-008 | `docs/ROADMAP.md`, `docs/HEBREW_FIRST_TECHNICAL_NOTES.md`, `context_synthesis.md` | ADR-001, ADR-002, ADR-004 | Ввести measurable Hebrew-first quality gates. | Golden sets, regression gates и quality evidence встроены в release discipline. | Пока нет active runtime adapters, эпик остаётся planned. |
-| EP-010 | Search / Retrieval Hardening | strategic | P2 | `planned` | Iteration 3–4 | EP-002, EP-003 | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `context_synthesis.md` | ADR-001, ADR-003 | Усилить indexing, traces, query correctness и retrieval trust. | Search/retrieval перестают быть schema-only и получают repeatable behavioural coverage. | Нужен после укрепления service/API baseline. |
-| EP-011 | Speech / Provider Router / Enterprise Expansion | strategic | P3 | `planned` | Iteration 5 | EP-002, EP-003, EP-007, EP-008, EP-009 | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `context_synthesis.md` | ADR-001, ADR-002 | Добавить speech, provider routing и enterprise operational envelope. | Speech/provider runtime существует без обхода observability, quota и architecture boundaries. | Явно не active до закрытия foundation и Hebrew runtime. |
-| EP-012 | Operational Hardening (bootstrap, migrations, CI discipline) | strategic | P0 | `active` | Iteration 1–2 | EP-001, EP-003 | `docs/GAP_ANALYSIS.md`, `README.md`, `docs/SETUP_GUIDE.md` | ADR-001 | Сделать startup/bootstrap/migrations discipline repeatable и управляемой. | Bootstrap не конфликтует с Alembic, migration flow repeatable, merge gate устойчив и воспроизводим. | Сейчас это один из главных active epics из-за реального конфликта `create_all` vs Alembic. |
+| EP-010 | Search / Retrieval Hardening | strategic | P2 | `planned` | Iteration 3–4 | EP-002, EP-003, EP-013 | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `context_synthesis.md` | ADR-001, ADR-003 | Усилить indexing, traces, query correctness и retrieval trust. | Search/retrieval перестают быть schema-only и получают repeatable behavioural coverage и UX-safe surfaces. | Нужен после укрепления service/API baseline. |
+| EP-011 | Speech / Provider Router / Enterprise Expansion | strategic | P3 | `planned` | Iteration 5 | EP-002, EP-003, EP-007, EP-008, EP-009, EP-013 | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `context_synthesis.md` | ADR-001, ADR-002 | Добавить speech, provider routing и enterprise operational envelope. | Speech/provider runtime существует без обхода observability, quota и architecture boundaries. | Явно не active до закрытия foundation и Hebrew runtime. |
+| EP-012 | Operational Hardening (bootstrap, migrations, CI discipline) | strategic | P0 | `active` | Iteration 1–2 | EP-001, EP-003 | `docs/GAP_ANALYSIS.md`, `README.md`, `docs/SETUP_GUIDE.md` | ADR-001 | Сделать startup/bootstrap/migrations discipline repeatable и управляемой. | Bootstrap не конфликтует с Alembic, migration flow repeatable, merge gate устойчив и воспроизводим. | Активен из-за уже проявленного конфликта `create_all` vs Alembic. |
+| EP-013 | UI/UX & Workspace Delivery | strategic | P0 | `active` | Iteration 1–3 | EP-001, EP-002, EP-003, EP-012 | `context_synthesis.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `docs/HEBREW_FIRST_TECHNICAL_NOTES.md`, `docs/UI_UX_EXECUTION_PLAN.md` | ADR-001, ADR-003, ADR-004, ADR-005 | Перевести role-based workspaces, object-centric IA и Hebrew-first interaction model из стратегии в управляемый delivery track. | Workspace inventory, navigation model, Hebrew-first interaction rules, premium surface contracts, UI/API alignment и UX evidence model явно определены и встроены в execution control plane. | Активен как UX architecture/control-plane workstream; реальная surface implementation не должна обгонять service/API hardening. |
 
 ## Current Active Epics
 - `EP-002` Service Layer Completion
-  Причина: после PROMPT 8 именно неполный service layer стал главным execution risk.
+  Причина: неполный service layer остаётся главным engineering risk.
 - `EP-003` API Truth & Behavioural Testing
   Причина: smoke уже есть, но нужен следующий слой доверия на HTTP boundary.
 - `EP-004` Review / Governance Hardening
-  Причина: mandatory review/version/audit должны быть закреплены не только кодом, но и behavioural evidence.
+  Причина: mandatory review/version/audit должны быть подтверждены behavioural evidence.
 - `EP-012` Operational Hardening
-  Причина: bootstrap/migration discipline ещё может конфликтовать в dev runtime и должен быть стабилизирован до следующего роста системы.
+  Причина: startup/bootstrap/migration discipline ещё нестабильны.
+- `EP-013` UI/UX & Workspace Delivery
+  Причина: без явного UX execution track проект уходит в backend-first drift, хотя workspace logic уже P0-governing.
+
+## Current Delivery Window
+- **Window name:** Trustworthy Shell + Workspace Delivery Baseline
+- **Primary objective:** не расширять NLP/speech/runtime perimeter, а довести shell до trustworthy состояния и параллельно зафиксировать UI/UX architecture как delivery track.
+- **Active workstreams:**
+  - service completeness;
+  - API behavioural coverage;
+  - review/governance hardening;
+  - bootstrap/migration discipline;
+  - workspace contracts, navigation model и Hebrew-first interaction rules.
 
 ## Next Up
 - `EP-005` Learning State / SRS
@@ -102,13 +118,15 @@
 
 ## Blocked / At Risk
 - `EP-007` Hebrew NLP Core Runtime
-  Заблокирован правилом dependency order: нельзя начинать runtime NLP раньше trustworthy publish/review/application spine.
+  Заблокирован dependency order: нельзя начинать runtime NLP раньше trustworthy publish/review/application spine.
 - `EP-008` Document Pipeline Runtime
   Заблокирован по той же причине и по отсутствию quality harness.
 - `EP-011` Speech / Provider Router / Enterprise Expansion
-  Заблокирован до service/API hardening и до появления зрелого evidence model для heavier runtime layers.
+  Заблокирован до service/API hardening и до появления зрелого evidence model.
 - `EP-012` Operational Hardening
-  Текущий риск: конфликт between `create_all` bootstrap и Alembic-managed schema на dev SQLite.
+  Текущий риск: конфликт между `create_all` bootstrap и Alembic-managed schema на dev SQLite.
+- `EP-013` UI/UX & Workspace Delivery
+  Риск: under-specification или premature visual/frontend drift. Нужна дисциплина “contracts before polish”.
 
 ## Operational Patch Register
 | Patch ID | Epic ID | Patch Title | Scope Type | Status | Owner | Depends On | Files / Surfaces | Acceptance / DoD | Evidence Expected | Notes |
@@ -119,13 +137,23 @@
 | PATCH-024 | EP-003 | API auth/dependency behavioural coverage | tests | `planned` | `unassigned` | EP-001 | `api/v1/dependencies.py`, `api/v1/*`, `tests/integration/` | Header-based auth skeleton имеет позитивные и негативные behavioural tests на mismatch/required actor. | `tested` | Нужен до расширения app surface. |
 | PATCH-025 | EP-002 | Course service completion beyond shell CRUD | core | `planned` | `unassigned` | EP-001, EP-003 | `app/services/course_service.py`, `api/v1/courses.py`, `tests/integration/` | Course flows поддерживают operational invariants, а не только create/list/detail. | `tested`, `runtime_verified` | Привязан к gap о service completeness. |
 | PATCH-026 | EP-002 | Learning state service implementation and orchestration | core | `planned` | `unassigned` | EP-001, EP-003 | `app/services/learning_state_service.py`, `api/v1/readings.py`, `tests/integration/` | `learning_state` перестаёт быть schema-only и получает real application behaviour. | `tested`, `runtime_verified` | Первый мост к EP-005. |
-| PATCH-027 | EP-002 | Analytics service baseline without scope creep | core | `planned` | `unassigned` | EP-001, EP-003 | `app/services/analytics_service.py`, `tests/unit/`, `tests/integration/` | Analytics получает minimal operational baseline без premature dashboards/BI expansion. | `tested` | Делать только как application baseline, не как product analytics platform. |
+| PATCH-027 | EP-002 | Analytics service baseline without scope creep | core | `planned` | `unassigned` | EP-001, EP-003 | `app/services/analytics_service.py`, `tests/unit/`, `tests/integration/` | Analytics получает minimal operational baseline без premature dashboard expansion. | `tested` | Делать как application baseline, не как analytics platform. |
 | PATCH-028 | EP-004 | Review decision, snapshot and publish invariants tests | tests | `planned` | `unassigned` | EP-003 | `app/services/review_service.py`, `app/services/assignment_service.py`, `infra/db/repositories/review_repository.py`, `tests/integration/` | Review/assign/publish path покрыт happy/failure cases и не допускает bypass of review/version rules. | `tested`, `runtime_verified` | Нужен для trustworthy shell. |
 | PATCH-029 | EP-004 | Audit event coverage for governance-critical paths | hardening | `planned` | `unassigned` | PATCH-028 | `app/services/review_service.py`, `app/services/assignment_service.py`, `infra/db/repositories/review_repository.py`, `tests/integration/` | Governance-critical transitions оставляют проверяемый audit trail. | `tested` | Усиливает review spine перед NLP expansion. |
 | PATCH-030 | EP-003 | Reading/package/glossary API behavioural matrix | tests | `planned` | `unassigned` | EP-001 | `api/v1/readings.py`, `api/v1/packages.py`, `api/v1/glossary.py`, `tests/integration/` | Endpoint matrix покрывает success/failure/not-found/forbidden and payload boundary behaviour. | `tested`, `runtime_verified` | Прямой ответ на “API truth beyond smoke”. |
 | PATCH-031 | EP-012 | Query/index tuning groundwork for inbox and list views | perf | `planned` | `unassigned` | EP-003 | `infra/db/repositories/*`, `alembic/versions/*`, `tests/integration/` | Определены query hotspots, добавлены нужные indexes, не сломана correctness baseline. | `tested` | Не стартовать раньше behavioural confidence на тех же поверхностях. |
+| PATCH-034 | EP-013 | Workspace inventory and screen map baseline | foundation | `verified` | `unassigned` | EP-001 | `docs/UI_UX_EXECUTION_PLAN.md`, `docs/EPIC_PATCH_REGISTER.md`, `docs/ARCHITECTURE.md` | Student, Teacher, Reviewer, Course/Admin, Shared surfaces описаны как delivery surfaces с P0/P1/P2 inventory. | `doc_only` | Закрыт на уровне control-plane docs; surface implementation остаётся отдельным горизонтом. |
+| PATCH-035 | EP-013 | Role-based workspace contracts | core | `verified` | `unassigned` | PATCH-034, EP-002 | `docs/UI_UX_EXECUTION_PLAN.md`, `docs/ARCHITECTURE.md`, `context_synthesis.md` | Для каждой роли определены core objects, primary actions, blocked actions и expected evidence. | `doc_only` | Закрыт документно, но должен позже перейти в surface/API validation. |
+| PATCH-036 | EP-013 | Object-centric navigation model and deep-linking rules | core | `verified` | `unassigned` | PATCH-034 | `docs/UI_UX_EXECUTION_PLAN.md`, `docs/ARCHITECTURE.md`, ADR-005 surfaces | Навигация формализована как `content -> linguistic -> pedagogical -> assignment -> review -> analytics`, а не menu-only. | `doc_only` | Governing model зафиксирован; implementation later. |
+| PATCH-037 | EP-013 | Hebrew-first interaction primitives | foundation | `verified` | `unassigned` | PATCH-034 | `docs/UI_UX_EXECUTION_PLAN.md`, `docs/HEBREW_FIRST_TECHNICAL_NOTES.md` | RTL/LTR, nikud, ambiguity, mixed-script, split-view и provenance rules собраны в единый interaction contract. | `doc_only` | Теперь это execution-controlled rule set, а не scattered guidance. |
+| PATCH-038 | EP-013 | Premium reading workspace UX contract | core | `planned` | `unassigned` | PATCH-035, PATCH-037, EP-002 | `docs/UI_UX_EXECUTION_PLAN.md`, `api/v1/readings.py`, `app/services/content_package_service.py` | Reading workspace имеет ясные panes, actions, state model и payload expectations. | `doc_only`, `code_present` | Служит bridge между current payloads и future surface implementation. |
+| PATCH-039 | EP-013 | Premium teacher authoring workspace UX contract | core | `planned` | `unassigned` | PATCH-035, PATCH-037, EP-002, EP-003 | `docs/UI_UX_EXECUTION_PLAN.md`, `api/v1/packages.py`, `api/v1/glossary.py`, relevant services | Teacher authoring flow описан как deterministic workspace, не как generic CRUD surface. | `doc_only`, `code_present` | Важно не распасться на разрозненные endpoints без workflow. |
+| PATCH-040 | EP-013 | Premium review/governance workspace UX contract | core | `planned` | `unassigned` | PATCH-035, PATCH-037, EP-004 | `docs/UI_UX_EXECUTION_PLAN.md`, `api/v1/review.py`, relevant services | Review workspace показывает version/review/provenance/audit как first-class operational surfaces. | `doc_only`, `code_present` | UX должен visibly enforce governance, а не прятать её. |
+| PATCH-041 | EP-013 | UI/API payload contract alignment | hardening | `implemented` | `unassigned` | PATCH-038, PATCH-039, PATCH-040, EP-003 | `docs/UI_UX_EXECUTION_PLAN.md`, `docs/GAP_ANALYSIS.md`, `api/v1/*`, DTO surfaces | Для ключевых surfaces определено, какие payload contracts нужны already now и чего в current API ещё не хватает. | `doc_only`, `tested` | Концептуально зафиксирован; behavioural verification остаётся следующим шагом. |
+| PATCH-042 | EP-013 | Empty/loading/error/review states matrix | tests | `verified` | `unassigned` | PATCH-038, PATCH-039, PATCH-040 | `docs/UI_UX_EXECUTION_PLAN.md`, `docs/GAP_ANALYSIS.md`, future tests | Для P0 surfaces определены non-happy-path states и evidence expectations. | `doc_only` | Matrix добавлен в canonical UX execution doc. |
+| PATCH-043 | EP-013 | UX acceptance and verification matrix | tests | `verified` | `unassigned` | PATCH-041, PATCH-042 | `docs/UI_UX_EXECUTION_PLAN.md`, `docs/EPIC_PATCH_REGISTER.md` | Для UI/UX delivery задана связь между `doc_only`, `code_present`, `tested`, `runtime_verified`. | `doc_only`, `tested` | Делает UX delivery measurable уже на control-plane уровне. |
 | PATCH-032 | EP-005 | SRS queue and next-action baseline | core | `deferred` | `unassigned` | PATCH-026 | `app/services/learning_state_service.py`, `infra/db/repositories/learning_repository.py`, `tests/integration/` | SRS и next actions появляются как repeatable loop. | `tested`, `runtime_verified` | Отложен до закрытия current P0 operational horizon. |
-| PATCH-033 | EP-006 | Cohort/admin operational APIs | core | `deferred` | `unassigned` | PATCH-025, PATCH-024 | `api/v1/courses.py`, new admin surfaces, `tests/integration/` | Course/cohort/admin operations выходят за рамки shell CRUD. | `tested`, `runtime_verified` | Не активировать, пока service completeness ещё не закрыт. |
+| PATCH-033 | EP-006 | Cohort/admin operational APIs | core | `deferred` | `unassigned` | PATCH-025, PATCH-024, PATCH-035 | `api/v1/courses.py`, future admin surfaces, `tests/integration/` | Course/cohort/admin operations выходят за рамки shell CRUD и получают ясные workspace contracts. | `tested`, `runtime_verified` | Не активировать, пока service completeness ещё не закрыт. |
 
 ## Evidence Model
 | Evidence Type | Meaning | Required For |
@@ -136,6 +164,7 @@
 | Runtime import green | Критический import chain проходит. | App/bootstrap patches. |
 | App startup green | Приложение стартует без runtime failure. | EP-001, EP-003, EP-012. |
 | Smoke/API behaviour verified | HTTP boundary подтверждён реальными запросами и behavioural checks. | EP-003, EP-004, EP-005, EP-006. |
+| UX contract documented | Workspace map, navigation model и interaction rules формализованы в canonical docs. | EP-013 foundation patches. |
 | Docs updated | Source-of-truth docs отражают новый baseline. | Любой patch, меняющий baseline. |
 | ADR updated if boundary changed | Архитектурное решение обновлено, если изменилась boundary. | Любой patch, меняющий service boundaries или architectural laws. |
 
@@ -147,20 +176,20 @@
 2. При старте patch:
    - добавить или обновить строку в Operational Patch Register;
    - перевести статус в `in_progress`;
-   - привязать patch к конкретному `Epic ID`.
-3. Когда patch закончен кодом, но ещё не верифицирован:
+   - связать patch с конкретным `Epic ID`.
+3. Когда patch закончен кодом, но ещё не verified:
    - перевести статус в `implemented`;
-   - заполнить evidence фактом наличия кода и ожидаемыми проверками.
+   - заполнить expected evidence.
 4. Когда patch прошёл релевантные проверки:
    - перевести статус в `verified`;
-   - добавить evidence в commit/PR notes и синхронизировать source-of-truth docs при необходимости.
-5. Epic переводится в `done`, когда все обязательные patches реализованы, но общая verification рамка ещё не завершена.
-6. Epic переводится в `verified`, когда exit criteria закрыты кодом, тестами, runtime evidence и документацией.
-7. При каждом изменении baseline:
-   - обновить `README.md`;
-   - обновить `docs/GAP_ANALYSIS.md`;
-   - обновить `docs/ARCHITECTURE.md`;
-   - обновить ADR, если изменилась service boundary или architectural law.
+   - синхронизировать source-of-truth docs при необходимости.
+5. Epic переводится в `done`, когда обязательные patches реализованы, но verification рамка ещё не завершена полностью.
+6. Epic переводится в `verified`, когда exit criteria закрыты кодом, тестами, runtime evidence и документами.
+7. Если меняется workspace logic, navigation model или interaction rules:
+   - обновить `docs/UI_UX_EXECUTION_PLAN.md`;
+   - проверить `docs/ARCHITECTURE.md`;
+   - проверить `docs/GAP_ANALYSIS.md`;
+   - обновить README/document map при изменении baseline.
 
 ## Current Snapshot (post-PROMPT 8)
 - **Runnable now**
@@ -169,13 +198,15 @@
   Async repositories/UoW integration tests, API smoke tests, runtime import, app startup, health/readiness, lint and format checks.
 - **Incomplete now**
   Service completeness beyond shell baseline, behavioural API coverage beyond smoke, bootstrap/migration hardening, learning/SRS application loop, analytics completeness, real NLP/document pipeline/speech/provider router runtime.
+- **UI/UX state now**
+  Workspace strategy и Hebrew-first interaction logic уже governing, но только сейчас оформляются как execution control plane и delivery track; real surface implementation ещё впереди.
 - **Immediate focus**
-  `EP-002`, `EP-003`, `EP-004`, `EP-012`.
+  `EP-002`, `EP-003`, `EP-004`, `EP-012`, `EP-013`.
 
-Этот snapshot должен оставаться согласованным с `README.md`, `docs/GAP_ANALYSIS.md` и `docs/ARCHITECTURE.md`.
+Этот snapshot должен оставаться согласованным с `README.md`, `docs/GAP_ANALYSIS.md`, `docs/ARCHITECTURE.md` и `docs/UI_UX_EXECUTION_PLAN.md`.
 
 ## Dependency Rules
-- Нельзя стартовать Hebrew NLP runtime (`EP-007`) до стабилизации publish/review/application spine (`EP-002`, `EP-003`, `EP-004`, `EP-012`).
+- Нельзя стартовать Hebrew NLP runtime (`EP-007`) до стабилизации publish/review/application spine (`EP-002`, `EP-003`, `EP-004`, `EP-012`) и без UX-safe contract framing (`EP-013`).
 - Нельзя расширять speech/provider router (`EP-011`) раньше service/API hardening и без evidence-driven operational baseline.
 - Сначала trustworthy shell, потом premium differentiators.
 - Architectural laws из `context_synthesis.md`, `docs/ARCHITECTURE.md` и ADR обязательны, а не рекомендательны.
@@ -183,6 +214,7 @@
 - Нельзя нарушать ADR-002: Hebrew NLP runtime должен оставаться отдельным слоем, а не расползаться по FastAPI routes и application shell.
 - Нельзя размывать ADR-003: `ContentPackage` остаётся первичным aggregate в content spine.
 - Нельзя размывать ADR-005: role-specific/object-centric IA остаётся governing rule для surface expansion.
+- Нельзя уходить в visual polish или disconnected frontend strategy раньше service/API truth и workspace contract discipline.
 
 ## Merge-Gate Reminder
 Минимум для перевода patch в `verified`:
@@ -191,11 +223,14 @@
 - `ruff format --check .` green;
 - runtime import/app startup green для app-impacting patches;
 - smoke/API behavioural verification для HTTP-facing patches;
-- документация baseline синхронизирована.
+- документация baseline синхронизирована;
+- для UX/control-plane patches: workspace contract docs и acceptance framing синхронизированы.
 
 При изменении baseline должны быть проверены и при необходимости обновлены:
 - `README.md`
 - `docs/GAP_ANALYSIS.md`
 - `docs/ARCHITECTURE.md`
-- `docs/SETUP_GUIDE.md`
+- `docs/ROADMAP.md`
+- `docs/UI_UX_EXECUTION_PLAN.md`
+- `docs/SETUP_GUIDE.md` при изменении runnable framing
 - соответствующий ADR, если изменена архитектурная граница.

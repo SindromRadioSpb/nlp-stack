@@ -9,14 +9,16 @@
 - Верификация: `python -m pytest -q tests/integration/test_uow_repositories_async.py` → `4 passed`.
 - PROMPT 8 реализован: Alembic baseline, `app/config.py`, DI container, FastAPI app factory, `app/main.py`, shared dependencies/middleware и API integration smoke.
 - Верификация: `python -m pytest -q tests/integration/test_api_smoke.py` + runtime import `from app.main import app`.
+- UI/UX execution layer оформлен как отдельный control-plane track: `docs/UI_UX_EXECUTION_PLAN.md` + обновлённый `docs/EPIC_PATCH_REGISTER.md` фиксируют workspace delivery, object-centric navigation и Hebrew-first interaction rules как delivery concern текущей фазы.
 
 ## Summary (layer-by-layer)
 Текущее baseline даёт уже не только “data spine”, но и runnable application shell:
 - Application Layer (config/DI/bootstrap/use-case orchestration) — минимально runnable.
 - API Layer (FastAPI routes/auth skeleton/middleware) — минимально runnable и покрыт smoke.
+- UI/UX execution/control plane — теперь должен вестись как отдельный delivery track, но фактические role-specific surfaces ещё не реализованы.
 - NLP/AI adapters и document pipeline runtime — по-прежнему отсутствуют.
 
-Это больше не блокирует системный запуск приложения, но всё ещё ограничивает продуктовую полноту Iteration 1 и глубину Hebrew-first сценариев.
+Это больше не блокирует системный запуск приложения, но всё ещё ограничивает продуктовую полноту Iteration 1, глубину Hebrew-first сценариев и зрелость workspace delivery.
 
 ## Layer Readiness (from report)
 | Layer | Readiness | Notes |
@@ -27,6 +29,7 @@
 | Services | 62–72% | core content/glossary/review/assignment/course minimal runtime есть, learning/analytics остаются неполными |
 | ORM/repositories/UoW | 84–92% | relationships + async repositories + concrete UoW + integration tests |
 | Application/API | 55–68% | runnable baseline есть, но coverage пока smoke-level и service layer ещё не полный |
+| UI/UX execution/control plane | 38–52% | governing logic сильная, но delivery register/workspace contracts только сейчас формализуются |
 | NLP/AI/document pipeline | 0–5% | полностью отсутствуют |
 
 ## Priority Matrix
@@ -36,14 +39,15 @@
 | Urgent | Expand API truth tests beyond smoke | нужен более строгий behavioural confidence на HTTP boundary |
 | Important | ORM query/index tuning | базовая корректность подтверждена, следующий шаг — производительность |
 | Important | Hardening of bootstrap/Alembic workflow | нужно закрепить repeatable startup и migration discipline |
+| Important | UI/UX workspace contracts and payload alignment | нужен отдельный delivery track, чтобы не допустить backend-first drift |
 | Important | Evaluation gates harness | Hebrew-first качество требует измеримости |
 | Later | Real NLP/document pipeline | только после стабильного publish/review spine |
 | Later | Speech/provider router runtime | Iteration 5 |
 
 ## Migration Path (current → target)
 1. **Make it runnable:** добавить config/DI/app factory + FastAPI routes (Iteration 1).
-2. **Make it trustworthy:** API truth tests, review gates/version snapshots/audit + тесты на publish (Iteration 1–2).
+2. **Make it trustworthy:** API truth tests, review gates/version snapshots/audit + workspace contracts и UX state rules (Iteration 1–2).
 3. **Make it repeatable:** learning events + SRS queue + next actions (Iteration 2).
-4. **Make it operable:** course/cohort/admin ops + library flows + performance (Iteration 3).
-5. **Make it Hebrew-premium:** NLP adapters + doc pipeline MVP + evaluation harness (Iteration 4).
+4. **Make it operable:** course/cohort/admin ops + library flows + performance + operational surfaces (Iteration 3).
+5. **Make it Hebrew-premium:** NLP adapters + doc pipeline MVP + evaluation harness + Hebrew-premium surfaces (Iteration 4).
 6. **Make it scalable:** provider router + CI/Docker + speech where needed (Iteration 5).

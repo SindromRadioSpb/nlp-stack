@@ -12,6 +12,7 @@
 - Infra слой после PROMPT 6–7: ORM relationships, async repositories, concrete `SQLAlchemyUnitOfWork`, runtime import/smoke проверены.
 - Async integration baseline подтверждён на SQLite (`aiosqlite`): commit/rollback, CRUD, relationship eager loading, cascade, m2m, self-reference, composite key.
 - Application shell теперь runnable: `app/config.py`, `app/container.py`, `app/app_factory.py`, `app/main.py`, `api/v1/*`, shared dependencies, middleware, API smoke tests.
+- UI/UX delivery логика теперь считается частью architecture execution baseline: workspaces, navigation model и Hebrew-first interaction rules не относятся к “потом будет frontend”; canonical execution framing зафиксирован в `docs/UI_UX_EXECUTION_PLAN.md`.
 - Полностью отсутствуют только NLP/AI adapters runtime (`ai/`, `document_pipeline/`) и product-complete service layer поверх собранной HTTP boundary.
 
 ## Immediate Focus (post-PROMPT 8)
@@ -19,6 +20,7 @@
 1. Service completeness (`course`, `learning_state`, `analytics` и смежные orchestration gaps).
 2. API truth tests beyond smoke.
 3. Operational hardening: repeatable bootstrap, migrations discipline, stricter merge gate.
+4. UI/UX architecture and workspace contracts как cross-cutting delivery track, не отрывая их от service/API maturity.
 
 ## Target State (14 logical services)
 Ниже границы логических сервисов. На старте они могут жить в modular monolith, но boundaries должны соблюдаться (responsibility и anti-responsibility).
@@ -68,7 +70,7 @@ Anti-responsibility: direct model calls bypassing router/logs.
 
 ## Layered Architecture
 ### Presentation
-FastAPI routes (и будущий frontend) как boundary layer. Валидация входа, auth, DTO.
+FastAPI routes и будущие role-specific surfaces как boundary layer. Валидация входа, auth, DTO, surface-specific payload contracts.
 
 ### Application
 Services + use-cases. Оркестрация workflows, транзакционные границы (UoW), enforcement policies.
@@ -78,6 +80,18 @@ Entities, policies, events. Hebrew-first инварианты (review gate, ambi
 
 ### Infrastructure
 DB (SQLAlchemy models, repositories, migrations), external adapters (OCR/NLP/LLM/speech), observability.
+
+## UX Delivery Boundary
+UI/UX в этом проекте не является декоративным слоем над API. Это часть product architecture:
+- role-based workspaces являются operational boundaries;
+- object-centric navigation определяет how objects, routes and payloads compose into surfaces;
+- Hebrew-first interaction rules определяют shape of payloads, provenance/confidence exposure и split-view logic;
+- review/governance обязаны быть видимыми в UX, а не только в backend state.
+
+Практическое следствие:
+- нельзя откладывать workspace contracts “до frontend-фазы”;
+- нельзя строить disconnected frontend strategy поверх случайных API payloads;
+- нельзя делать visual polish раньше trustworthy shell, но и нельзя оставлять UX architecture вне delivery control plane.
 
 ## Data Flow (3 core flows)
 ### Document ingest flow (Teacher)
@@ -106,3 +120,4 @@ Hebrew-first требования реализуются не “в UI текс�
 - Нормализация/рендеринг: стабильные RTL/LTR split panes, safe Unicode normalization (без потери никуд).
 - Морфология/никуд/омография: отдельный service boundary + confidence artifacts + review workflow для low-confidence.
 - Quality gates: morphology/nikud gate, OCR reading-order gate, glossary consistency gate, bilingual alignment gate, retrieval faithfulness gate.
+- UX rule: surfaces должны явно показывать role context, object context, confidence/provenance и publish/review state там, где это влияет на trust и pedagogical action.

@@ -1,0 +1,257 @@
+# UI/UX Execution Plan — Hebrew-first EdTech Platform
+
+## Purpose
+`docs/UI_UX_EXECUTION_PLAN.md` переводит стратегию workspaces и Hebrew-first UX в управляемый execution-plan.
+
+Документ не дублирует:
+- `docs/ARCHITECTURE.md`, который задаёт system boundaries;
+- `docs/ROADMAP.md`, который задаёт iteration horizon;
+- `docs/EPIC_PATCH_REGISTER.md`, который управляет epic/patch execution.
+
+Этот документ используется так:
+- как canonical reference для workspace delivery;
+- как основа для UI/API contract decisions;
+- как anti-drift слой против backend-only planning;
+- как проверка, что будущие surfaces остаются role-based, object-centric и Hebrew-first.
+
+## Governing Principles
+- **Role-based workspaces**
+  Student, Teacher, Reviewer, Course/Admin и Shared surfaces не должны сливаться в один универсальный экран.
+- **Object-centric IA**
+  Навигация строится вокруг объектов и их связей, а не вокруг menu-only taxonomy.
+- **Hebrew-first rendering and interaction**
+  RTL/LTR, nikud, ambiguity, mixed-script, provenance и split-view должны проектироваться как first-class constraints.
+- **Split-view by default**
+  Для bilingual и document-heavy workflows split panes являются базовым примитивом, а не optional enhancement.
+- **Progressive disclosure**
+  Novice и expert depth должны быть разными режимами одной системы, а не разными продуктами.
+- **Premium clarity over feature clutter**
+  Premium UX = высокий контроль и низкая визуальная энтропия, а не больше функций на экране.
+- **Review/governance visible in UX**
+  Version, review state, confidence, provenance и publish discipline должны быть видимы в surface logic.
+- **No one-screen-for-all-roles**
+  Это governing rule, а не preference.
+
+## Role-Based Workspace Map
+| Workspace | Primary Roles | Core Purpose | Primary Objects | Notes |
+|---|---|---|---|---|
+| Student Workspace | Student novice/intermediate/advanced | Читать, понимать, практиковать, повторять, сдавать | `ContentPackage`, `TextUnit`, `Token`, `Lemma`, `Assignment`, `LearningState`, `SRSCard` | Должен иметь novice/expert depth without clutter collapse. |
+| Teacher Authoring Workspace | Teacher, bilingual teacher, methodist | Импортировать, адаптировать, создавать, публиковать | `SourceDocument`, `ContentPackage`, `GlossaryEntry`, `ExerciseSet`, `Assignment`, `Course` | Это operational workspace, а не CRUD-набор экранов. |
+| Reviewer / Governance Workspace | Reviewer, editor, QC | Проверять, сравнивать, утверждать, отклонять | `ReviewBundle`, `ArtifactVersion`, `AuditEvent`, `GlossaryEntry`, `ContentPackage` | Governance должна быть видна, а не спрятана. |
+| Course / Admin / Library Surfaces | Admin, curator, methodist, teacher | Управлять курсами, когортами, ролями, библиотекой и политиками | `Course`, `Module`, `Lesson`, `Cohort`, `Role`, `LibraryAsset`, `Scope` | Это отдельный operational stratum. |
+| Shared Surfaces | All roles | Поиск, контекст, deep links, activity, help | `SearchResult`, `ContextPanel`, `Notification`, `Activity` | Shared не означает generic. |
+
+## Screen / Surface Inventory
+
+### P0 Surfaces
+| Surface | Workspace | Why P0 |
+|---|---|---|
+| Student Home / Continue Learning | Student | Нужен для activation и continuity. |
+| Reading Workspace | Student | Это launch-critical learning loop surface. |
+| Token / Morphology Drilldown | Student | Hebrew-first differentiator already implied by architecture. |
+| Review / SRS Surface | Student | Повторение и “next action” должны быть видимы в UX, даже если SRS engine ещё не полный. |
+| Teacher Import / Package Creation Surface | Teacher | Нужен для package-centric content flow. |
+| Teacher Adaptation / Glossary Surface | Teacher | Билингвальная adaptation logic не должна жить только в API. |
+| Review Inbox / Decision Surface | Reviewer | Mandatory review gates требуют собственной рабочей поверхности. |
+| Assignment Publish Surface | Teacher | Publish discipline должна быть operationally visible. |
+
+### P1 Surfaces
+| Surface | Workspace | Why P1 |
+|---|---|---|
+| Writing Workspace | Student | Зависит от service completeness и feedback logic. |
+| Speaking / Listening Surface | Student | Нужен позже, после trustworthy shell. |
+| Course Designer | Teacher / Methodist | Требует course/admin maturity. |
+| Cohort Dashboard | Teacher / Admin | Зависит от analytics и admin ops. |
+| Confidence / Provenance Side Panel | Student / Teacher / Reviewer | Нужен как premium trust surface. |
+| OCR Correction Surface | Teacher / Reviewer | Зависит от document pipeline runtime. |
+
+### P2 Surfaces
+| Surface | Workspace | Why P2 |
+|---|---|---|
+| Advanced Study Mode | Student expert | После зрелого Hebrew runtime. |
+| Technical Hebrew Vertical Workbench | Student / Teacher / Reviewer | После termbase and document pipeline maturity. |
+| Provider / Policy Console | Admin | После provider router runtime. |
+| Speech Operations Surface | Student / Teacher | После speech/runtime maturity. |
+
+## Navigation Model
+
+### Governing Object-Centric Flow
+`content -> linguistic -> pedagogical -> assignment -> review -> analytics`
+
+### Meaning of the Model
+- **content**
+  `SourceDocument`, `ContentPackage`, `TextUnit`
+- **linguistic**
+  `Token`, `Lemma`, `WordFormAnalysis`, `DiacritizedForm`, `GlossaryEntry`, ambiguity/confidence artifacts
+- **pedagogical**
+  adaptation, explanations, exercise sets, progression, learner-facing structure
+- **assignment**
+  publishable learning units, due dates, cohort targeting, grading modes
+- **review**
+  review bundle, version compare, decision, audit, confidence escalations
+- **analytics**
+  progress, weak spots, workload, content reuse, policy visibility
+
+### Navigation Rules
+- Primary routing and deep links должны открывать объект в правильном workspace context.
+- Context panel должен показывать соседние слои объекта без menu detour.
+- Student navigation не должна раскрывать teacher/reviewer complexity по умолчанию.
+- Teacher/reviewer navigation должна поддерживать batch movement across objects.
+- Review state, version state и publish state должны быть видимы рядом с объектом, а не вынесены в далёкий admin layer.
+
+## Hebrew-First Interaction Rules
+
+### RTL/LTR
+- Hebrew panes рендерятся как RTL-first regions.
+- RU/EN panes рендерятся как LTR-first regions.
+- Mixed-script текст тестируется как first-class case, а не как edge-case.
+- Numbers, code, formulas, URLs и references не должны ломать contextual continuity.
+
+### Nikud Handling
+- Никуд не удаляется silently.
+- UI должен различать:
+  - `source_text_he`
+  - `adapted_text_he`
+  - optionally diacritized representations
+- Никуд отображается как semantic aid, а не как purely decorative layer.
+
+### Ambiguity Surfaces
+- Омография и ambiguity должны быть видимы через confidence/provenance surfaces.
+- Low-confidence interpretation не может выглядеть как final truth.
+- Review override должен быть видимым operational action.
+
+### Mixed-Script Stability
+- Hebrew + Russian + Latin + numerics должны сохранять layout stability.
+- Document-heavy scenarios с mixed directionality проектируются заранее, не post-factum.
+
+### Split-View Rules
+- Reading/adaptation/review surfaces используют split-view как базовый pattern.
+- Split panes должны поддерживать strong contextual continuity: text, glossary, analysis, notes, provenance.
+
+### Typography and Density
+- Novice surfaces: larger Hebrew typography, lower density, clear next action.
+- Expert surfaces: higher density, more visible metadata, faster transitions.
+
+### Provenance / Confidence Exposure
+- Provenance и confidence не должны быть скрыты в advanced-only settings там, где они влияют на trust.
+- Для reviewer и teacher surfaces эти сигналы должны быть operationally actionable.
+
+## Premium UX Requirements
+| Requirement | Meaning |
+|---|---|
+| Predictable workflows | Пользователь понимает, что происходит сейчас, что будет дальше и что блокирует publish/use. |
+| Low cognitive clutter | На поверхности только релевантные действия и данные для текущей роли и объекта. |
+| Deterministic review flows | Review/approve/reject/version logic ясна и повторяема. |
+| Graceful empty/loading/error states | Пустые, ожидательные и failure states проектируются как часть продукта, а не как leftovers. |
+| Keyboard / power-user ergonomics | Teacher/reviewer/pro users не должны страдать от mouse-only SaaS friction. |
+| Clear version/review/publish visibility | Governance state всегда виден рядом с объектом. |
+| Robust document-heavy handling | Длинные тексты, документы, split panes и mixed-script content должны вести себя устойчиво. |
+| Explainability where needed | Teacher/reviewer и advanced student получают достаточное объяснение без narrative overload. |
+
+## Workspace Contracts
+
+### Student Workspace Contract
+- Primary loop:
+  continue learning -> open package -> inspect text -> inspect linguistic layer -> act -> save progress -> return
+- Core visible states:
+  reading status, ambiguity state, next action, assignment state
+- Anti-patterns:
+  teacher CRUD controls, reviewer queue logic, admin config noise
+
+### Teacher Authoring Workspace Contract
+- Primary loop:
+  import/adapt -> inspect package -> curate glossary -> create pedagogical assets -> prepare publish
+- Core visible states:
+  package lifecycle, glossary readiness, exercise readiness, publish blockers
+- Anti-patterns:
+  generic entity forms without workflow continuity
+
+### Reviewer / Governance Workspace Contract
+- Primary loop:
+  review queue -> inspect diff -> inspect provenance/confidence -> decide -> audit visibility
+- Core visible states:
+  status, severity, assignee, version relation, publish consequence
+- Anti-patterns:
+  review state hidden behind low-signal metadata or disconnected admin paths
+
+### Course / Admin / Library Contract
+- Primary loop:
+  structure resources -> bind cohorts/roles -> manage scopes -> monitor operational status
+- Core visible states:
+  ownership, scope, lifecycle, assignment relation, reuse viability
+- Anti-patterns:
+  content and governance states detached from administrative actions
+
+## UI/API Contract Rules
+- API payloads уже сейчас должны формироваться с учётом будущих surfaces, а не только transport convenience.
+- Current shell payloads должны стабильно поддерживать:
+  - reading surface
+  - review surface
+  - assignment publish surface
+  - course surface
+- UI/API contracts обязаны уважать object-centric flow:
+  package payload не должен терять linguistic/pedagogical/review context, если surface этого требует.
+- Hebrew-first payload rules:
+  - отдельные поля для Hebrew and aligned RU content;
+  - явные confidence/ambiguity/provenance fields там, где это влияет на UX;
+  - status/review/publish fields не могут быть implicit-only.
+- Нельзя строить disconnected frontend strategy, которая позже потребует переламывать payload model.
+
+## Empty / Loading / Error / Review States Matrix
+| Surface Type | Empty State Requirement | Loading State Requirement | Error State Requirement | Review/Governance Requirement |
+|---|---|---|---|---|
+| Student reading | Понятный next action, а не “ничего нет” | Loading сохраняет context и directionality | Ошибка не должна выглядеть как потеря прогресса | If package unavailable, cause should be explicit (`not published`, `missing`, `review blocked`) |
+| Teacher authoring | Empty library/import states должны вести к первому meaningful action | Long-running preparation/loading должна быть structured | Failure states должны сохранять authored context | Publish blockers must be explicit and tied to review/version/glossary state |
+| Reviewer workspace | Empty inbox = operational signal, не dead screen | Queue refresh and diff loading must preserve selection context | Errors должны быть audit-friendly | Decision consequences must be visible before action |
+| Course/admin | Empty states должны объяснять missing objects/scopes | Loading не должен скрывать structural context | Error states должны быть actionable | Governance state нельзя терять при admin actions |
+
+## Phase-by-Phase Delivery
+
+### Current Phase
+- UX architecture
+- workspace contracts
+- object-centric navigation model
+- Hebrew-first interaction rules
+- execution control integration
+- UI/API alignment framing
+
+### Next Phase
+- P0 workspace implementation surfaces:
+  - Student reading workspace
+  - Teacher authoring workspace
+  - Reviewer/governance workspace
+- behavioural validation of payloads and state transitions
+
+### Later Phases
+- expanded learning/course/admin surfaces
+- technical Hebrew tools
+- confidence/provenance rich panels
+- Hebrew-premium differentiators after service/runtime maturity
+
+## Acceptance Matrix
+| UX Block | `doc_only` | `code_present` | `tested` | `runtime_verified` |
+|---|---|---|---|---|
+| Workspace inventory and screen map | Canonical surfaces documented | Surface-specific payloads/routes exist | Route/service tests cover intended object flow | Surface behaviour confirmed on running app or future UI shell |
+| Role-based workspace contracts | Role contracts documented | API/service guards support role logic | Negative/positive tests on role mismatch and access | End-to-end role flow verified |
+| Object-centric navigation model | Flow documented | Deep-linkable payload/object surfaces exist | Behavioural tests cover object-path continuity | Navigation confirmed in runtime surface |
+| Hebrew-first interaction rules | Rules documented | Payloads preserve needed data | Regression/behavioural tests cover RTL/nikud/ambiguity data integrity | Real rendered surface verified |
+| Premium workspace contracts | Contract documented | API/service behaviour supports contract | Behavioural tests cover happy and non-happy paths | Running workflow confirms deterministic experience |
+
+## Blind Spots / Risks
+- **Backend-first drift**
+  Runnable shell может вытеснить workspace delivery из execution logic.
+- **Frontend-later trap**
+  Если interaction rules и contracts не оформить сейчас, будущий UI станет disconnected.
+- **One-size-fits-all surface risk**
+  High risk для teacher/reviewer/admin if roles collapse into generic CRUD UI.
+- **Hebrew-first under-specification**
+  Без explicit interaction rules RTL/nikud/ambiguity всплывут слишком поздно.
+- **Review/governance hidden from UX**
+  Если version/review/provenance останутся backend-only, premium trust не состоится.
+- **Visual-polish drift**
+  Нельзя подменять workspace architecture декоративным frontend thinking.
+
+## Usage Reminder
+- Этот документ должен обновляться каждый раз, когда меняются workspace contracts, navigation model или Hebrew-first interaction rules.
+- Execution status управляется через `docs/EPIC_PATCH_REGISTER.md`.
+- При изменении baseline должны синхронизироваться `README.md`, `docs/GAP_ANALYSIS.md` и `docs/ARCHITECTURE.md`.
