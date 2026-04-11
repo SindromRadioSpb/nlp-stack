@@ -2,6 +2,12 @@
 
 Premium Hebrew-first workstation для русскоязычных студентов и ивритоязычных преподавателей: student learning loop + teacher/content ops loop + review/governance loop на базе document pipeline, Hebrew NLP core и glossary-aware билингвальной медиaции.
 
+## Current Reality (Step_0, after PROMPT 7)
+- **Runnable now:** infra/data layer (SQLAlchemy models + async repositories + async UoW) и integration tests.
+- **Partially runnable:** standalone infra smoke/tests (`pytest`, import/runtime checks).
+- **Not runnable yet as app:** нет `app/main.py`, DI container, FastAPI routes/auth dependencies.
+- **Next milestone:** PROMPT 8 (Alembic/bootstrap + app/config/container/main + FastAPI entrypoint + API smoke).
+
 ## Quick Start (dev)
 1. Install Python 3.12+ (target) and create venv.
 2. Install deps:
@@ -76,15 +82,19 @@ docs/                # architecture, roadmap, setup, ADR
 ```
 
 ## Development
-- Run app (target):
+- Run app (target, not implemented yet in Step_0):
   ```bash
   uvicorn app.main:app --reload
   ```
-- Tests:
+- Current infra tests:
+  ```bash
+  python -m pytest -q tests/integration/test_uow_repositories_async.py
+  ```
+- Full tests:
   ```bash
   pytest -q
   ```
-- Lint/format (target):
+- Lint/format:
   ```bash
   ruff check .
   ruff format .
@@ -100,4 +110,3 @@ RTL/LTR, nikud, морфологическая плотность и омогр�
 
 ## Contributing
 См. [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
-

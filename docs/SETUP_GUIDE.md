@@ -2,6 +2,10 @@
 
 Этот гайд ориентирован на целевую структуру репозитория (см. [../README.md](../README.md) и [ARCHITECTURE.md](ARCHITECTURE.md)). В Step_0 часть runtime-слоёв ещё отсутствует; гайд фиксирует target setup.
 
+## Current vs Target (Step_0, after PROMPT 7)
+- **Current:** доступен infra runtime (ORM/repositories/UoW) и integration tests.
+- **Target (PROMPT 8+):** Alembic + app/container/main + FastAPI routes/auth + API smoke.
+
 ## Prerequisites
 - Python 3.12+
 - PostgreSQL 16 (optional for dev; primary for prod)
@@ -30,6 +34,7 @@ alembic upgrade head
 ```
 
 ## Running the App
+На текущем этапе это **target-state команда** (приложение ещё не собрано полностью):
 ```bash
 uvicorn app.main:app --reload
 ```
@@ -39,6 +44,13 @@ uvicorn app.main:app --reload
 python scripts/run_smoke_iteration1.py
 ```
 
+## Running Current Infra Integration Tests
+```bash
+python -m pytest -q tests/integration/test_uow_repositories_async.py
+ruff check .
+ruff format --check .
+```
+
 ## Troubleshooting
 - SQLite locked: убедись, что процессы не держат файл БД открытым; в dev избегай параллельных writer’ов.
 - RTL rendering issues: проверь Unicode normalization (не удаляй никуд) и bidi правила. См. [HEBREW_FIRST_TECHNICAL_NOTES.md](HEBREW_FIRST_TECHNICAL_NOTES.md).
@@ -46,4 +58,3 @@ python scripts/run_smoke_iteration1.py
 ## Hebrew Text Rendering Notes
 - Рекомендуемые шрифты: см. [HEBREW_FIRST_TECHNICAL_NOTES.md](HEBREW_FIRST_TECHNICAL_NOTES.md#font-stack).
 - Mixed RTL/LTR: всегда тестировать на документах с числами, латиницей, формулами и кодом.
-

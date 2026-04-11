@@ -1,5 +1,14 @@
 # Gap Analysis — Starter Packs v0.1.0 vs v0.2.0
 
+## Status Update (2026-04-11, local repository baseline)
+Ниже по документу есть историческое сравнение starter packs. Для текущего репозитория после выполнения PROMPT 6–7 актуально:
+- ORM relationships реализованы (`infra/db/models/*`).
+- Repositories закрыты до full async CRUD baseline (`infra/db/repositories/*`).
+- Concrete async UoW реализован (`infra/db/unit_of_work.py`).
+- Добавлены async integration tests на SQLite/aiosqlite (`tests/integration/test_uow_repositories_async.py`, 4 passing tests).
+
+Это обновление приоритетнее исторических формулировок “без relationships / partial repo / incomplete UoW”.
+
 **Archives analyzed**
 - `E:\projects\NLP-stack\Подготовка\4. hebrew_first_starter_pack.zip` (v0.1.0)
 - `E:\projects\NLP-stack\Подготовка\5. hebrew_first_starter_pack_v2_full.zip` (v0.2.0)
@@ -55,21 +64,21 @@
 **v0.2.0:** присутствует `infra/db/models/*.py`:
 - `auth_models.py`, `course_models.py`, `content_models.py`, `nlp_models.py`, `glossary_models.py`, `review_models.py`, `assignment_models.py`, `learning_models.py`, `telemetry_models.py`.
 
-**Relationships:** `relationship()` не найден (ожидаемо: нет или неполные). Это означает, что ORM слой пока “table-per-file” без навигационных связей.
+**Relationships (current repository):** реализованы на уровне ORM-моделей, включая связи для auth/content/review/assignment/learning.
 
 **`__repr__`, `__table_args__`:** присутствие не проверялось как обязательное; по факту слой ориентирован на минимальный bootstrap/schema.
 
 ## Layer 7: Repositories (v5 only)
 **v0.1.0:** отсутствует директория `infra/db/repositories/` (полностью отсутствует слой репозиториев).
 
-**v0.2.0:** присутствует `infra/db/repositories/*.py`:
+**v0.2.0 (historical pack):** присутствует `infra/db/repositories/*.py`:
 - `content_package_repository.py` — **partial** (есть CRUD-подмодули для `SourceDocument`, `DocumentSegment`, `TextUnit`, `ContentPackage`).
 - `glossary_repository.py` — **partial** (есть scopes/entries/phrase bank/term candidates).
 - `review_repository.py` — **partial** (review bundles/decisions/artifact_versions/audit).
 - `assignment_repository.py` — **partial**.
 - `learning_repository.py` — **minimum** (только `get_state`, без write-path/event log/SRS).
 - `search_trace_repository.py` — **partial** (trace + job).
-- `course_repository.py` — **stub**: только конструктор `CourseRepositoryImpl` без методов (класс начинается на строке 6).
+**Current repository (post PROMPT 7):** `course_repository.py` и остальные репозитории заполнены async CRUD-методами и участвуют в integration tests.
 
 ## Layer 8: Unit of Work
 **v0.1.0:** `infra/db/unit_of_work.py` — **Protocol-only** (только интерфейсы репозиториев + `UnitOfWork`), без concrete implementation и wiring.
@@ -81,7 +90,7 @@ Stub-маркеры в v0.1.0:
 - `class UnitOfWork(..., Protocol)` (строка 103)
 - `class SQLAlchemyUnitOfWork` (строка 122): создаёт `Session`, wire-ит репозитории и реализует `commit/rollback`.
 
-Gap: в `SQLAlchemyUnitOfWork.__enter__` присутствуют поля (`self.courses`, `self.learning`, `self.source_documents`, `self.document_segments`), которые не объявлены в Protocol `UnitOfWork` (интерфейсная неполнота).
+Current repository: concrete async UoW используется как основной runtime слой доступа к данным; поведение commit/rollback/reuse покрыто integration tests.
 
 ## Layer 9: Scripts (v5 only)
 **v0.1.0:** директории `scripts/` нет.
@@ -149,9 +158,9 @@ Gap: в `SQLAlchemyUnitOfWork.__enter__` присутствуют поля (`sel
 | Services | `app/services/learning_state_service.py` | stub | stub | partial | + |
 | Services | `app/services/analytics_service.py` | stub | stub | partial | + |
 | Services | `app/services/course_service.py` | stub (`:8 pass`) | stub (`:8 pass`) | partial | + |
-| ORM Models | `infra/db/models/*` | missing | partial (без relationships) | complete | + |
-| Repositories | `infra/db/repositories/*` | missing | partial | complete | + |
-| Unit of Work | `infra/db/unit_of_work.py` | stub (Protocol-only) | partial (есть concrete) | complete | + |
+| ORM Models | `infra/db/models/*` | missing | partial (исторически) | complete | **current repo: ~90%** |
+| Repositories | `infra/db/repositories/*` | missing | partial (исторически) | complete | **current repo: ~90%** |
+| Unit of Work | `infra/db/unit_of_work.py` | stub (Protocol-only) | partial (исторически) | complete | **current repo: ~90%** |
 | Scripts | `scripts/*` | missing | partial | partial | 0 |
 | Tests | `tests/*` | partial | partial | partial | 0 |
 | Application Layer | `app/config.py`, `app/container.py`, `app/main.py` | missing | missing | complete | +++ |
@@ -169,12 +178,11 @@ Gap: в `SQLAlchemyUnitOfWork.__enter__` присутствуют поля (`sel
 | DTO Layer | 82–88% | DTO широкие, но нет boundary-валидации на API layer |
 | Contracts/Protocols | 72–79% | Есть базовые contracts, но отсутствуют runtime сервисы/adapters и часть контрактов |
 | Services | 58–66% | Есть рабочие сервисы для content/glossary/review/assignment/search; learning/analytics/course — stubs |
-| ORM Models | 55–64% | Таблицы покрыты файлами, но нет `relationship()` и бизнес-навигации |
-| Repositories | 57–67% | Большинство репозиториев есть, но `course_repository.py` stub, learning/search ограничены |
-| Unit of Work | 78–86% | В v0.2.0 есть concrete `SQLAlchemyUnitOfWork`, но Protocol неполный и отсутствует app wiring |
+| ORM Models | 84–92% | Для текущего репозитория relationships реализованы и проходят integration-path проверки |
+| Repositories | 84–92% | Async CRUD + специализированные методы покрыты integration tests |
+| Unit of Work | 84–92% | Concrete async UoW используется как основной runtime механизм транзакций |
 | Scripts | 72–81% | Dev bootstrap/seed/smoke есть и runnable, но это не production CLI |
 | Tests | 63–72% | Есть unit/integration/regression каркас, но нет API/app тестов и real NLP/document pipeline тестов |
 | **Application Layer** | 0–5% | **Полностью отсутствует**: нет config/container/main/use-cases wiring |
 | **NLP/AI Adapters** | 0–5% | **Полностью отсутствует**: нет ai/document_pipeline runtime |
 | **API Layer** | 0–5% | **Полностью отсутствует**: нет FastAPI routes/auth/middleware |
-

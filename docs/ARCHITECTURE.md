@@ -9,8 +9,16 @@
 Фактическое состояние зафиксировано в [docs/GAP_ANALYSIS.md](GAP_ANALYSIS.md) и исходном step-артефакте [gap_analysis.md](../gap_analysis.md):
 - SQL migrations (raw) покрывают 38 таблиц и создаются без Alembic.
 - Есть domain entities/policies, DTO, contracts.
-- Есть частичный infra слой (ORM models, repositories, concrete SQLAlchemyUnitOfWork) в baseline starter pack v0.2.0.
-- Полностью отсутствуют: application layer (config/DI/use-cases), API layer (FastAPI routes/auth), NLP/AI adapters runtime (`ai/`, `document_pipeline/`).
+- Infra слой после PROMPT 6–7: ORM relationships, async repositories, concrete `SQLAlchemyUnitOfWork`, runtime import/smoke проверены.
+- Async integration baseline подтверждён на SQLite (`aiosqlite`): commit/rollback, CRUD, relationship eager loading, cascade, m2m, self-reference, composite key.
+- Полностью отсутствуют: application layer (`app/config.py`, `app/container.py`, `app/main.py`), API layer (FastAPI routes/auth/dependencies), NLP/AI adapters runtime (`ai/`, `document_pipeline/`).
+
+## Immediate Focus (PROMPT 8)
+Следующий приоритет: запустить приложение как систему, не расширяя NLP/speech слой.
+1. Alembic/bootstrap.
+2. `app/config` + `app/container` + `app/main`.
+3. FastAPI entrypoint + `auth/dependencies`.
+4. API integration smoke.
 
 ## Target State (14 logical services)
 Ниже границы логических сервисов. На старте они могут жить в modular monolith, но boundaries должны соблюдаться (responsibility и anti-responsibility).
@@ -98,4 +106,3 @@ Hebrew-first требования реализуются не “в UI текс�
 - Нормализация/рендеринг: стабильные RTL/LTR split panes, safe Unicode normalization (без потери никуд).
 - Морфология/никуд/омография: отдельный service boundary + confidence artifacts + review workflow для low-confidence.
 - Quality gates: morphology/nikud gate, OCR reading-order gate, glossary consistency gate, bilingual alignment gate, retrieval faithfulness gate.
-
