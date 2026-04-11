@@ -92,14 +92,26 @@ class ContentPackageService:
         limit: int = 100,
     ) -> list[TextUnitDTO]:
         async with SQLAlchemyUnitOfWork(self._session_factory) as uow:
+            package = await uow.content_packages.get_by_id(package_id)
+            if package is None:
+                raise LookupError(f"Package {package_id} not found.")
             units = await uow.text_units.get_for_package(package_id)
             sliced = units[skip : skip + limit]
             return [TextUnitDTO.model_validate(unit.to_dict()) for unit in sliced]
 
     async def adapt_to_level(
-        self, package_id: str, target_level: str
+        self,
+        package_id: str,
+        target_level: str,
+        *,
+        actor_id: str,
     ) -> ContentPackageDTO:
         async with SQLAlchemyUnitOfWork(self._session_factory) as uow:
+            package = await uow.content_packages.get_by_id(package_id)
+            if package is None:
+                raise ValueError(f"Package {package_id} not found.")
+            if package.created_by != actor_id:
+                raise PermissionError("Only package creator can adapt package level.")
             row = await uow.content_packages.update(
                 package_id,
                 target_level=target_level,

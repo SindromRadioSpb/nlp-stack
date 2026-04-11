@@ -33,9 +33,15 @@ def get_service() -> GlossaryService:
 @router.post("/candidates", response_model=list[TermCandidateDTO])
 async def extract_candidates(
     package_id: str,
+    actor_id: str = Depends(require_actor_id),
     service: GlossaryService = Depends(get_service),
 ) -> list[TermCandidateDTO]:
-    return await service.extract_candidates(package_id)
+    try:
+        return await service.extract_candidates(package_id, actor_id=actor_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
 
 
 @router.get("/entries", response_model=list[GlossaryEntryDTO])
@@ -64,6 +70,8 @@ async def create_entry(
             explanation_ru=request.explanation_ru,
             owner_user_id=request.owner_user_id,
         )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -72,16 +80,20 @@ async def create_entry(
 async def approve_entry(
     entry_id: str,
     request: ApproveEntryRequest,
+    actor_id: str = Depends(require_actor_id),
     service: GlossaryService = Depends(get_service),
 ) -> GlossaryEntryDTO:
     try:
         return await service.approve_entry(
             entry_id,
+            actor_id=actor_id,
             target_term_ru=request.target_term_ru,
             explanation_ru=request.explanation_ru,
         )
-    except ValueError as exc:
+    except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
 
 
 @router.get("/package/{package_id}/resolved", response_model=ResolvedGlossaryDTO)
@@ -89,4 +101,7 @@ async def get_resolved_glossary(
     package_id: str,
     service: GlossaryService = Depends(get_service),
 ) -> ResolvedGlossaryDTO:
-    return await service.resolve_for_package(package_id)
+    try:
+        return await service.resolve_for_package(package_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

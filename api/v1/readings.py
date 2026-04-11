@@ -50,7 +50,10 @@ async def get_text_units(
     limit: int = Query(100, ge=1, le=500),
     service: ContentPackageService = Depends(get_content_package_service),
 ) -> list[TextUnitDTO]:
-    return await service.get_text_units(package_id, skip=skip, limit=limit)
+    try:
+        return await service.get_text_units(package_id, skip=skip, limit=limit)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.get(
@@ -65,6 +68,12 @@ async def get_token_analysis(
     pkg = await service.get_by_id(package_id)
     if pkg is None:
         raise HTTPException(status_code=404, detail=f"Package {package_id} not found.")
+    units = await service.get_text_units(package_id)
+    if not any(unit.text_unit_id == unit_id for unit in units):
+        raise HTTPException(
+            status_code=400,
+            detail="Requested text unit does not belong to the package.",
+        )
     analysis = await service.analyze_text_unit(unit_id)
     if analysis is None:
         raise HTTPException(

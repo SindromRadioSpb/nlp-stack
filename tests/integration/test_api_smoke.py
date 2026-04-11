@@ -151,11 +151,48 @@ async def _promote_package_for_publish(package_id: str, teacher_id: str) -> str:
         await uow.content_packages.update(
             package_id,
             status="published",
-            review_state="approved",
+            review_state="pending",
             current_version_id=version.version_id,
         )
         await uow.commit()
         return version.version_id
+
+
+async def _set_package_review_state(package_id: str, review_state: str) -> None:
+    session_factory = get_container().session_factory()
+    async with SQLAlchemyUnitOfWork(session_factory) as uow:
+        await uow.content_packages.update(package_id, review_state=review_state)
+        await uow.commit()
+
+
+async def _create_glossary_scope(
+    scope_id: str, owner_ref_id: str, created_by: str
+) -> None:
+    session_factory = get_container().session_factory()
+    async with SQLAlchemyUnitOfWork(session_factory) as uow:
+        await uow.glossary_scopes.create(
+            scope_id=scope_id,
+            scope_type="lesson",
+            owner_ref_id=owner_ref_id,
+            created_by=created_by,
+        )
+        await uow.commit()
+
+
+async def _get_audit_event_types(
+    *,
+    artifact_type: str,
+    artifact_id: str,
+) -> list[str]:
+    session_factory = get_container().session_factory()
+    async with SQLAlchemyUnitOfWork(session_factory) as uow:
+        rows = await uow.audit.get_for_artifact(
+            artifact_type=artifact_type,
+            artifact_id=artifact_id,
+            limit=200,
+            offset=0,
+        )
+        return [row.event_type for row in rows]
 
 
 @pytest.mark.asyncio
@@ -294,6 +331,263 @@ async def test_readiness_returns_503_when_schema_is_missing(
 
 
 @pytest.mark.asyncio
+async def test_reading_package_glossary_behaviour_matrix(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+    await _create_glossary_scope(
+        scope_id="scope-api-lesson",
+        owner_ref_id=seeded["lesson_id"],
+        created_by=seeded["teacher_id"],
+    )
+
+    draft_package_response = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": seeded["source_document_id"],
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert draft_package_response.status_code == 200
+    draft_package = draft_package_response.json()
+
+    draft_reading_response = await api_client.get(
+        f"/api/v1/readings/{draft_package['package_id']}"
+    )
+    assert draft_reading_response.status_code == 403
+
+    invalid_create_package = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": "missing-doc",
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert invalid_create_package.status_code == 400
+
+    missing_package_detail = await api_client.get("/api/v1/packages/missing-package")
+    assert missing_package_detail.status_code == 404
+
+    forbidden_adapt = await api_client.post(
+        f"/api/v1/packages/{draft_package['package_id']}/adapt",
+        headers={"X-Actor-Id": "reviewer-api"},
+        json={"target_level": "A2"},
+    )
+    assert forbidden_adapt.status_code == 403
+
+    resolved_missing_package = await api_client.get(
+        "/api/v1/glossary/package/missing-package/resolved"
+    )
+    assert resolved_missing_package.status_code == 404
+
+    extract_candidates_forbidden = await api_client.post(
+        "/api/v1/glossary/candidates",
+        headers={"X-Actor-Id": "reviewer-api"},
+        params={"package_id": draft_package["package_id"]},
+    )
+    assert extract_candidates_forbidden.status_code == 403
+
+    extract_candidates_missing = await api_client.post(
+        "/api/v1/glossary/candidates",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        params={"package_id": "missing-package"},
+    )
+    assert extract_candidates_missing.status_code == 404
+
+    create_entry_missing_scope = await api_client.post(
+        "/api/v1/glossary/entries",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "scope_id": "missing-scope",
+            "source_term_he": "שלום",
+            "normalized_term_he": "שלום",
+            "target_term_ru": "привет",
+            "explanation_ru": "test",
+            "owner_user_id": seeded["teacher_id"],
+        },
+    )
+    assert create_entry_missing_scope.status_code == 404
+
+    created_entry_response = await api_client.post(
+        "/api/v1/glossary/entries",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "scope_id": "scope-api-lesson",
+            "source_term_he": "עולם",
+            "normalized_term_he": "עולם",
+            "target_term_ru": "мир",
+            "explanation_ru": "term",
+            "owner_user_id": seeded["teacher_id"],
+        },
+    )
+    assert created_entry_response.status_code == 200
+    created_entry = created_entry_response.json()
+
+    approve_forbidden = await api_client.patch(
+        f"/api/v1/glossary/entries/{created_entry['glossary_entry_id']}",
+        headers={"X-Actor-Id": "reviewer-api"},
+        json={"target_term_ru": "мир", "explanation_ru": "approved"},
+    )
+    assert approve_forbidden.status_code == 403
+
+    package_response = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": seeded["source_document_id"],
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert package_response.status_code == 200
+    package = package_response.json()
+    await _promote_package_for_publish(package["package_id"], seeded["teacher_id"])
+
+    cross_entity_analysis = await api_client.get(
+        f"/api/v1/readings/{package['package_id']}/units/unit-not-from-package/analysis"
+    )
+    assert cross_entity_analysis.status_code == 400
+
+    invalid_glossary_limit = await api_client.get(
+        "/api/v1/glossary/entries",
+        params={"query": "мир", "scope_ids": "scope-api-lesson", "limit": 500},
+    )
+    assert invalid_glossary_limit.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_review_publish_invariants_and_audit_coverage(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+    package_response = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": seeded["source_document_id"],
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert package_response.status_code == 200
+    package = package_response.json()
+    version_id = await _promote_package_for_publish(
+        package["package_id"], seeded["teacher_id"]
+    )
+
+    assignment_without_approval = await api_client.post(
+        "/api/v1/assignments/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "package_id": package["package_id"],
+            "package_version_id": version_id,
+            "cohort_id": seeded["cohort_id"],
+            "title": "Blocked assignment",
+            "due_at": None,
+            "grading_mode": "hybrid",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert assignment_without_approval.status_code == 400
+
+    review_bundle_response = await api_client.post(
+        "/api/v1/review/bundles",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "artifact_type": "package",
+            "artifact_id": package["package_id"],
+            "queue_type": "publish_approval",
+            "severity": "normal",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert review_bundle_response.status_code == 200
+    review_bundle = review_bundle_response.json()
+
+    assign_response = await api_client.post(
+        f"/api/v1/review/bundles/{review_bundle['review_bundle_id']}/assign",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={"reviewer_id": "reviewer-api"},
+    )
+    assert assign_response.status_code == 200
+
+    decision_by_unassigned = await api_client.post(
+        f"/api/v1/review/bundles/{review_bundle['review_bundle_id']}/decision",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "reviewer_id": seeded["teacher_id"],
+            "decision": "approved",
+            "comment": "should fail",
+        },
+    )
+    assert decision_by_unassigned.status_code == 403
+
+    invalid_decision = await api_client.post(
+        f"/api/v1/review/bundles/{review_bundle['review_bundle_id']}/decision",
+        headers={"X-Actor-Id": "reviewer-api"},
+        json={
+            "reviewer_id": "reviewer-api",
+            "decision": "unknown",
+            "comment": "bad decision",
+        },
+    )
+    assert invalid_decision.status_code == 400
+
+    approved_decision = await api_client.post(
+        f"/api/v1/review/bundles/{review_bundle['review_bundle_id']}/decision",
+        headers={"X-Actor-Id": "reviewer-api"},
+        json={
+            "reviewer_id": "reviewer-api",
+            "decision": "approved",
+            "comment": "approved",
+        },
+    )
+    assert approved_decision.status_code == 200
+
+    assignment_after_approval = await api_client.post(
+        "/api/v1/assignments/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "package_id": package["package_id"],
+            "package_version_id": version_id,
+            "cohort_id": seeded["cohort_id"],
+            "title": "Published assignment",
+            "due_at": None,
+            "grading_mode": "hybrid",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert assignment_after_approval.status_code == 200
+    assignment = assignment_after_approval.json()
+
+    package_audit_events = await _get_audit_event_types(
+        artifact_type="package",
+        artifact_id=package["package_id"],
+    )
+    assert "review_bundle_created" in package_audit_events
+    assert "review_bundle_assigned" in package_audit_events
+    assert "review_decision_submitted" in package_audit_events
+
+    assignment_audit_events = await _get_audit_event_types(
+        artifact_type="assignment",
+        artifact_id=assignment["assignment_id"],
+    )
+    assert "assignment_published" in assignment_audit_events
+
+
+@pytest.mark.asyncio
 async def test_api_end_to_end_smoke(api_client: AsyncClient) -> None:
     seeded = await _seed_api_baseline()
 
@@ -348,7 +642,7 @@ async def test_api_end_to_end_smoke(api_client: AsyncClient) -> None:
 
     reading_response = await api_client.get(f"/api/v1/readings/{package['package_id']}")
     assert reading_response.status_code == 200
-    assert reading_response.json()["review_state"] == "approved"
+    assert reading_response.json()["review_state"] == "pending"
 
     units_response = await api_client.get(
         f"/api/v1/readings/{package['package_id']}/units"
@@ -442,6 +736,7 @@ async def test_api_end_to_end_smoke(api_client: AsyncClient) -> None:
 
     assign_review_response = await api_client.post(
         f"/api/v1/review/bundles/{review_bundle['review_bundle_id']}/assign",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
         json={"reviewer_id": "reviewer-api"},
     )
     assert assign_review_response.status_code == 200

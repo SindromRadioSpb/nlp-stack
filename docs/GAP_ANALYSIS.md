@@ -13,6 +13,7 @@
 - Усилен course operational baseline: lifecycle transitions (`draft -> active -> archived`), owner-governed status updates и behavioural API coverage для course status/filter logic.
 - Добавлен `learning_state` orchestration baseline: service-level progress validation, event logging и API endpoints для progress/state/events.
 - Добавлен `analytics` baseline как event-driven operational слой поверх `learning_event`/`learning_state` с authoritative metric set без dashboard scope.
+- Закрыты API/gov trust patches: behavioural matrix для readings/packages/glossary + review/publish invariants + audit trail coverage.
 - Зафиксирована migration discipline: явный local workflow `reset/stamp/rebuild` в PowerShell для SQLite + Alembic.
 
 ## Summary (layer-by-layer)
@@ -30,7 +31,7 @@
 | SQL migrations | 90–95% | Alembic baseline есть, но нужна дальнейшая дисциплина миграций и bootstrap-проверок |
 | Domain entities/policies | 68–84% | есть модель и тесты политик |
 | DTO/contracts | 72–88% | покрывают core контуры, но runtime adapters отсутствуют |
-| Services | 74–84% | core content/glossary/review/assignment/course/learning/analytics runtime усилен, полный SRS loop и расширенные review invariants остаются неполными |
+| Services | 78–86% | core content/glossary/review/assignment/course/learning/analytics runtime усилен, полный SRS loop и perf/index hardening остаются неполными |
 | ORM/repositories/UoW | 84–92% | relationships + async repositories + concrete UoW + integration tests |
 | Application/API | 55–68% | runnable baseline есть, но coverage пока smoke-level и service layer ещё не полный |
 | UI/UX execution/control plane | 38–52% | governing logic сильная, но delivery register/workspace contracts только сейчас формализуются |
@@ -40,8 +41,8 @@
 | Priority | Work item | Why now |
 |---|---|---|
 | Urgent | Service completeness (`learning_state`, `analytics`, deeper orchestration) | runnable shell уже есть, следующий реальный риск теперь в неполном application layer |
-| Urgent | Expand API truth tests beyond smoke (`PATCH-030`, `PATCH-028`, `PATCH-029`) | нужен более строгий behavioural confidence на HTTP boundary |
-| Important | ORM query/index tuning | базовая корректность подтверждена, следующий шаг — производительность |
+| Urgent | ORM query/index tuning (`PATCH-031`) | trust-layer закрыт, следующий риск — производительность и стабильность list/inbox workloads |
+| Important | Extend governance/API regression matrix | после закрытия базового matrix нужна поддержка новых сценариев без drift |
 | Important | Hardening of bootstrap/Alembic workflow | нужно закрепить repeatable startup и migration discipline |
 | Important | UI/UX workspace contracts and payload alignment | нужен отдельный delivery track, чтобы не допустить backend-first drift |
 | Important | Evaluation gates harness | Hebrew-first качество требует измеримости |

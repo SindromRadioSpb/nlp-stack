@@ -72,12 +72,17 @@ async def get_review_inbox(
 async def assign_bundle(
     bundle_id: str,
     request: AssignRequest,
+    actor_id: str = Depends(require_actor_id),
     service: ReviewService = Depends(get_service),
 ) -> ReviewBundleDTO:
     try:
-        return await service.assign_bundle(bundle_id, request.reviewer_id)
+        return await service.assign_bundle(
+            bundle_id,
+            request.reviewer_id,
+            assigned_by=actor_id,
+        )
     except ValueError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/bundles/{bundle_id}/decision", response_model=ReviewBundleDTO)
@@ -95,6 +100,8 @@ async def submit_decision(
             decision=request.decision,
             comment=request.comment,
         )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

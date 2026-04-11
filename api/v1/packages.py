@@ -72,9 +72,16 @@ async def get_package(
 async def adapt_package(
     package_id: str,
     request: AdaptRequest,
+    actor_id: str = Depends(require_actor_id),
     service: ContentPackageService = Depends(get_service),
 ) -> ContentPackageDTO:
     try:
-        return await service.adapt_to_level(package_id, request.target_level)
+        return await service.adapt_to_level(
+            package_id,
+            request.target_level,
+            actor_id=actor_id,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc

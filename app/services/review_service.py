@@ -21,6 +21,13 @@ class ReviewService:
         created_by: str,
     ) -> ReviewBundleDTO:
         async with SQLAlchemyUnitOfWork(self._session_factory) as uow:
+            if artifact_type != "package":
+                raise ValueError("Only package artifact_type is supported for review.")
+            package = await uow.content_packages.get_by_id(artifact_id)
+            if package is None:
+                raise ValueError(f"Package {artifact_id} not found.")
+            if package.current_version_id is None:
+                raise ValueError("Package must have version snapshot before review.")
             row = await uow.review_bundles.create(
                 review_bundle_id=f"rb-{uuid4().hex[:12]}",
                 artifact_type=artifact_type,
@@ -36,7 +43,10 @@ class ReviewService:
                 event_type="review_bundle_created",
                 artifact_type=artifact_type,
                 artifact_id=artifact_id,
-                payload={"queue_type": queue_type},
+                payload={
+                    "queue_type": queue_type,
+                    "bundle_id": row.review_bundle_id,
+                },
             )
             await uow.commit()
             return ReviewBundleDTO.model_validate(row.to_dict())
@@ -56,11 +66,29 @@ class ReviewService:
             )
             return [ReviewBundleDTO.model_validate(row.to_dict()) for row in rows]
 
-    async def assign_bundle(self, bundle_id: str, reviewer_id: str) -> ReviewBundleDTO:
+    async def assign_bundle(
+        self,
+        bundle_id: str,
+        reviewer_id: str,
+        *,
+        assigned_by: str,
+    ) -> ReviewBundleDTO:
         async with SQLAlchemyUnitOfWork(self._session_factory) as uow:
+            reviewer = await uow.users.get_by_id(reviewer_id)
+            if reviewer is None:
+                raise ValueError(f"Reviewer {reviewer_id} not found.")
             row = await uow.review_bundles.assign(bundle_id, reviewer_id)
             if row is None:
                 raise ValueError(f"Review bundle {bundle_id} not found.")
+            if row.status != "open":
+                raise ValueError("Only open review bundle can be assigned.")
+            await uow.audit.log(
+                actor_user_id=assigned_by,
+                event_type="review_bundle_assigned",
+                artifact_type=row.artifact_type,
+                artifact_id=row.artifact_id,
+                payload={"bundle_id": bundle_id, "reviewer_id": reviewer_id},
+            )
             await uow.commit()
             return ReviewBundleDTO.model_validate(row.to_dict())
 
@@ -73,25 +101,46 @@ class ReviewService:
         comment: str | None,
     ) -> ReviewBundleDTO:
         async with SQLAlchemyUnitOfWork(self._session_factory) as uow:
+            normalized_decision = decision.strip().lower()
+            if normalized_decision not in {"approved", "rejected", "changes_requested"}:
+                raise ValueError(
+                    "Decision must be one of: approved, rejected, changes_requested."
+                )
             bundle = await uow.review_bundles.get_by_id(bundle_id)
             if bundle is None:
                 raise ValueError(f"Review bundle {bundle_id} not found.")
+            if bundle.status != "open":
+                raise ValueError("Review bundle is already closed.")
+            if bundle.assigned_to is not None and bundle.assigned_to != reviewer_id:
+                raise PermissionError(
+                    "Decision can be submitted only by assigned reviewer."
+                )
             await uow.review_decisions.create(
                 decision_id=f"rd-{uuid4().hex[:12]}",
                 review_bundle_id=bundle_id,
                 reviewer_id=reviewer_id,
-                decision=decision,
+                decision=normalized_decision,
                 comment=comment,
             )
-            updated = await uow.review_bundles.apply_decision(bundle_id, decision)
+            updated = await uow.review_bundles.apply_decision(
+                bundle_id, normalized_decision
+            )
             if updated is None:
                 raise ValueError(f"Review bundle {bundle_id} not found.")
+            if bundle.artifact_type == "package":
+                await uow.content_packages.update(
+                    bundle.artifact_id,
+                    review_state=updated.status,
+                )
             await uow.audit.log(
                 actor_user_id=reviewer_id,
                 event_type="review_decision_submitted",
                 artifact_type=bundle.artifact_type,
                 artifact_id=bundle.artifact_id,
-                payload={"decision": decision},
+                payload={
+                    "bundle_id": bundle_id,
+                    "decision": normalized_decision,
+                },
             )
             await uow.commit()
             return ReviewBundleDTO.model_validate(updated.to_dict())

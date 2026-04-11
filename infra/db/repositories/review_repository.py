@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import datetime
+from uuid import uuid4
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -316,7 +317,7 @@ class AuditEventRepository:
         payload: dict | None = None,
     ) -> AuditEvent:
         row = AuditEvent(
-            audit_event_id=f"ae-{int(datetime.utcnow().timestamp() * 1000)}",
+            audit_event_id=f"ae-{uuid4().hex[:16]}",
             actor_user_id=actor_user_id,
             event_type=event_type,
             artifact_type=artifact_type,
