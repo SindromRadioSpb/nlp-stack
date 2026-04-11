@@ -4,9 +4,9 @@ Premium Hebrew-first workstation для русскоязычных студен�
 
 ## Current Reality
 - **Runnable now:** Alembic-owned app shell, FastAPI runtime, health/readiness endpoints, server-rendered student/teacher/reviewer workspaces.
-- **Verified now:** infra integration tests, API behavioural trust layer, SRS queue baseline, cross-role lifecycle visibility, runtime surface hardening, deeper operational side panels, operational provenance/confidence slice, repeatable quality gate and deterministic manual QA seed path.
+- **Verified now:** infra integration tests, API behavioural trust layer, SRS queue baseline, cross-role lifecycle visibility, runtime surface hardening, deeper operational side panels, deeper continuity/trust slice, repeatable quality gate, runtime startup smoke, CI-backed gate and deterministic manual QA seed path.
 - **Not complete as product:** course/admin breadth, deeper premium surfaces, real Hebrew NLP runtime, document pipeline runtime, speech/provider router всё ещё вне mainline perimeter.
-- **Immediate focus:** deeper multi-role service continuity, richer premium surface depth и controlled modernization prep как parallel lab track.
+- **Immediate focus:** move into institutional breadth deliberately: `course/cohort/admin`, `search/retrieval`, then explicit evaluation/evidence preparation before Hebrew NLP/document/speech runtime.
 
 ## Quick Start (dev)
 1. Install Python 3.12+ (target) and create venv.
@@ -140,6 +140,8 @@ docs/                # architecture, roadmap, setup, ADR
   ```powershell
   .\scripts\quality_gate.ps1
   ```
+- CI-backed merge gate:
+  `.github/workflows/quality-gate.yml`
 
 ## Manual QA Baseline
 - Seed deterministic student/teacher/reviewer fixtures:

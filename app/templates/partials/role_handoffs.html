@@ -1,0 +1,9 @@
+<ul class="event-list">
+    {% for handoff in role_handoffs %}
+    <li>
+        <strong>{{ handoff.label }}</strong>
+        <span>{{ handoff.detail }}</span>
+        <small>State: {{ handoff.state }}{% if handoff.next_action %} · next {{ handoff.next_action }}{% endif %}</small>
+    </li>
+    {% endfor %}
+</ul>

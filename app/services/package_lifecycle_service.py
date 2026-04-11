@@ -6,6 +6,7 @@ from app.dto.workspace import (
     ConfidenceMarkerDTO,
     PackageLifecycleSummaryDTO,
     ProvenanceCardDTO,
+    RoleHandoffDTO,
 )
 from app.services.analytics_service import AnalyticsService
 from infra.db.session import AsyncSessionFactory
@@ -149,6 +150,18 @@ class PackageLifecycleService:
             freshness_state = "stale"
             operational_warnings.extend(stale_dependencies)
 
+        trust_blockers: list[str] = []
+        if package.review_state != "approved":
+            trust_blockers.append("review_gate_not_approved")
+        if package.current_version_id is None:
+            trust_blockers.append("current_version_missing")
+        if stale_dependencies:
+            trust_blockers.extend(stale_dependencies)
+        if latest_decision is not None and latest_decision_at is None:
+            trust_blockers.append("decision_audit_incomplete")
+        if source_document is not None and source_document.ingestion_status != "parsed":
+            trust_blockers.append("source_ingestion_not_ready")
+
         publish_readiness = (
             "ready_for_assignment_publish"
             if package.review_state == "approved"
@@ -191,6 +204,60 @@ class PackageLifecycleService:
             if learners_with_state > 0 or rejected_progress_updates > 0
             else "No learner progress has reached teacher-level visibility yet."
         )
+        low_trust_reason = (
+            "; ".join(trust_blockers)
+            if trust_blockers
+            else "Operational trust baseline is aligned for the current package."
+        )
+
+        role_handoffs = [
+            RoleHandoffDTO(
+                label="Teacher → Reviewer",
+                state=("ready" if latest_bundle is not None else "blocked"),
+                detail=teacher_to_reviewer_status,
+                next_action=(
+                    "inspect_review_bundle"
+                    if latest_bundle is not None
+                    else "create_review_bundle"
+                ),
+                is_blocker=latest_bundle is None,
+            ),
+            RoleHandoffDTO(
+                label="Reviewer → Publish",
+                state="ready"
+                if publish_readiness == "ready_for_assignment_publish"
+                else "blocked",
+                detail=reviewer_to_publish_status,
+                next_action=(
+                    "publish_assignment"
+                    if publish_readiness == "ready_for_assignment_publish"
+                    else "clear_governance_blockers"
+                ),
+                is_blocker=publish_readiness != "ready_for_assignment_publish",
+            ),
+            RoleHandoffDTO(
+                label="Teacher → Student",
+                state="visible" if package.status == "published" else "blocked",
+                detail=teacher_to_student_status,
+                next_action=(
+                    "monitor_student_visibility"
+                    if package.status == "published"
+                    else "publish_package"
+                ),
+                is_blocker=package.status != "published",
+            ),
+            RoleHandoffDTO(
+                label="Student → Teacher",
+                state="active" if learners_with_state > 0 else "waiting",
+                detail=student_to_teacher_status,
+                next_action=(
+                    "inspect_uptake"
+                    if learners_with_state > 0
+                    else "wait_for_first_progress"
+                ),
+                is_blocker=False,
+            ),
+        ]
 
         provenance_cards = self._build_provenance_cards(
             package_id=package.package_id,
@@ -254,9 +321,14 @@ class PackageLifecycleService:
             reviewer_to_publish_status=reviewer_to_publish_status,
             teacher_to_student_status=teacher_to_student_status,
             student_to_teacher_status=student_to_teacher_status,
+            role_handoffs=role_handoffs,
             last_reviewed_version=reviewed_version_id,
             latest_decision_at=latest_decision_at,
             latest_decision_actor=latest_decision_actor,
+            artifact_version_ref=package.current_version_id,
+            source_document_ref=package.source_document_id,
+            review_decision_ref=latest_decision,
+            audit_event_refs=[row.audit_event_id for row in audit_rows[:5]],
             publish_readiness=publish_readiness,
             assignment_reach_snapshot=assignment_reach_snapshot,
             learner_activity_snapshot=learner_activity_snapshot,
@@ -264,6 +336,8 @@ class PackageLifecycleService:
             operational_warnings=operational_warnings,
             freshness_state=freshness_state,
             stale_dependencies=stale_dependencies,
+            low_trust_reason=low_trust_reason,
+            trust_blockers=trust_blockers,
             provenance_cards=provenance_cards,
             confidence_markers=confidence_markers,
         )
@@ -310,6 +384,10 @@ class PackageLifecycleService:
                     else "Package has no linked source document reference."
                 ),
                 reference_id=source_document_id,
+                reference_kind="source_document",
+                derived_vs_manual="manual"
+                if source_document_id is not None
+                else "derived",
                 action_hint="Keep source-document lineage visible in teacher and reviewer flows.",
             ),
             ProvenanceCardDTO(
@@ -321,6 +399,8 @@ class PackageLifecycleService:
                     else "No resolved review decision is attached to this package yet."
                 ),
                 reference_id=review_bundle_id,
+                reference_kind="review_bundle",
+                derived_vs_manual="derived",
                 action_hint="Reviewer surface should expose bundle context before publish consequences.",
             ),
             ProvenanceCardDTO(
@@ -332,6 +412,8 @@ class PackageLifecycleService:
                     else "Reviewed version context is missing or lagging behind the current package version."
                 ),
                 reference_id=reviewed_version_id,
+                reference_kind="artifact_version",
+                derived_vs_manual="derived",
                 action_hint="Teacher must refresh review context when current version changes.",
             ),
             ProvenanceCardDTO(
@@ -345,6 +427,8 @@ class PackageLifecycleService:
                     else "No learner-visible assignment exists yet."
                 ),
                 reference_id=latest_assignment_id,
+                reference_kind="assignment",
+                derived_vs_manual="derived",
                 action_hint="Student visibility must remain tied to explicit publish and assignment state.",
             ),
         ]
@@ -355,6 +439,8 @@ class PackageLifecycleService:
                     status="traceable",
                     detail="Recent audit evidence is available for the current package lifecycle.",
                     reference_id=", ".join(audit_event_ids),
+                    reference_kind="audit_events",
+                    derived_vs_manual="derived",
                     action_hint="Use audit references to diagnose governance drift before deeper premium panels.",
                 )
             )
@@ -379,6 +465,15 @@ class PackageLifecycleService:
                     if package_status == "published"
                     else "Learner-facing visibility is blocked until explicit publish."
                 ),
+                reference_id=package_status,
+                low_trust_reason=(
+                    "Package is not yet learner-visible."
+                    if package_status != "published"
+                    else None
+                ),
+                trust_blockers=(
+                    ["package_not_published"] if package_status != "published" else []
+                ),
                 is_blocker=package_status != "published",
             ),
             ConfidenceMarkerDTO(
@@ -388,6 +483,17 @@ class PackageLifecycleService:
                     "Latest review gate is approved."
                     if review_state == "approved"
                     else f"Current review state is {review_state}."
+                ),
+                reference_id=review_state,
+                low_trust_reason=(
+                    f"Review state is {review_state}."
+                    if review_state != "approved"
+                    else None
+                ),
+                trust_blockers=(
+                    [f"review_state:{review_state}"]
+                    if review_state != "approved"
+                    else []
                 ),
                 is_blocker=review_state != "approved",
             ),
@@ -401,6 +507,17 @@ class PackageLifecycleService:
                     if publish_readiness == "ready_for_assignment_publish"
                     else "Assignments remain blocked until review approval and current version are present."
                 ),
+                reference_id=publish_readiness,
+                low_trust_reason=(
+                    "Assignment publish is still blocked."
+                    if publish_readiness != "ready_for_assignment_publish"
+                    else None
+                ),
+                trust_blockers=(
+                    ["assignment_publish_blocked"]
+                    if publish_readiness != "ready_for_assignment_publish"
+                    else []
+                ),
                 is_blocker=publish_readiness != "ready_for_assignment_publish",
             ),
             ConfidenceMarkerDTO(
@@ -410,6 +527,13 @@ class PackageLifecycleService:
                     "Source ingestion baseline is ready for the current shells."
                     if glossary_ready
                     else "Source ingestion is not yet in a parsed-ready state."
+                ),
+                reference_id="source_ingestion",
+                low_trust_reason=(
+                    "Source ingestion is not yet final." if not glossary_ready else None
+                ),
+                trust_blockers=(
+                    ["source_ingestion_not_ready"] if not glossary_ready else []
                 ),
                 is_blocker=not glossary_ready,
             ),
@@ -421,6 +545,17 @@ class PackageLifecycleService:
                     if freshness_state == "fresh"
                     else f"Operational freshness state is {freshness_state}."
                 ),
+                reference_id=freshness_state,
+                low_trust_reason=(
+                    f"Freshness state is {freshness_state}."
+                    if freshness_state != "fresh"
+                    else None
+                ),
+                trust_blockers=(
+                    [f"freshness:{freshness_state}"]
+                    if freshness_state != "fresh"
+                    else []
+                ),
                 is_blocker=freshness_state == "stale",
             ),
             ConfidenceMarkerDTO(
@@ -431,6 +566,11 @@ class PackageLifecycleService:
                     if audit_complete
                     else "Governance context exists, but audit evidence is incomplete."
                 ),
+                reference_id="audit",
+                low_trust_reason=(
+                    "Audit evidence is incomplete." if not audit_complete else None
+                ),
+                trust_blockers=(["audit_incomplete"] if not audit_complete else []),
                 is_blocker=not audit_complete,
             ),
         ]

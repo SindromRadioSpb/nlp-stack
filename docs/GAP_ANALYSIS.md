@@ -35,6 +35,7 @@
 Planning note:
 - **Strategic level:** service completeness остаётся незавершённым направлением до закрытия полного EP-002/EP-005 scope.
 - **Immediate execution level:** текущий horizon уже включает surface hardening, operational trust slice, quality gate и manual QA fixtures; следующий фокус смещён на deeper service continuity и richer premium depth без premature NLP activation.
+- **Immediate execution level (next window):** минимальный pre-Iteration-3 hardening set уже закрыт; tactical focus теперь может смещаться к `EP-006` course/admin breadth, `EP-010` retrieval/search hardening и `EP-009` evidence/evaluation preparation без premature NLP activation.
 
 ## Layer Readiness (from report)
 | Layer | Readiness | Notes |
@@ -42,21 +43,22 @@ Planning note:
 | SQL migrations | 90–95% | Alembic baseline есть, но нужна дальнейшая дисциплина миграций и bootstrap-проверок |
 | Domain entities/policies | 68–84% | есть модель и тесты политик |
 | DTO/contracts | 72–88% | покрывают core контуры, но runtime adapters отсутствуют |
-| Services | 86–92% | core content/glossary/review/assignment/course/learning/analytics runtime усилен, SRS и cross-role lifecycle visibility уже stitched across shells; дальнейший policy hardening и richer shells остаются неполными |
+| Services | 88–93% | core content/glossary/review/assignment/course/learning/analytics runtime усилен, SRS и cross-role lifecycle visibility уже stitched across shells; pre-Iteration-3 continuity hardening закрыт, но institutional breadth и deeper analytics остаются неполными |
 | ORM/repositories/UoW | 84–92% | relationships + async repositories + concrete UoW + integration tests |
 | Application/API | 66–76% | runnable baseline есть, regression coverage уже beyond smoke, но service layer ещё не полный |
-| UI/UX execution/control plane | 78–86% | governing logic сильная, production shells уже hardened richer panels и trust slice; дальше нужны deeper premium surfaces |
+| UI/UX execution/control plane | 82–89% | governing logic сильная, production shells уже hardened richer panels, continuity cues и stronger trust slice; дальше нужны institutional and Hebrew-premium surfaces |
 | NLP/AI/document pipeline | 0–5% | полностью отсутствуют |
 
 ## Priority Matrix
 | Priority | Work item | Why now |
 |---|---|---|
-| Urgent | Service completeness (`learning_state`, `analytics`, deeper orchestration) | shells уже существуют и требуют более сильной continuity semantics |
-| Urgent | Multi-role service continuity hardening | следующий риск теперь в сшивке student/teacher/reviewer как одной operational system |
-| Important | Richer premium trust depth | базовый provenance/confidence slice уже есть, следующий шаг в deeper explainability without clutter |
+| Urgent | Course/cohort/admin operational breadth | следующий главный продуктовый gap уже не в shell launch, а в institutional operations |
+| Urgent | Search/retrieval hardening | после shell hardening retrieval correctness/traces становится следующим отдельным trust-layer |
+| Important | Evaluation/evidence harness preparation | runtime trust layer уже есть, следующий шаг — сделать measurable quality/evidence discipline explicit |
 | Important | Bootstrap/migration discipline as merge ritual | migration smoke должен выполняться системно, а не выборочно |
 | Important | Extend governance/API regression matrix | базовый matrix уже расширен, но drift scenarios будут расти вместе с system breadth |
 | Important | Manual QA and evidence discipline | deterministic seed artifacts теперь обязательны для trust-sensitive shell acceptance |
+| Important | CI-backed merge discipline | local quality gate и GitHub Actions gate уже есть, следующий шаг — удерживать их как mandatory baseline |
 | Important | UI/UX workspace contracts and payload alignment | delivery track уже запущен и требует ongoing sync with runtime |
 | Important | Evaluation gates harness | Hebrew-first качество требует измеримости |
 | Later | Real NLP/document pipeline | только после стабильного publish/review spine |

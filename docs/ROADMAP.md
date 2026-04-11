@@ -37,6 +37,12 @@ Execution reference for lab track: [AI_NLP_MODERNIZATION_TRACK.md](AI_NLP_MODERN
   - learning/SRS loop;
   - operational confidence/provenance surfaces;
   - first P0 workspace implementation readiness.
+- Closed pre-Iteration-3 hardening set:
+  - multi-role continuity hardening;
+  - richer shell depth over current student/teacher/reviewer workspaces;
+  - deeper operational trust/provenance depth;
+  - behavioural regression completion for cross-role drift;
+  - CI-backed merge/quality gate institutionalization.
 
 ## Iteration 3 — Institutionalization
 См. [global_roadmap.md](../global_roadmap.md#iteration-3--institutionalization).

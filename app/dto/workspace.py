@@ -35,11 +35,21 @@ class SurfaceStateDTO(DTOModel):
     next_meaningful_action: str | None = None
 
 
+class RoleHandoffDTO(DTOModel):
+    label: str
+    state: str
+    detail: str
+    next_action: str | None = None
+    is_blocker: bool = False
+
+
 class ProvenanceCardDTO(DTOModel):
     title: str
     status: str
     detail: str
     reference_id: str | None = None
+    reference_kind: str | None = None
+    derived_vs_manual: str | None = None
     action_hint: str | None = None
 
 
@@ -47,6 +57,9 @@ class ConfidenceMarkerDTO(DTOModel):
     label: str
     state: str
     detail: str
+    reference_id: str | None = None
+    low_trust_reason: str | None = None
+    trust_blockers: list[str] = []
     is_blocker: bool = False
 
 
@@ -151,9 +164,14 @@ class PackageLifecycleSummaryDTO(DTOModel):
     reviewer_to_publish_status: str
     teacher_to_student_status: str
     student_to_teacher_status: str
+    role_handoffs: list[RoleHandoffDTO] = []
     last_reviewed_version: str | None = None
     latest_decision_at: str | None = None
     latest_decision_actor: str | None = None
+    artifact_version_ref: str | None = None
+    source_document_ref: str | None = None
+    review_decision_ref: str | None = None
+    audit_event_refs: list[str] = []
     publish_readiness: str
     assignment_reach_snapshot: str
     learner_activity_snapshot: str
@@ -161,6 +179,8 @@ class PackageLifecycleSummaryDTO(DTOModel):
     operational_warnings: list[str] = []
     freshness_state: str
     stale_dependencies: list[str] = []
+    low_trust_reason: str | None = None
+    trust_blockers: list[str] = []
     provenance_cards: list[ProvenanceCardDTO] = []
     confidence_markers: list[ConfidenceMarkerDTO] = []
 

@@ -238,6 +238,8 @@
   runtime now carries richer lifecycle summary: publish readiness, assignment reach, learner uptake, freshness and stale dependency hints.
 - `Operational provenance/confidence slice`:
   current shells now expose review/version/audit/publish/source-derived trust markers without pretending that Hebrew NLP confidence is already active.
+- `Remaining pre-Iteration-3 work`:
+  minimal pre-Iteration-3 shell hardening is now closed; next UX expansion can move toward institutional surfaces and later Hebrew-premium depth without re-opening shell honesty gaps.
 
 ## Empty / Loading / Error / Review States Matrix
 | Surface Type | Empty State Requirement | Loading State Requirement | Error State Requirement | Review/Governance Requirement |
@@ -260,13 +262,14 @@
 - first production Student Reading Workspace slice on the current FastAPI shell
 - teacher and reviewer shells with runtime-backed operational side panels
 - runtime-backed surface honesty semantics and first provenance/confidence trust slice
+- shared continuity and trust partials now keep student/teacher/reviewer shells on one operational contract
 - deterministic manual QA fixtures as part of current workspace delivery evidence
 
 ### Next Phase
 - P0 workspace implementation surfaces:
-- multi-role service continuity hardening under existing shells
-- richer premium trust depth over current provenance/confidence slice
-- deeper operational panels without breaking role boundaries
+- course/admin/library surfaces as the next institutional stratum
+- retrieval/search-safe object navigation and evidence-friendly context
+- later Hebrew-premium trust and linguistic depth after current mainline breadth matures
 
 ### Vertical Slice Rule
 - UI implementation идёт не “после всего backend” и не “сразу для всех ролей”, а по surface readiness-gates.

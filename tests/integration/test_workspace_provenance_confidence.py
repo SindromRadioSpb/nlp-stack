@@ -36,6 +36,8 @@ async def test_teacher_workspace_renders_provenance_and_confidence_panels(
     assert "Provenance and version context" in response.text
     assert "Current package source" in response.text
     assert "Review gate" in response.text
+    assert "Low-trust reason:" in response.text
+    assert "source_document:" in response.text
 
 
 @pytest.mark.asyncio
@@ -92,3 +94,4 @@ async def test_reviewer_workspace_renders_provenance_and_confidence_panels(
     assert "Provenance and audit" in response.text
     assert "Audit completeness" in response.text
     assert "Review lineage" in response.text
+    assert "audit_events:" in response.text

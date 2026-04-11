@@ -3,9 +3,9 @@
 Этот гайд отражает текущий runnable baseline репозитория и фиксирует repeatable local verification path: migrations, quality gate и deterministic manual QA fixtures.
 
 ## Current vs Target
-- **Current:** доступны Alembic-owned FastAPI shell, student/teacher/reviewer workspaces, regression suite, quality gate и manual QA seed path.
+- **Current:** доступны Alembic-owned FastAPI shell, student/teacher/reviewer workspaces, regression suite, quality gate, runtime startup smoke, CI-backed gate и manual QA seed path.
 - **Target:** deeper premium surfaces, fuller service completeness, real Hebrew NLP/document pipeline runtime, production deployment envelope.
-- **Immediate focus:** multi-role service continuity, richer premium trust surfaces и controlled modernization prep without runtime perimeter drift.
+- **Immediate focus:** move to institutional breadth (`course/cohort/admin`, retrieval/search hardening) while keeping current trustworthy shell and merge discipline stable.
 
 ## Prerequisites
 - Python 3.12+
@@ -76,6 +76,12 @@ uvicorn app.main:app --reload
 ```powershell
 .\scripts\quality_gate.ps1
 ```
+
+## CI-backed Merge Gate
+- Canonical workflow:
+  `.github/workflows/quality-gate.yml`
+- Rule:
+  app-impacting patches should not be treated as `verified` without a green local PowerShell gate and a green CI-backed gate on push/PR.
 
 ## Deterministic Manual QA Fixtures
 ```powershell

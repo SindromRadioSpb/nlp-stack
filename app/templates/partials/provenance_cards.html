@@ -1,0 +1,16 @@
+<ul class="event-list">
+    {% for card in provenance_cards %}
+    <li>
+        <strong>{{ card.title }}</strong>
+        <span>{{ card.detail }}</span>
+        {% if card.reference_kind or card.reference_id %}
+        <small>
+            {{ card.reference_kind or "reference" }}{% if card.reference_id %}: {{ card.reference_id }}{% endif %}
+        </small>
+        {% endif %}
+        {% if card.derived_vs_manual %}
+        <small>{{ card.derived_vs_manual }}</small>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>

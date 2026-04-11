@@ -93,6 +93,14 @@ class TeacherWorkspaceService:
         lifecycle_summary = await self._package_lifecycle_service.get_summary(
             package_id=package_id
         )
+        reviewer_handoff = next(
+            (
+                handoff
+                for handoff in lifecycle_summary.role_handoffs
+                if handoff.label == "Teacher → Reviewer"
+            ),
+            None,
+        )
 
         blockers: list[str] = []
         prerequisites = authoring_context.assignment_publish_prerequisites
@@ -126,9 +134,13 @@ class TeacherWorkspaceService:
             ),
             stale_flags=lifecycle_summary.stale_dependencies,
             next_meaningful_action=(
-                "publish_assignment"
-                if not surface_state_publish_blockers(blockers)
-                else "clear_publish_blockers"
+                reviewer_handoff.next_action
+                if reviewer_handoff is not None and reviewer_handoff.is_blocker
+                else (
+                    "publish_assignment"
+                    if not surface_state_publish_blockers(blockers)
+                    else "clear_publish_blockers"
+                )
             ),
             review_block_reason=(
                 "Review approval is still required before publish."

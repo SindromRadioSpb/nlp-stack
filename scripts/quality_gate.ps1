@@ -24,6 +24,7 @@ Invoke-Step -Name "workspace regression suite" -Arguments @(
     "-q",
     "tests\\integration\\test_api_smoke.py",
     "tests\\integration\\test_uow_repositories_async.py",
+    "tests\\integration\\test_workspace_continuity.py",
     "tests\\integration\\test_workspace_nonhappy_paths.py",
     "tests\\integration\\test_workspace_operational_panels.py",
     "tests\\integration\\test_workspace_provenance_confidence.py",
@@ -46,5 +47,11 @@ Invoke-Step -Name "runtime import smoke" -Arguments @(
     "-c",
     "from app.main import app; print(type(app).__name__)"
 )
+
+Write-Host "[quality-gate] runtime startup smoke"
+& .\scripts\runtime_startup_smoke.ps1
+if ($LASTEXITCODE -ne 0) {
+    throw "Step failed: runtime startup smoke"
+}
 
 Write-Host "[quality-gate] completed successfully"

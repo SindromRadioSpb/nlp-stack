@@ -1,0 +1,14 @@
+<ul class="event-list">
+    {% for marker in confidence_markers %}
+    <li>
+        <strong>{{ marker.label }}</strong>
+        <span>{{ marker.detail }}</span>
+        {% if marker.low_trust_reason %}
+        <small>Low-trust reason: {{ marker.low_trust_reason }}</small>
+        {% endif %}
+        {% if marker.trust_blockers %}
+        <small>Blockers: {{ marker.trust_blockers | join(", ") }}</small>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>

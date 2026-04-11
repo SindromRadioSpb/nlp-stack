@@ -36,6 +36,8 @@ async def test_teacher_workspace_shows_enriched_operational_panel(
     assert "Publish readiness" in response.text
     assert "Assignment reach" in response.text
     assert "Learner uptake" in response.text
+    assert "Teacher → Reviewer" in response.text
+    assert "next create_review_bundle" in response.text
     assert "Trace trace-" in response.text
 
 
@@ -108,3 +110,5 @@ async def test_student_workspace_shows_enriched_operational_panel(
     assert "Trust context" in response.text
     assert "Assignment reach" in response.text
     assert "Freshness" in response.text
+    assert "Teacher → Student" in response.text
+    assert "State: visible" in response.text

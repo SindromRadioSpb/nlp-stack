@@ -118,70 +118,33 @@
 
                 <div class="rail-panel">
                     <h2>Operational side panel</h2>
-                    <ul class="event-list">
-                        <li>
-                            <strong>Teacher → Reviewer</strong>
-                            <span>{{ workspace.lifecycle_summary.teacher_to_reviewer_status }}</span>
-                        </li>
-                        <li>
-                            <strong>Reviewer → Publish</strong>
-                            <span>{{ workspace.lifecycle_summary.reviewer_to_publish_status }}</span>
-                        </li>
-                        <li>
-                            <strong>Teacher → Student</strong>
-                            <span>{{ workspace.lifecycle_summary.teacher_to_student_status }}</span>
-                        </li>
-                        <li>
-                            <strong>Student → Teacher</strong>
-                            <span>{{ workspace.lifecycle_summary.student_to_teacher_status }}</span>
-                        </li>
-                        <li>
-                            <strong>Publish readiness</strong>
-                            <span>{{ workspace.lifecycle_summary.publish_readiness }}</span>
-                        </li>
-                        <li>
-                            <strong>Assignment reach</strong>
-                            <span>{{ workspace.lifecycle_summary.assignment_reach_snapshot }}</span>
-                        </li>
-                        <li>
-                            <strong>Learner uptake</strong>
-                            <span>{{ workspace.lifecycle_summary.learner_activity_snapshot }}</span>
-                        </li>
-                        <li>
-                            <strong>Feedback loop</strong>
-                            <span>{{ workspace.lifecycle_summary.feedback_loop_status }}</span>
-                        </li>
-                        {% for warning in workspace.lifecycle_summary.operational_warnings %}
-                        <li>
-                            <strong>Operational warning</strong>
-                            <span>{{ warning }}</span>
-                        </li>
-                        {% endfor %}
-                    </ul>
+                    {% with role_handoffs=workspace.lifecycle_summary.role_handoffs %}
+                    {% include "partials/role_handoffs.html" %}
+                    {% endwith %}
+                    <p class="rail-note">Publish readiness: {{ workspace.lifecycle_summary.publish_readiness }}</p>
+                    <p class="rail-note">Assignment reach: {{ workspace.lifecycle_summary.assignment_reach_snapshot }}</p>
+                    <p class="rail-note">Learner uptake: {{ workspace.lifecycle_summary.learner_activity_snapshot }}</p>
+                    <p class="rail-note">Feedback loop: {{ workspace.lifecycle_summary.feedback_loop_status }}</p>
+                    {% for warning in workspace.lifecycle_summary.operational_warnings %}
+                    <p class="rail-note">Operational warning: {{ warning }}</p>
+                    {% endfor %}
                 </div>
 
                 <div class="rail-panel">
                     <h2>Operational confidence</h2>
-                    <ul class="event-list">
-                        {% for marker in workspace.confidence_markers %}
-                        <li>
-                            <strong>{{ marker.label }}</strong>
-                            <span>{{ marker.detail }}</span>
-                        </li>
-                        {% endfor %}
-                    </ul>
+                    {% with confidence_markers=workspace.confidence_markers %}
+                    {% include "partials/confidence_markers.html" %}
+                    {% endwith %}
+                    {% if workspace.lifecycle_summary.low_trust_reason %}
+                    <p class="rail-note">Trust baseline: {{ workspace.lifecycle_summary.low_trust_reason }}</p>
+                    {% endif %}
                 </div>
 
                 <div class="rail-panel">
                     <h2>Provenance and version context</h2>
-                    <ul class="event-list">
-                        {% for card in workspace.provenance_cards %}
-                        <li>
-                            <strong>{{ card.title }}</strong>
-                            <span>{{ card.detail }}</span>
-                        </li>
-                        {% endfor %}
-                    </ul>
+                    {% with provenance_cards=workspace.provenance_cards %}
+                    {% include "partials/provenance_cards.html" %}
+                    {% endwith %}
                 </div>
             </section>
         </section>

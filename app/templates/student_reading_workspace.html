@@ -136,52 +136,28 @@
 
                 <div class="rail-panel">
                     <h2>Operational side panel</h2>
-                    <ul class="event-list">
-                        <li>
-                            <strong>Package visibility</strong>
-                            <span>{{ workspace.lifecycle_summary.teacher_to_student_status }}</span>
-                        </li>
-                        <li>
-                            <strong>Review and publish</strong>
-                            <span>{{ workspace.lifecycle_summary.reviewer_to_publish_status }}</span>
-                        </li>
-                        <li>
-                            <strong>Teacher feedback loop</strong>
-                            <span>{{ workspace.lifecycle_summary.student_to_teacher_status }}</span>
-                        </li>
-                        <li>
-                            <strong>Assignment reach</strong>
-                            <span>{{ workspace.lifecycle_summary.assignment_reach_snapshot }}</span>
-                        </li>
-                        <li>
-                            <strong>Freshness</strong>
-                            <span>{{ workspace.lifecycle_summary.freshness_state }}</span>
-                        </li>
-                    </ul>
+                    {% with role_handoffs=workspace.lifecycle_summary.role_handoffs %}
+                    {% include "partials/role_handoffs.html" %}
+                    {% endwith %}
+                    <p class="rail-note">Assignment reach: {{ workspace.lifecycle_summary.assignment_reach_snapshot }}</p>
+                    <p class="rail-note">Freshness: {{ workspace.lifecycle_summary.freshness_state }}</p>
                 </div>
 
                 <div class="rail-panel">
                     <h2>Trust context</h2>
-                    <ul class="event-list">
-                        {% for marker in workspace.confidence_markers %}
-                        <li>
-                            <strong>{{ marker.label }}</strong>
-                            <span>{{ marker.detail }}</span>
-                        </li>
-                        {% endfor %}
-                    </ul>
+                    {% with confidence_markers=workspace.confidence_markers %}
+                    {% include "partials/confidence_markers.html" %}
+                    {% endwith %}
+                    {% if workspace.lifecycle_summary.low_trust_reason %}
+                    <p class="rail-note">Trust baseline: {{ workspace.lifecycle_summary.low_trust_reason }}</p>
+                    {% endif %}
                 </div>
 
                 <div class="rail-panel">
                     <h2>Provenance</h2>
-                    <ul class="event-list">
-                        {% for card in workspace.provenance_cards %}
-                        <li>
-                            <strong>{{ card.title }}</strong>
-                            <span>{{ card.detail }}</span>
-                        </li>
-                        {% endfor %}
-                    </ul>
+                    {% with provenance_cards=workspace.provenance_cards %}
+                    {% include "partials/provenance_cards.html" %}
+                    {% endwith %}
                 </div>
             </aside>
 

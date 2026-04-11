@@ -26,6 +26,7 @@
 2. API truth tests beyond smoke.
 3. Operational hardening: repeatable bootstrap, migrations discipline, stricter merge gate.
 4. Multi-role service continuity и deeper premium trust surfaces над уже stitched student/teacher/reviewer shells.
+5. Tactical horizon after current shell hardening: `course/cohort/admin`, `search/retrieval` и evaluation/evidence preparation before runtime NLP/document/speech tracks.
 
 ## Target State (14 logical services)
 Ниже границы логических сервисов. На старте они могут жить в modular monolith, но boundaries должны соблюдаться (responsibility и anti-responsibility).

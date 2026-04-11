@@ -81,6 +81,14 @@ class ReviewerWorkspaceService:
         lifecycle_summary = await self._package_lifecycle_service.get_summary(
             package_id=bundle.artifact_id
         )
+        publish_handoff = next(
+            (
+                handoff
+                for handoff in lifecycle_summary.role_handoffs
+                if handoff.label == "Reviewer → Publish"
+            ),
+            None,
+        )
         review_block_reason = None
         if not all(context.decision_preconditions.values()):
             review_block_reason = "Decision preconditions are incomplete; governance action must stay explicit."
@@ -99,9 +107,13 @@ class ReviewerWorkspaceService:
             ),
             stale_flags=lifecycle_summary.stale_dependencies,
             next_meaningful_action=(
-                "submit_decision"
-                if review_block_reason is None
-                else "inspect_governance_context"
+                publish_handoff.next_action
+                if publish_handoff is not None and publish_handoff.is_blocker
+                else (
+                    "submit_decision"
+                    if review_block_reason is None
+                    else "inspect_governance_context"
+                )
             ),
         )
         provenance_cards = [

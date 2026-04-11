@@ -196,6 +196,14 @@ class StudentWorkspaceService:
         lifecycle_summary = await self._package_lifecycle_service.get_summary(
             package_id=package_id
         )
+        student_handoff = next(
+            (
+                handoff
+                for handoff in lifecycle_summary.role_handoffs
+                if handoff.label == "Teacher → Student"
+            ),
+            None,
+        )
 
         empty_state_title = None
         empty_state_detail = None
@@ -205,7 +213,11 @@ class StudentWorkspaceService:
             loading_hint=next_action_detail,
             publish_blockers=[],
             stale_flags=lifecycle_summary.stale_dependencies,
-            next_meaningful_action=next_action,
+            next_meaningful_action=(
+                student_handoff.next_action
+                if student_handoff is not None
+                else next_action
+            ),
         )
         if not units:
             empty_state_title = "Reading package has no text units yet"
@@ -223,7 +235,7 @@ class StudentWorkspaceService:
         if lifecycle_summary.stale_dependencies:
             surface_state.stale_flags = lifecycle_summary.stale_dependencies
         if lifecycle_summary.publish_readiness != "ready_for_assignment_publish":
-            surface_state.publish_blockers = [
+            surface_state.publish_blockers = lifecycle_summary.trust_blockers or [
                 "Publish gate is not fully clear yet; this surface remains explainable but not governance-authoritative."
             ]
 
