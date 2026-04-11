@@ -137,7 +137,7 @@
 | PATCH-024 | EP-003 | API auth/dependency behavioural coverage | tests | `verified` | `unassigned` | EP-001 | `api/v1/dependencies.py`, `api/v1/*`, `tests/integration/` | Header-based auth skeleton имеет позитивные и негативные behavioural tests на mismatch/required actor. | `tested` | Добавлены проверка `401` и отдельный behavioural тест `403` на actor mismatch. |
 | PATCH-025 | EP-002 | Course service completion beyond shell CRUD | core | `verified` | `unassigned` | EP-001, EP-003 | `app/services/course_service.py`, `api/v1/courses.py`, `tests/integration/` | Course flows поддерживают operational invariants, а не только create/list/detail. | `tested`, `runtime_verified` | Добавлены lifecycle transitions (`draft -> active -> archived`), owner-based status governance и API behavioural coverage. |
 | PATCH-026 | EP-002 | Learning state service implementation and orchestration | core | `verified` | `unassigned` | EP-001, EP-003 | `app/services/learning_state_service.py`, `api/v1/readings.py`, `tests/integration/` | `learning_state` перестаёт быть schema-only и получает real application behaviour. | `tested`, `runtime_verified` | Добавлены progress orchestration, event logging и API behavioural coverage (`progress/events/state`). |
-| PATCH-027 | EP-002 | Analytics service baseline without scope creep | core | `planned` | `unassigned` | EP-001, EP-003 | `app/services/analytics_service.py`, `tests/unit/`, `tests/integration/` | Analytics получает minimal operational baseline без premature dashboard expansion. | `tested` | Делать как application baseline, не как analytics platform. |
+| PATCH-027 | EP-002 | Analytics service baseline without scope creep | core | `verified` | `unassigned` | EP-001, EP-003 | `app/services/analytics_service.py`, `api/v1/analytics.py`, `tests/integration/` | Analytics получает minimal operational baseline без premature dashboard expansion. | `tested`, `runtime_verified` | Реализован event-driven metrics baseline (completion rate, event counts, recommendation dynamics, active learners, rejected updates) с authoritative source list. |
 | PATCH-028 | EP-004 | Review decision, snapshot and publish invariants tests | tests | `planned` | `unassigned` | EP-003 | `app/services/review_service.py`, `app/services/assignment_service.py`, `infra/db/repositories/review_repository.py`, `tests/integration/` | Review/assign/publish path покрыт happy/failure cases и не допускает bypass of review/version rules. | `tested`, `runtime_verified` | Нужен для trustworthy shell. |
 | PATCH-029 | EP-004 | Audit event coverage for governance-critical paths | hardening | `planned` | `unassigned` | PATCH-028 | `app/services/review_service.py`, `app/services/assignment_service.py`, `infra/db/repositories/review_repository.py`, `tests/integration/` | Governance-critical transitions оставляют проверяемый audit trail. | `tested` | Усиливает review spine перед NLP expansion. |
 | PATCH-030 | EP-003 | Reading/package/glossary API behavioural matrix | tests | `planned` | `unassigned` | EP-001 | `api/v1/readings.py`, `api/v1/packages.py`, `api/v1/glossary.py`, `tests/integration/` | Endpoint matrix покрывает success/failure/not-found/forbidden and payload boundary behaviour. | `tested`, `runtime_verified` | Прямой ответ на “API truth beyond smoke”. |
@@ -195,13 +195,13 @@
 - **Runnable now**
   Alembic baseline, FastAPI shell, DI/bootstrap, `app/main.py`, health/readiness endpoints, базовые content/review/assignment/course surfaces, API smoke.
 - **Verified now**
-  Async repositories/UoW integration tests, API smoke tests, runtime import, app startup, schema-aware health/readiness, auth mismatch tests, course lifecycle/governance behavioural tests, learning progress/events behavioural tests, lint and format checks.
+  Async repositories/UoW integration tests, API smoke tests, runtime import, app startup, schema-aware health/readiness, auth mismatch tests, course lifecycle/governance behavioural tests, learning progress/events behavioural tests, event-driven analytics behavioural tests, lint and format checks.
 - **Incomplete now**
   Service completeness beyond current baseline, behavioural API coverage beyond smoke, bootstrap/migration hardening, full learning/SRS loop, analytics completeness, real NLP/document pipeline/speech/provider router runtime.
 - **UI/UX state now**
   Workspace strategy и Hebrew-first interaction logic уже governing, но только сейчас оформляются как execution control plane и delivery track; real surface implementation ещё впереди.
 - **Immediate focus**
-  `EP-002`, `EP-003`, `EP-004`, `EP-012`, `EP-013`.
+  `EP-003`, `EP-004`, `EP-012`, `EP-013` с переходом к `PATCH-030`/`PATCH-028`/`PATCH-029` как следующему trust-layer после service baseline.
 
 Этот snapshot должен оставаться согласованным с `README.md`, `docs/GAP_ANALYSIS.md`, `docs/ARCHITECTURE.md` и `docs/UI_UX_EXECUTION_PLAN.md`.
 

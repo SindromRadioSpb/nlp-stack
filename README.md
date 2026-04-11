@@ -6,7 +6,7 @@ Premium Hebrew-first workstation для русскоязычных студен�
 - **Runnable now:** Alembic baseline, `app/config.py`, DI container, FastAPI app factory, `app/main.py`, health/content/review/assignment/course API smoke.
 - **Verified now:** infra integration tests + API integration smoke + runtime import.
 - **Not complete as product:** real NLP/document pipeline/speech/provider router всё ещё вне текущей фазы.
-- **Immediate focus after this step:** service completeness, API truth tests, operational hardening и UI/UX workspace delivery как control-plane track без ухода в side quests.
+- **Immediate focus after this step:** API truth tests beyond smoke, governance hardening, operational hardening и UI/UX workspace delivery как control-plane track без ухода в side quests.
 
 ## Quick Start (dev)
 1. Install Python 3.12+ (target) and create venv.
@@ -111,6 +111,8 @@ docs/                # architecture, roadmap, setup, ADR
   ```powershell
   python -m pytest -q tests/integration/test_api_smoke.py
   ```
+- Event-driven analytics baseline:
+  `GET /api/v1/analytics/packages/{package_id}/learning`
 - Full tests:
   ```powershell
   python -m pytest -q

@@ -387,6 +387,35 @@ async def test_api_end_to_end_smoke(api_client: AsyncClient) -> None:
         item["event_type"] == "progress_updated" for item in events_response.json()
     )
 
+    rejected_progress_response = await api_client.post(
+        f"/api/v1/readings/{package['package_id']}/progress",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        json={
+            "learner_id": seeded["learner_id"],
+            "completion_percent": 120,
+            "current_text_unit_id": "unit-api-1",
+            "next_recommended_action": "continue_reading",
+        },
+    )
+    assert rejected_progress_response.status_code == 400
+
+    analytics_response = await api_client.get(
+        f"/api/v1/analytics/packages/{package['package_id']}/learning",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+    )
+    assert analytics_response.status_code == 200
+    analytics_payload = analytics_response.json()
+    assert analytics_payload["package_id"] == package["package_id"]
+    assert analytics_payload["learners_with_state"] == 1
+    assert analytics_payload["active_learners"] == 1
+    assert analytics_payload["event_counts"]["progress_updated"] >= 1
+    assert analytics_payload["event_counts"]["progress_update_rejected"] >= 1
+    assert analytics_payload["rejected_progress_updates"] >= 1
+    assert (
+        analytics_payload["last_recommended_action_by_learner"][seeded["learner_id"]]
+        == "continue_reading"
+    )
+
     review_bundle_response = await api_client.post(
         "/api/v1/review/bundles",
         headers={"X-Actor-Id": seeded["teacher_id"]},

@@ -90,10 +90,46 @@ class LearningStateService:
                     "completion_percent": completion_percent,
                     "current_text_unit_id": current_text_unit_id,
                     "next_recommended_action": resolved_action,
+                    "actor_id": learner_id,
+                    "source": "api.readings.progress",
+                    "recommendation_logic_version": "v1",
+                    "recorded_at": datetime.now(timezone.utc).isoformat(),
                 },
             )
             await uow.commit()
             return LearningStateDTO.model_validate(state.to_dict())
+
+    async def record_progress_rejection(
+        self,
+        *,
+        learner_id: str,
+        requested_package_id: str,
+        reason: str,
+        completion_percent: float | None = None,
+        current_text_unit_id: str | None = None,
+    ) -> None:
+        async with SQLAlchemyUnitOfWork(self._session_factory) as uow:
+            learner = await uow.users.get_by_id(learner_id)
+            if learner is None:
+                return
+            package = await uow.content_packages.get_by_id(requested_package_id)
+            package_id = package.package_id if package is not None else None
+            await uow.learning_events.log(
+                learning_event_id=f"le-{uuid4().hex[:12]}",
+                learner_id=learner_id,
+                package_id=package_id,
+                event_type="progress_update_rejected",
+                payload={
+                    "reason": reason,
+                    "requested_package_id": requested_package_id,
+                    "completion_percent": completion_percent,
+                    "current_text_unit_id": current_text_unit_id,
+                    "actor_id": learner_id,
+                    "source": "api.readings.progress",
+                    "recorded_at": datetime.now(timezone.utc).isoformat(),
+                },
+            )
+            await uow.commit()
 
     @staticmethod
     def _default_next_action(completion_percent: float) -> str:

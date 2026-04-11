@@ -95,6 +95,13 @@ async def update_reading_progress(
             next_recommended_action=request.next_recommended_action,
         )
     except ValueError as exc:
+        await service.record_progress_rejection(
+            learner_id=request.learner_id,
+            requested_package_id=package_id,
+            reason=str(exc),
+            completion_percent=request.completion_percent,
+            current_text_unit_id=request.current_text_unit_id,
+        )
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 

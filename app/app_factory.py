@@ -6,7 +6,16 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.v1 import assignments, courses, glossary, health, packages, readings, review
+from api.v1 import (
+    analytics,
+    assignments,
+    courses,
+    glossary,
+    health,
+    packages,
+    readings,
+    review,
+)
 from api.v1.middleware import generic_exception_handler, validation_exception_handler
 from app.config import get_settings
 from app.container import get_container
@@ -20,6 +29,7 @@ async def lifespan(app: FastAPI):
     container.wire(
         modules=[
             health,
+            analytics,
             readings,
             packages,
             glossary,
@@ -62,6 +72,9 @@ def create_app() -> FastAPI:
 
     prefix = settings.app.api_prefix
     app.include_router(health.router, prefix=f"{prefix}/health", tags=["Health"])
+    app.include_router(
+        analytics.router, prefix=f"{prefix}/analytics", tags=["Analytics"]
+    )
     app.include_router(readings.router, prefix=f"{prefix}/readings", tags=["Readings"])
     app.include_router(packages.router, prefix=f"{prefix}/packages", tags=["Packages"])
     app.include_router(glossary.router, prefix=f"{prefix}/glossary", tags=["Glossary"])
