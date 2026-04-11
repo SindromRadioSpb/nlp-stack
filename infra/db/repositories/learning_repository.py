@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from infra.db.models.content_models import TextUnit
 from infra.db.models.learning_models import LearningEvent, LearningState, SRSCard
 
 
@@ -150,13 +151,20 @@ class SRSCardRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def get_due_queue(self, learner_id: str, limit: int = 100) -> list[SRSCard]:
+    async def get_due_queue(
+        self,
+        learner_id: str,
+        now: str | None = None,
+        limit: int = 100,
+    ) -> list[SRSCard]:
         stmt = (
             select(SRSCard)
             .where(SRSCard.learner_id == learner_id)
             .order_by(SRSCard.due_at.asc())
             .limit(limit)
         )
+        if now is not None:
+            stmt = stmt.where(SRSCard.due_at <= now)
         return list((await self.session.execute(stmt)).scalars().all())
 
     async def get_for_learner(self, learner_id: str) -> list[SRSCard]:
@@ -165,6 +173,19 @@ class SRSCardRepository:
 
     async def get_by_id(self, card_id: str) -> SRSCard | None:
         stmt = select(SRSCard).where(SRSCard.srs_card_id == card_id)
+        return (await self.session.execute(stmt)).scalar_one_or_none()
+
+    async def get_by_source_ref(
+        self,
+        learner_id: str,
+        source_ref_type: str,
+        source_ref_id: str,
+    ) -> SRSCard | None:
+        stmt = select(SRSCard).where(
+            SRSCard.learner_id == learner_id,
+            SRSCard.source_ref_type == source_ref_type,
+            SRSCard.source_ref_id == source_ref_id,
+        )
         return (await self.session.execute(stmt)).scalar_one_or_none()
 
     async def create(
@@ -186,14 +207,59 @@ class SRSCardRepository:
         await self.session.flush()
         return row
 
+    async def upsert(
+        self,
+        *,
+        learner_id: str,
+        source_ref_type: str,
+        source_ref_id: str,
+        due_at: str,
+        review_stage: int = 0,
+        ease_factor: float = 2.50,
+        lapse_count: int = 0,
+    ) -> SRSCard:
+        row = await self.get_by_source_ref(
+            learner_id=learner_id,
+            source_ref_type=source_ref_type,
+            source_ref_id=source_ref_id,
+        )
+        if row is None:
+            row = SRSCard(
+                srs_card_id=f"srs-{learner_id}-{source_ref_id}",
+                learner_id=learner_id,
+                source_ref_type=source_ref_type,
+                source_ref_id=source_ref_id,
+                due_at=due_at,
+                review_stage=review_stage,
+                ease_factor=ease_factor,
+                lapse_count=lapse_count,
+            )
+            self.session.add(row)
+        else:
+            row.due_at = due_at
+            row.review_stage = review_stage
+            row.ease_factor = ease_factor
+            row.lapse_count = lapse_count
+        await self.session.flush()
+        return row
+
     async def update_review(
-        self, card_id: str, review_stage: int, ease_factor: float
+        self,
+        card_id: str,
+        *,
+        review_stage: int,
+        ease_factor: float,
+        due_at: str,
+        lapse_count: int | None = None,
     ) -> SRSCard | None:
         row = await self.get_by_id(card_id)
         if row is None:
             return None
         row.review_stage = review_stage
         row.ease_factor = ease_factor
+        row.due_at = due_at
+        if lapse_count is not None:
+            row.lapse_count = lapse_count
         await self.session.flush()
         return row
 
@@ -204,6 +270,31 @@ class SRSCardRepository:
         row.lapse_count += 1
         await self.session.flush()
         return row
+
+    async def get_due_queue_for_package(
+        self,
+        learner_id: str,
+        package_id: str,
+        now: str | None = None,
+        limit: int = 100,
+    ) -> list[SRSCard]:
+        stmt = (
+            select(SRSCard)
+            .join(
+                TextUnit,
+                TextUnit.text_unit_id == SRSCard.source_ref_id,
+            )
+            .where(
+                SRSCard.learner_id == learner_id,
+                SRSCard.source_ref_type == "text_unit",
+                TextUnit.package_id == package_id,
+            )
+            .order_by(SRSCard.due_at.asc())
+            .limit(limit)
+        )
+        if now is not None:
+            stmt = stmt.where(SRSCard.due_at <= now)
+        return list((await self.session.execute(stmt)).scalars().all())
 
 
 LearningStateRepositoryImpl = LearningStateRepository

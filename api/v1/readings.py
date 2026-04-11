@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from api.v1.dependencies import require_actor_id
 from app.container import get_container
 from app.dto.content import ContentPackageDTO, TextUnitDTO
-from app.dto.learning import LearningEventDTO, LearningStateDTO
+from app.dto.learning import LearningEventDTO, LearningStateDTO, SRSCardDTO
 from app.dto.nlp import HebrewAnalysisResultDTO
 from app.services.content_package_service import ContentPackageService
 from app.services.learning_state_service import LearningStateService
@@ -22,12 +22,63 @@ class ReadingProgressRequest(BaseModel):
     next_recommended_action: str | None = None
 
 
+class SRSReviewRequest(BaseModel):
+    learner_id: str
+    outcome: str
+
+
 def get_content_package_service() -> ContentPackageService:
     return get_container().content_package_service()
 
 
 def get_learning_state_service() -> LearningStateService:
     return get_container().learning_state_service()
+
+
+@router.get("/srs/queue", response_model=list[SRSCardDTO])
+async def get_srs_queue(
+    learner_id: str = Query(..., min_length=1),
+    package_id: str | None = Query(default=None),
+    limit: int = Query(20, ge=1, le=200),
+    actor_id: str = Depends(require_actor_id),
+    service: LearningStateService = Depends(get_learning_state_service),
+) -> list[SRSCardDTO]:
+    if actor_id != learner_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Actor cannot read another learner SRS queue.",
+        )
+    return await service.get_due_srs_queue(
+        learner_id=learner_id,
+        package_id=package_id,
+        limit=limit,
+    )
+
+
+@router.post("/srs/{card_id}/review", response_model=SRSCardDTO)
+async def review_srs_card(
+    card_id: str,
+    request: SRSReviewRequest,
+    actor_id: str = Depends(require_actor_id),
+    service: LearningStateService = Depends(get_learning_state_service),
+) -> SRSCardDTO:
+    if actor_id != request.learner_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Actor cannot review another learner SRS card.",
+        )
+    try:
+        return await service.review_srs_card(
+            learner_id=request.learner_id,
+            card_id=card_id,
+            outcome=request.outcome,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.get("/{package_id}", response_model=ContentPackageDTO)

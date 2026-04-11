@@ -220,6 +220,8 @@
   runtime покрывает `completion_percent`, `current_text_unit_id`, `next_recommended_action` и actor-boundary checks.
 - `Learning events payload`:
   runtime покрывает `event_type`, `event_payload`, learner/package binding; это база для analytics и SRS evolution.
+- `SRS queue payload`:
+  runtime покрывает due queue, review action и next-action continuity через `srs_card`, learner-bound APIs и student workspace widgets.
 - `Teacher authoring context payload`:
   runtime покрывает `source_ingestion_state`, `glossary_readiness`, `assignment_publish_prerequisites` через dedicated authoring-context endpoint.
 - `Reviewer governance context payload`:
@@ -252,7 +254,7 @@
   - Teacher authoring workspace
   - Reviewer/governance workspace
 - behavioural validation of payloads and state transitions
-- EP-005 / PATCH-032 for repeatable SRS loop and next-action continuity
+- teacher/reviewer production shell expansion over verified runtime contracts
 
 ### Vertical Slice Rule
 - UI implementation идёт не “после всего backend” и не “сразу для всех ролей”, а по surface readiness-gates.

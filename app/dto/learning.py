@@ -19,3 +19,14 @@ class LearningEventDTO(DTOModel):
     package_id: str | None = None
     event_type: str
     event_payload: dict
+
+
+class SRSCardDTO(DTOModel):
+    srs_card_id: str
+    learner_id: str
+    source_ref_type: str
+    source_ref_id: str
+    review_stage: int
+    due_at: str
+    ease_factor: float
+    lapse_count: int

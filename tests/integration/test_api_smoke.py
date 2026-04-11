@@ -838,6 +838,7 @@ async def test_student_home_workspace_shows_empty_state_without_published_packag
     assert response.status_code == 200
     assert "No published reading packages yet" in response.text
     assert "teacher needs to publish the first package" in response.text
+    assert "No SRS cards are due yet" in response.text
 
 
 @pytest.mark.asyncio
@@ -915,6 +916,116 @@ async def test_student_reading_workspace_returns_honest_error_for_unpublished_pa
     assert "Student reading is available only after the package is published." in (
         workspace_response.text
     )
+
+
+@pytest.mark.asyncio
+async def test_srs_queue_and_next_action_repeatable_loop(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+    package_response = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": seeded["source_document_id"],
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert package_response.status_code == 200
+    package = package_response.json()
+    await _promote_package_for_publish(package["package_id"], seeded["teacher_id"])
+
+    initial_queue_response = await api_client.get(
+        "/api/v1/readings/srs/queue",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        params={"learner_id": seeded["learner_id"]},
+    )
+    assert initial_queue_response.status_code == 200
+    assert initial_queue_response.json() == []
+
+    progress_response = await api_client.post(
+        f"/api/v1/readings/{package['package_id']}/progress",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        json={
+            "learner_id": seeded["learner_id"],
+            "completion_percent": 100,
+            "current_text_unit_id": "unit-api-1",
+            "next_recommended_action": "review_due",
+        },
+    )
+    assert progress_response.status_code == 200
+    assert progress_response.json()["next_recommended_action"] == "review_due"
+
+    queue_response = await api_client.get(
+        "/api/v1/readings/srs/queue",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        params={
+            "learner_id": seeded["learner_id"],
+            "package_id": package["package_id"],
+        },
+    )
+    assert queue_response.status_code == 200
+    queue_payload = queue_response.json()
+    assert len(queue_payload) == 1
+    assert queue_payload[0]["source_ref_id"] == "unit-api-1"
+
+    home_response = await api_client.get(f"/workspace/student/{seeded['learner_id']}")
+    assert home_response.status_code == 200
+    assert "unit-api-1" in home_response.text
+
+    invalid_review_response = await api_client.post(
+        f"/api/v1/readings/srs/{queue_payload[0]['srs_card_id']}/review",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        json={
+            "learner_id": seeded["learner_id"],
+            "outcome": "invalid",
+        },
+    )
+    assert invalid_review_response.status_code == 400
+
+    review_response = await api_client.post(
+        f"/api/v1/readings/srs/{queue_payload[0]['srs_card_id']}/review",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        json={
+            "learner_id": seeded["learner_id"],
+            "outcome": "good",
+        },
+    )
+    assert review_response.status_code == 200
+
+    queue_after_review_response = await api_client.get(
+        "/api/v1/readings/srs/queue",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        params={
+            "learner_id": seeded["learner_id"],
+            "package_id": package["package_id"],
+        },
+    )
+    assert queue_after_review_response.status_code == 200
+    assert queue_after_review_response.json() == []
+
+    state_after_review_response = await api_client.get(
+        f"/api/v1/readings/{package['package_id']}/progress",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        params={"learner_id": seeded["learner_id"]},
+    )
+    assert state_after_review_response.status_code == 200
+    assert state_after_review_response.json()["next_recommended_action"] == (
+        "continue_reading"
+    )
+
+    events_response = await api_client.get(
+        f"/api/v1/readings/{package['package_id']}/events",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        params={"learner_id": seeded["learner_id"]},
+    )
+    assert events_response.status_code == 200
+    event_types = {item["event_type"] for item in events_response.json()}
+    assert "srs_card_queued" in event_types
+    assert "srs_review_recorded" in event_types
 
 
 @pytest.mark.asyncio

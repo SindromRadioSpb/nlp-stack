@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from app.dto.common import DTOModel
 from app.dto.content import ContentPackageDTO, TextUnitDTO
-from app.dto.learning import LearningEventDTO, LearningStateDTO
+from app.dto.learning import LearningEventDTO, LearningStateDTO, SRSCardDTO
 
 
 class StudentPackageCardDTO(DTOModel):
@@ -19,6 +19,7 @@ class StudentHomeDTO(DTOModel):
     learner_id: str
     continue_package_id: str | None = None
     packages: list[StudentPackageCardDTO]
+    due_srs_cards: list[SRSCardDTO]
     empty_state_title: str | None = None
     empty_state_detail: str | None = None
 
@@ -36,6 +37,7 @@ class StudentReadingWorkspaceDTO(DTOModel):
     active_unit: TextUnitDTO | None = None
     current_state: LearningStateDTO | None = None
     recent_events: list[LearningEventDTO]
+    due_srs_cards: list[SRSCardDTO]
     progress_percent: float
     next_action: str
     completion_label: str

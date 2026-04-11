@@ -71,6 +71,42 @@
                 </div>
 
                 <div class="rail-panel">
+                    <h2>SRS queue</h2>
+                    {% if workspace.due_srs_cards %}
+                    <ul class="event-list">
+                        {% for card in workspace.due_srs_cards %}
+                        <li>
+                            <strong>{{ card.source_ref_id }}</strong>
+                            <span>Stage {{ card.review_stage }} · due now</span>
+                            <div class="workspace-controls">
+                                <button
+                                    class="action-button action-button--secondary"
+                                    data-srs-review-button
+                                    data-card-id="{{ card.srs_card_id }}"
+                                    data-learner-id="{{ workspace.learner_id }}"
+                                    data-outcome="good"
+                                >
+                                    Mark good
+                                </button>
+                                <button
+                                    class="action-button action-button--ghost"
+                                    data-srs-review-button
+                                    data-card-id="{{ card.srs_card_id }}"
+                                    data-learner-id="{{ workspace.learner_id }}"
+                                    data-outcome="again"
+                                >
+                                    Again later
+                                </button>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="rail-note">No due SRS cards for this package yet.</p>
+                    {% endif %}
+                </div>
+
+                <div class="rail-panel">
                     <h2>Recent learning events</h2>
                     {% if workspace.recent_events %}
                     <ul class="event-list">

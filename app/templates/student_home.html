@@ -25,6 +25,22 @@
             </div>
         </section>
 
+        <section class="rail-panel home-queue-panel">
+            <h2>SRS queue</h2>
+            {% if workspace.due_srs_cards %}
+            <ul class="event-list">
+                {% for card in workspace.due_srs_cards %}
+                <li>
+                    <strong>{{ card.source_ref_type }} · {{ card.source_ref_id }}</strong>
+                    <span>Stage {{ card.review_stage }} · due now</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="rail-note">No SRS cards are due yet. The queue appears when reading continuity reaches practice/review checkpoints.</p>
+            {% endif %}
+        </section>
+
         {% if workspace.empty_state_title %}
         <section class="empty-state">
             <h2>{{ workspace.empty_state_title }}</h2>

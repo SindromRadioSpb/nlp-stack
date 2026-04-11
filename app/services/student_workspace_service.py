@@ -26,6 +26,10 @@ class StudentWorkspaceService:
             limit=200,
             skip=0,
         )
+        due_srs_cards = await self._learning_state_service.get_due_srs_queue(
+            learner_id=learner_id,
+            limit=20,
+        )
         states = await self._learning_state_service.list_states(
             learner_id=learner_id,
             limit=200,
@@ -71,6 +75,7 @@ class StudentWorkspaceService:
                 learner_id=learner_id,
                 continue_package_id=None,
                 packages=[],
+                due_srs_cards=due_srs_cards,
                 empty_state_title="No published reading packages yet",
                 empty_state_detail=(
                     "A teacher needs to publish the first package before the student "
@@ -82,6 +87,7 @@ class StudentWorkspaceService:
             learner_id=learner_id,
             continue_package_id=continue_package_id,
             packages=cards,
+            due_srs_cards=due_srs_cards,
         )
 
     async def get_reading_workspace(
@@ -111,6 +117,11 @@ class StudentWorkspaceService:
             package_id=package_id,
             limit=8,
             skip=0,
+        )
+        due_srs_cards = await self._learning_state_service.get_due_srs_queue(
+            learner_id=learner_id,
+            package_id=package_id,
+            limit=20,
         )
 
         active_unit_id = selected_unit_id
@@ -170,6 +181,7 @@ class StudentWorkspaceService:
             active_unit=active_unit,
             current_state=current_state,
             recent_events=recent_events,
+            due_srs_cards=due_srs_cards,
             progress_percent=progress_percent,
             next_action=next_action,
             completion_label=f"{round(progress_percent)}% completed",

@@ -76,7 +76,7 @@
 | EP-002 | Service Layer Completion | strategic | P0 | `active` | Iteration 1–2 | EP-001 | `docs/GAP_ANALYSIS.md`, `docs/ARCHITECTURE.md`, `context_synthesis.md` | ADR-003, ADR-004, ADR-005 | Закрыть неполные application/services flows поверх собранной HTTP boundary. | `course`, `learning_state`, `analytics` и соседние workflows больше не являются stub/partial, поведение закреплено тестами. | Стратегически остаётся active, хотя тактический immediate focus смещён на hardening/alignment. |
 | EP-003 | API Truth & Behavioural Testing | strategic | P0 | `active` | Iteration 1–2 | EP-001 | `docs/GAP_ANALYSIS.md`, `docs/ROADMAP.md`, `README.md` | ADR-003, ADR-004 | Расширить confidence от smoke до поведенческой уверенности на HTTP boundary. | Happy path, failure path, auth/dependency wiring, publish/review invariants и transaction behaviour подтверждены API-level tests. | Smoke уже есть, но coverage пока минимальный. |
 | EP-004 | Review / Governance Hardening | strategic | P0 | `active` | Iteration 1–2 | EP-001, EP-002, EP-003 | `docs/ARCHITECTURE.md`, `docs/GAP_ANALYSIS.md`, `context_synthesis.md` | ADR-004, ADR-003 | Усилить mandatory review gates, version snapshots и audit discipline. | Publish невозможен в обход review/version/audit, правила покрыты behavioural tests. | Уже есть baseline, но нужен policy-grade hardening. |
-| EP-005 | Learning State / SRS | strategic | P1 | `planned` | Iteration 2 | EP-002, EP-003 | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `context_synthesis.md` | ADR-003, ADR-005 | Сделать repeatable learning loop: events, state, next actions, SRS queue. | `learning_state`, `learning_event`, `srs_card` работают как application loop, а не как schema presence. | Нельзя активировать раньше service/API hardening. |
+| EP-005 | Learning State / SRS | strategic | P1 | `active` | Iteration 2 | EP-002, EP-003 | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `context_synthesis.md` | ADR-003, ADR-005 | Сделать repeatable learning loop: events, state, next actions, SRS queue. | `learning_state`, `learning_event`, `srs_card` работают как application loop, а не как schema presence. | Активирован после trustworthy shell и запуска первого student surface. |
 | EP-006 | Course / Cohort / Admin Operations | strategic | P1 | `planned` | Iteration 3 | EP-002, EP-003, EP-013 | `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `context_synthesis.md` | ADR-005, ADR-003 | Довести course/cohort/admin surfaces до operational readiness. | Course/cohort/admin APIs и UX surfaces покрывают рабочие сценарии, а не только shell operations. | Не должен обгонять P0 hardening. |
 | EP-007 | Hebrew NLP Core Runtime | strategic | P1 | `planned` | Iteration 4 | EP-002, EP-003, EP-004, EP-013 | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `docs/HEBREW_FIRST_TECHNICAL_NOTES.md`, `context_synthesis.md` | ADR-001, ADR-002 | Реализовать отдельный Hebrew NLP runtime слой за чёткой boundary. | Runtime adapters для morphology/lemma/nikud/ambiguity существуют, проходят quality gates и не ломают review spine. | Осознанно не активен сейчас. |
 | EP-008 | Document Pipeline Runtime | strategic | P1 | `planned` | Iteration 4 | EP-002, EP-003, EP-004, EP-013 | `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `context_synthesis.md` | ADR-001, ADR-003 | Реализовать ingest/OCR/layout/segmentation runtime. | Документ превращается в package через runtime pipeline с evidence и quality gates. | Нельзя активировать раньше trustworthy shell. |
@@ -97,6 +97,8 @@
   Причина: startup/bootstrap/migration discipline ещё нестабильны.
 - `EP-013` UI/UX & Workspace Delivery
   Причина: без явного UX execution track проект уходит в backend-first drift, хотя workspace logic уже P0-governing.
+- `EP-005` Learning State / SRS
+  Причина: после запуска первого student surface следующий узкий delivery-window теперь в repeatable learning loop.
 
 ## Current Delivery Window
 - **Window name:** Trustworthy Shell + Workspace Delivery Baseline
@@ -107,11 +109,13 @@
   - API behavioural coverage;
   - review/governance hardening;
   - bootstrap/migration discipline;
-  - workspace contracts, navigation model и Hebrew-first interaction rules.
+  - workspace contracts, navigation model, Hebrew-first interaction rules и repeatable learning loop.
 
 ## Next Up
-- `EP-005` Learning State / SRS
-  После закрытия текущего P0 hardening это будет следующий repeatable loop.
+- `EP-013` Teacher Authoring Production Shell
+  После verified student loop следующий product-facing шаг теперь в teacher production surface.
+- `EP-013` Reviewer / Governance Production Shell
+  Governance surface должен стать реальной рабочей оболочкой после teacher shell.
 - `EP-006` Course / Cohort / Admin Operations
   После service/API hardening можно расширять operational surfaces.
 - `EP-010` Search / Retrieval Hardening
@@ -154,7 +158,7 @@
 | PATCH-042 | EP-013 | Empty/loading/error/review states matrix | tests | `verified` | `unassigned` | PATCH-038, PATCH-039, PATCH-040 | `docs/UI_UX_EXECUTION_PLAN.md`, `docs/GAP_ANALYSIS.md`, future tests | Для P0 surfaces определены non-happy-path states и evidence expectations. | `doc_only` | Matrix добавлен в canonical UX execution doc. |
 | PATCH-043 | EP-013 | UX acceptance and verification matrix | tests | `verified` | `unassigned` | PATCH-041, PATCH-042 | `docs/UI_UX_EXECUTION_PLAN.md`, `docs/EPIC_PATCH_REGISTER.md` | Для UI/UX delivery задана связь между `doc_only`, `code_present`, `tested`, `runtime_verified`. | `doc_only`, `tested` | Делает UX delivery measurable уже на control-plane уровне. |
 | PATCH-044 | EP-013 | Student Reading Workspace production vertical slice | core | `verified` | `unassigned` | PATCH-038, PATCH-041, EP-001, EP-002, EP-003, EP-012 | `app/presentation/*`, `app/templates/*`, `app/static/*`, `app/services/student_workspace_service.py`, `tests/integration/` | Первый real production surface доступен как student home + reading workspace с split-view, progress continuity, package/review visibility и honest empty/error states. | `code_present`, `tested`, `runtime_verified` | Реализован server-rendered workspace без отдельного frontend stack; HTML surface и honest non-happy paths подтверждены integration tests. |
-| PATCH-032 | EP-005 | SRS queue and next-action baseline | core | `deferred` | `unassigned` | PATCH-026 | `app/services/learning_state_service.py`, `infra/db/repositories/learning_repository.py`, `tests/integration/` | SRS и next actions появляются как repeatable loop. | `tested`, `runtime_verified` | Отложен до закрытия current P0 operational horizon. |
+| PATCH-032 | EP-005 | SRS queue and next-action baseline | core | `verified` | `unassigned` | PATCH-026 | `app/services/learning_state_service.py`, `infra/db/repositories/learning_repository.py`, `tests/integration/` | SRS и next actions появляются как repeatable loop. | `tested`, `runtime_verified` | `srs_card` queue теперь участвует в learner-facing continuity; due queue, review action и next-action resolution подтверждены integration tests без drift между state и event log. |
 | PATCH-033 | EP-006 | Cohort/admin operational APIs | core | `deferred` | `unassigned` | PATCH-025, PATCH-024, PATCH-035 | `api/v1/courses.py`, future admin surfaces, `tests/integration/` | Course/cohort/admin operations выходят за рамки shell CRUD и получают ясные workspace contracts. | `tested`, `runtime_verified` | Не активировать, пока service completeness ещё не закрыт. |
 
 ## Evidence Model
@@ -203,7 +207,7 @@
 - **UI/UX state now**
   Workspace strategy и Hebrew-first interaction logic уже governing, но только сейчас оформляются как execution control plane и delivery track; real surface implementation ещё впереди.
 - **Immediate focus**
-  Войти в `EP-005` (`PATCH-032`) для repeatable SRS loop на базе уже работающего Student Reading Workspace, затем углублять teacher/reviewer production shells.
+  Расширять teacher authoring production shell над уже verified authoring/SRS baseline, затем переходить к reviewer/governance production shell.
 
 Этот snapshot должен оставаться согласованным с `README.md`, `docs/GAP_ANALYSIS.md`, `docs/ARCHITECTURE.md` и `docs/UI_UX_EXECUTION_PLAN.md`.
 
