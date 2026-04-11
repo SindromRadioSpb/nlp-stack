@@ -2,11 +2,11 @@
 
 Premium Hebrew-first workstation для русскоязычных студентов и ивритоязычных преподавателей: student learning loop + teacher/content ops loop + review/governance loop на базе document pipeline, Hebrew NLP core и glossary-aware билингвальной медиaции.
 
-## Current Reality (Step_0 baseline)
-- **Runnable now:** Alembic baseline, `app/config.py`, DI container, FastAPI app factory, `app/main.py`, health/content/review/assignment/course API smoke.
-- **Verified now:** infra integration tests + API behavioural trust layer + runtime import + query/index tuning groundwork + first production Student Reading Workspace slice + PATCH-032 SRS queue baseline + Teacher Authoring Workspace shell + Reviewer/Governance Workspace shell + cross-role lifecycle visibility across all three shells.
-- **Not complete as product:** real NLP/document pipeline/speech/provider router всё ещё вне текущей фазы.
-- **Immediate focus after this step:** surface hardening и richer premium shells, затем deeper provenance/confidence panels.
+## Current Reality
+- **Runnable now:** Alembic-owned app shell, FastAPI runtime, health/readiness endpoints, server-rendered student/teacher/reviewer workspaces.
+- **Verified now:** infra integration tests, API behavioural trust layer, SRS queue baseline, cross-role lifecycle visibility, runtime surface hardening, deeper operational side panels, operational provenance/confidence slice, repeatable quality gate and deterministic manual QA seed path.
+- **Not complete as product:** course/admin breadth, deeper premium surfaces, real Hebrew NLP runtime, document pipeline runtime, speech/provider router всё ещё вне mainline perimeter.
+- **Immediate focus:** deeper multi-role service continuity, richer premium surface depth и controlled modernization prep как parallel lab track.
 
 ## Quick Start (dev)
 1. Install Python 3.12+ (target) and create venv.
@@ -28,8 +28,7 @@ Premium Hebrew-first workstation для русскоязычных студен�
    ```
 6. Run smoke + tests:
    ```powershell
-   python -m pytest -q tests/integration/test_uow_repositories_async.py
-   python -m pytest -q tests/integration/test_api_smoke.py
+   .\scripts\quality_gate.ps1
    ```
 
 По умолчанию `APP_AUTO_INIT_DB=false`, и dev schema принадлежит Alembic. Режим `APP_DB_BOOTSTRAP_MODE=metadata` разрешён только для изолированных тестовых сценариев.
@@ -41,6 +40,10 @@ python -m alembic upgrade head
 Для полного migration hardening-check запускайте:
 ```powershell
 .\scripts\migration_smoke.ps1
+```
+Для deterministic manual QA fixtures:
+```powershell
+.\scripts\seed_workspace_manual_qa.ps1
 ```
 
 ## Architecture Diagram (high level)
@@ -82,6 +85,8 @@ python -m alembic upgrade head
 - `[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)` — boundaries, service responsibilities, UX delivery boundary.
 - `[docs/GAP_ANALYSIS.md](docs/GAP_ANALYSIS.md)` — current state and gaps.
 - `[docs/ROADMAP.md](docs/ROADMAP.md)` — iteration horizon and delivery tracks.
+- `[docs/MANUAL_QA_FIXTURES.md](docs/MANUAL_QA_FIXTURES.md)` — deterministic manual QA entities, routes and acceptance path.
+- `[docs/AI_NLP_MODERNIZATION_TRACK.md](docs/AI_NLP_MODERNIZATION_TRACK.md)` — parallel lab/PoC track outside current runtime perimeter.
 
 ## Key Features (P0)
 - Role-based workspaces: Student, Teacher, Reviewer, Admin (без “одного экрана на всех”).
@@ -111,9 +116,14 @@ docs/                # architecture, roadmap, setup, ADR
   ```powershell
   python -m pytest -q tests/integration/test_uow_repositories_async.py
   ```
-- Current API smoke:
+- Current API and workspace regression:
   ```powershell
-  python -m pytest -q tests/integration/test_api_smoke.py
+  python -m pytest -q `
+    tests/integration/test_api_smoke.py `
+    tests/integration/test_workspace_nonhappy_paths.py `
+    tests/integration/test_workspace_operational_panels.py `
+    tests/integration/test_workspace_provenance_confidence.py `
+    tests/integration/test_governance_regression.py
   ```
 - Event-driven analytics baseline:
   `GET /api/v1/analytics/packages/{package_id}/learning`
@@ -124,8 +134,20 @@ docs/                # architecture, roadmap, setup, ADR
 - Lint/format:
   ```powershell
   python -m ruff check .
-  python -m ruff format .
+  python -m ruff format --check .
   ```
+- Canonical merge ritual:
+  ```powershell
+  .\scripts\quality_gate.ps1
+  ```
+
+## Manual QA Baseline
+- Seed deterministic student/teacher/reviewer fixtures:
+  ```powershell
+  .\scripts\seed_workspace_manual_qa.ps1
+  ```
+- Open the seeded surfaces documented in [docs/MANUAL_QA_FIXTURES.md](docs/MANUAL_QA_FIXTURES.md).
+- Use this path for repeatable manual smoke after reset/reseed, not ad hoc local data.
 
 ## Hebrew-First Notes
 RTL/LTR, nikud, морфологическая плотность и омография требуют:
@@ -134,6 +156,18 @@ RTL/LTR, nikud, морфологическая плотность и омогр�
 - quality gates (morphology/nikud/OCR reading order/glossary precedence).
 
 См. [docs/HEBREW_FIRST_TECHNICAL_NOTES.md](docs/HEBREW_FIRST_TECHNICAL_NOTES.md).
+
+## Parallel Hebrew-first Modernization Track (lab / PoC)
+Следующие направления документированы, но не активированы в текущем runtime perimeter:
+- evaluation/trace groundwork;
+- embeddings + reranker;
+- Docling conversion prep;
+- Surya/Tesseract fallback;
+- HebPipe/YAP;
+- faster-whisper + ivrit.ai;
+- DictaLM 3.0 via vLLM/TGI.
+
+Они описаны как controlled parallel track в [docs/AI_NLP_MODERNIZATION_TRACK.md](docs/AI_NLP_MODERNIZATION_TRACK.md). Правило остаётся прежним: trustworthy shell first, premium AI runtime later.
 
 ## Contributing
 См. [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).

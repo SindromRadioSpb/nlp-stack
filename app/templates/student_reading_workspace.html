@@ -20,6 +20,7 @@
             <div class="header-actions">
                 <a class="secondary-link" href="{{ request.url_for('student_home', learner_id=workspace.learner_id) }}">Back to student home</a>
                 <span class="meta-chip">{{ workspace.review_visibility }}</span>
+                <span class="meta-chip">Trace {{ request.state.trace_id }}</span>
             </div>
         </header>
 
@@ -33,6 +34,10 @@
                     <h2>Continuity</h2>
                     <dl class="card-facts">
                         <div>
+                            <dt>Availability</dt>
+                            <dd>{{ workspace.surface_state.availability_state }}</dd>
+                        </div>
+                        <div>
                             <dt>Progress</dt>
                             <dd>{{ workspace.completion_label }}</dd>
                         </div>
@@ -44,7 +49,14 @@
                             <dt>Current unit</dt>
                             <dd>{{ workspace.current_state.current_text_unit_id if workspace.current_state else "First unit pending" }}</dd>
                         </div>
+                        <div>
+                            <dt>Next meaningful action</dt>
+                            <dd>{{ workspace.surface_state.next_meaningful_action }}</dd>
+                        </div>
                     </dl>
+                    {% if workspace.surface_state.review_block_reason %}
+                    <p class="rail-note">{{ workspace.surface_state.review_block_reason }}</p>
+                    {% endif %}
                 </div>
 
                 <div class="rail-panel">
@@ -123,7 +135,7 @@
                 </div>
 
                 <div class="rail-panel">
-                    <h2>Cross-role visibility</h2>
+                    <h2>Operational side panel</h2>
                     <ul class="event-list">
                         <li>
                             <strong>Package visibility</strong>
@@ -137,6 +149,38 @@
                             <strong>Teacher feedback loop</strong>
                             <span>{{ workspace.lifecycle_summary.student_to_teacher_status }}</span>
                         </li>
+                        <li>
+                            <strong>Assignment reach</strong>
+                            <span>{{ workspace.lifecycle_summary.assignment_reach_snapshot }}</span>
+                        </li>
+                        <li>
+                            <strong>Freshness</strong>
+                            <span>{{ workspace.lifecycle_summary.freshness_state }}</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Trust context</h2>
+                    <ul class="event-list">
+                        {% for marker in workspace.confidence_markers %}
+                        <li>
+                            <strong>{{ marker.label }}</strong>
+                            <span>{{ marker.detail }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Provenance</h2>
+                    <ul class="event-list">
+                        {% for card in workspace.provenance_cards %}
+                        <li>
+                            <strong>{{ card.title }}</strong>
+                            <span>{{ card.detail }}</span>
+                        </li>
+                        {% endfor %}
                     </ul>
                 </div>
             </aside>

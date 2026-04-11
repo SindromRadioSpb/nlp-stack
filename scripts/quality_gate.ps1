@@ -1,0 +1,50 @@
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+function Invoke-Step {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Name,
+        [Parameter(Mandatory = $true)]
+        [string[]]$Arguments
+    )
+
+    Write-Host "[quality-gate] $Name"
+    & python @Arguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "Step failed: $Name"
+    }
+}
+
+Invoke-Step -Name "ruff check" -Arguments @("-m", "ruff", "check", ".")
+Invoke-Step -Name "ruff format --check" -Arguments @("-m", "ruff", "format", "--check", ".")
+Invoke-Step -Name "workspace regression suite" -Arguments @(
+    "-m",
+    "pytest",
+    "-q",
+    "tests\\integration\\test_api_smoke.py",
+    "tests\\integration\\test_uow_repositories_async.py",
+    "tests\\integration\\test_workspace_nonhappy_paths.py",
+    "tests\\integration\\test_workspace_operational_panels.py",
+    "tests\\integration\\test_workspace_provenance_confidence.py",
+    "tests\\integration\\test_governance_regression.py"
+)
+
+Write-Host "[quality-gate] migration smoke"
+& .\scripts\migration_smoke.ps1
+if ($LASTEXITCODE -ne 0) {
+    throw "Step failed: migration smoke"
+}
+
+Write-Host "[quality-gate] manual qa seed"
+& .\scripts\seed_workspace_manual_qa.ps1
+if ($LASTEXITCODE -ne 0) {
+    throw "Step failed: manual qa seed"
+}
+
+Invoke-Step -Name "runtime import smoke" -Arguments @(
+    "-c",
+    "from app.main import app; print(type(app).__name__)"
+)
+
+Write-Host "[quality-gate] completed successfully"

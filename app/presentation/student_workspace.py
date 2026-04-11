@@ -7,7 +7,10 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from app.container import get_container
-from app.services.student_workspace_service import StudentWorkspaceService
+from app.services.student_workspace_service import (
+    StudentWorkspaceAccessError,
+    StudentWorkspaceService,
+)
 
 
 router = APIRouter()
@@ -84,13 +87,19 @@ async def student_reading_workspace(
             title="Reading package not found",
             detail="The requested package does not exist in the current workspace.",
         )
-    except PermissionError:
+    except StudentWorkspaceAccessError as exc:
+        title = "Package is not available for student reading"
+        detail = exc.detail
+        if exc.code == "package_review_blocked":
+            title = "Package is blocked by review"
+        elif exc.code == "package_not_published":
+            title = "Package is not published yet"
         return _render_error(
             request=request,
             learner_id=learner_id,
             status_code=403,
-            title="Package is not published yet",
-            detail="Student reading is available only after the package is published.",
+            title=title,
+            detail=detail,
         )
 
     return templates.TemplateResponse(

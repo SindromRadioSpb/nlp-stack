@@ -913,8 +913,9 @@ async def test_student_reading_workspace_returns_honest_error_for_unpublished_pa
     )
     assert workspace_response.status_code == 403
     assert "Package is not published yet" in workspace_response.text
-    assert "Student reading is available only after the package is published." in (
-        workspace_response.text
+    assert (
+        "Student reading stays blocked until the package is explicitly published."
+        in (workspace_response.text)
     )
 
 
@@ -1311,7 +1312,7 @@ async def test_cross_role_lifecycle_visibility_is_stitched_across_shells(
         f"/workspace/teacher/{seeded['teacher_id']}/packages/{package['package_id']}"
     )
     assert teacher_before_review.status_code == 200
-    assert "Cross-role lifecycle visibility" in teacher_before_review.text
+    assert "Operational side panel" in teacher_before_review.text
     assert review_bundle["review_bundle_id"] in teacher_before_review.text
     assert (
         "Publish remains blocked until review approval and current version are present."
@@ -1327,7 +1328,7 @@ async def test_cross_role_lifecycle_visibility_is_stitched_across_shells(
         follow_redirects=True,
     )
     assert reviewer_decision.status_code == 200
-    assert "Cross-role consequence visibility" in reviewer_decision.text
+    assert "Operational side panel" in reviewer_decision.text
     assert "Assignment publish can proceed." in reviewer_decision.text
 
     assignment_response = await api_client.post(
@@ -1371,7 +1372,7 @@ async def test_cross_role_lifecycle_visibility_is_stitched_across_shells(
         f"/workspace/student/{seeded['learner_id']}/readings/{package['package_id']}"
     )
     assert student_workspace.status_code == 200
-    assert "Cross-role visibility" in student_workspace.text
+    assert "Operational side panel" in student_workspace.text
     assert "Learner-visible now via 1 published assignment(s)." in (
         student_workspace.text
     )

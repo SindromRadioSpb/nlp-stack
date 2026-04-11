@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 from app.dto.workspace import (
+    ConfidenceMarkerDTO,
+    ProvenanceCardDTO,
+    SurfaceStateDTO,
     StudentHomeDTO,
     StudentPackageCardDTO,
     StudentReadingUnitDTO,
@@ -9,6 +12,13 @@ from app.dto.workspace import (
 from app.services.content_package_service import ContentPackageService
 from app.services.learning_state_service import LearningStateService
 from app.services.package_lifecycle_service import PackageLifecycleService
+
+
+class StudentWorkspaceAccessError(PermissionError):
+    def __init__(self, *, code: str, detail: str) -> None:
+        super().__init__(detail)
+        self.code = code
+        self.detail = detail
 
 
 class StudentWorkspaceService:
@@ -104,7 +114,17 @@ class StudentWorkspaceService:
         if package is None:
             raise LookupError(f"Package {package_id} not found.")
         if package.status != "published":
-            raise PermissionError("Package is not available for student reading.")
+            raise StudentWorkspaceAccessError(
+                code="package_not_published",
+                detail="Student reading stays blocked until the package is explicitly published.",
+            )
+        if package.review_state in {"rejected", "changes_requested"}:
+            raise StudentWorkspaceAccessError(
+                code="package_review_blocked",
+                detail=(
+                    "Student reading is blocked because the latest review outcome still prevents learner visibility."
+                ),
+            )
 
         units = await self._content_package_service.get_text_units(
             package_id,
@@ -163,6 +183,11 @@ class StudentWorkspaceService:
             if current_state is not None and current_state.next_recommended_action
             else "continue_reading"
         )
+        next_action_detail = self._learning_state_service.describe_next_action(
+            next_action=next_action,
+            has_due_cards=bool(due_srs_cards),
+            progress_percent=progress_percent,
+        )
         review_visibility = (
             f"{package.status} / review: {package.review_state}"
             if package.review_state
@@ -174,11 +199,43 @@ class StudentWorkspaceService:
 
         empty_state_title = None
         empty_state_detail = None
+        surface_state = SurfaceStateDTO(
+            availability_state="available",
+            availability_reason="published_for_student",
+            loading_hint=next_action_detail,
+            publish_blockers=[],
+            stale_flags=lifecycle_summary.stale_dependencies,
+            next_meaningful_action=next_action,
+        )
         if not units:
             empty_state_title = "Reading package has no text units yet"
             empty_state_detail = (
                 "The package exists, but the reading sequence has not been assembled."
             )
+            surface_state.empty_state_code = "reading_units_missing"
+            surface_state.empty_state_message = empty_state_detail
+            surface_state.availability_state = "empty"
+
+        if lifecycle_summary.review_state in {"rejected", "changes_requested"}:
+            surface_state.review_block_reason = (
+                "Latest review outcome is still blocking learner-facing continuity."
+            )
+        if lifecycle_summary.stale_dependencies:
+            surface_state.stale_flags = lifecycle_summary.stale_dependencies
+        if lifecycle_summary.publish_readiness != "ready_for_assignment_publish":
+            surface_state.publish_blockers = [
+                "Publish gate is not fully clear yet; this surface remains explainable but not governance-authoritative."
+            ]
+
+        provenance_cards = [
+            ProvenanceCardDTO.model_validate(item.model_dump())
+            for item in lifecycle_summary.provenance_cards
+        ]
+        confidence_markers = [
+            ConfidenceMarkerDTO.model_validate(item.model_dump())
+            for item in lifecycle_summary.confidence_markers
+            if item.label in {"Package visibility", "Freshness", "Audit completeness"}
+        ]
 
         return StudentReadingWorkspaceDTO(
             learner_id=learner_id,
@@ -193,6 +250,9 @@ class StudentWorkspaceService:
             completion_label=f"{round(progress_percent)}% completed",
             review_visibility=review_visibility,
             lifecycle_summary=lifecycle_summary,
+            surface_state=surface_state,
+            provenance_cards=provenance_cards,
+            confidence_markers=confidence_markers,
             empty_state_title=empty_state_title,
             empty_state_detail=empty_state_detail,
         )

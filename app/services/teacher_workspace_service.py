@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from app.dto.content import SourceDocumentDTO
 from app.dto.workspace import (
+    ConfidenceMarkerDTO,
+    ProvenanceCardDTO,
+    SurfaceStateDTO,
     TeacherPackageCardDTO,
     TeacherPackageWorkspaceDTO,
     TeacherWorkspaceHomeDTO,
@@ -109,6 +112,39 @@ class TeacherWorkspaceService:
                 "No current blockers. This package is ready for the next release step."
             )
 
+        surface_state = SurfaceStateDTO(
+            availability_state="available",
+            availability_reason="teacher_owned_package",
+            loading_hint="Authoring shell keeps publish blockers, glossary readiness and lifecycle summary in one place.",
+            publish_blockers=(
+                []
+                if blockers
+                == [
+                    "No current blockers. This package is ready for the next release step."
+                ]
+                else blockers
+            ),
+            stale_flags=lifecycle_summary.stale_dependencies,
+            next_meaningful_action=(
+                "publish_assignment"
+                if not surface_state_publish_blockers(blockers)
+                else "clear_publish_blockers"
+            ),
+            review_block_reason=(
+                "Review approval is still required before publish."
+                if not prerequisites["review_is_approved"]
+                else None
+            ),
+        )
+        provenance_cards = [
+            ProvenanceCardDTO.model_validate(item.model_dump())
+            for item in lifecycle_summary.provenance_cards
+        ]
+        confidence_markers = [
+            ConfidenceMarkerDTO.model_validate(item.model_dump())
+            for item in lifecycle_summary.confidence_markers
+        ]
+
         return TeacherPackageWorkspaceDTO(
             teacher_id=teacher_id,
             authoring_context=authoring_context,
@@ -116,6 +152,9 @@ class TeacherWorkspaceService:
             text_units_count=len(text_units),
             publish_blockers=blockers,
             lifecycle_summary=lifecycle_summary,
+            surface_state=surface_state,
+            provenance_cards=provenance_cards,
+            confidence_markers=confidence_markers,
         )
 
     async def create_package(
@@ -155,3 +194,9 @@ class TeacherWorkspaceService:
             actor_id=teacher_id,
         )
         return len(items)
+
+
+def surface_state_publish_blockers(blockers: list[str]) -> bool:
+    return blockers != [
+        "No current blockers. This package is ready for the next release step."
+    ]

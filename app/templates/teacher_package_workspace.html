@@ -19,6 +19,7 @@
             <div class="header-actions">
                 <a class="secondary-link" href="{{ request.url_for('teacher_home', teacher_id=workspace.teacher_id) }}">Back to teacher home</a>
                 <span class="meta-chip">Review {{ workspace.authoring_context.package.review_state }}</span>
+                <span class="meta-chip">Trace {{ request.state.trace_id }}</span>
             </div>
         </header>
 
@@ -36,6 +37,10 @@
                     <h2>Authoring Context</h2>
                     <dl class="card-facts">
                         <div>
+                            <dt>Availability</dt>
+                            <dd>{{ workspace.surface_state.availability_state }}</dd>
+                        </div>
+                        <div>
                             <dt>Source ingestion</dt>
                             <dd>{{ workspace.authoring_context.source_ingestion_state or "Unknown" }}</dd>
                         </div>
@@ -50,6 +55,10 @@
                         <div>
                             <dt>Text units</dt>
                             <dd>{{ workspace.text_units_count }}</dd>
+                        </div>
+                        <div>
+                            <dt>Next meaningful action</dt>
+                            <dd>{{ workspace.surface_state.next_meaningful_action }}</dd>
                         </div>
                     </dl>
                 </div>
@@ -108,7 +117,7 @@
                 </div>
 
                 <div class="rail-panel">
-                    <h2>Cross-role lifecycle visibility</h2>
+                    <h2>Operational side panel</h2>
                     <ul class="event-list">
                         <li>
                             <strong>Teacher → Reviewer</strong>
@@ -126,6 +135,52 @@
                             <strong>Student → Teacher</strong>
                             <span>{{ workspace.lifecycle_summary.student_to_teacher_status }}</span>
                         </li>
+                        <li>
+                            <strong>Publish readiness</strong>
+                            <span>{{ workspace.lifecycle_summary.publish_readiness }}</span>
+                        </li>
+                        <li>
+                            <strong>Assignment reach</strong>
+                            <span>{{ workspace.lifecycle_summary.assignment_reach_snapshot }}</span>
+                        </li>
+                        <li>
+                            <strong>Learner uptake</strong>
+                            <span>{{ workspace.lifecycle_summary.learner_activity_snapshot }}</span>
+                        </li>
+                        <li>
+                            <strong>Feedback loop</strong>
+                            <span>{{ workspace.lifecycle_summary.feedback_loop_status }}</span>
+                        </li>
+                        {% for warning in workspace.lifecycle_summary.operational_warnings %}
+                        <li>
+                            <strong>Operational warning</strong>
+                            <span>{{ warning }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Operational confidence</h2>
+                    <ul class="event-list">
+                        {% for marker in workspace.confidence_markers %}
+                        <li>
+                            <strong>{{ marker.label }}</strong>
+                            <span>{{ marker.detail }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Provenance and version context</h2>
+                    <ul class="event-list">
+                        {% for card in workspace.provenance_cards %}
+                        <li>
+                            <strong>{{ card.title }}</strong>
+                            <span>{{ card.detail }}</span>
+                        </li>
+                        {% endfor %}
                     </ul>
                 </div>
             </section>

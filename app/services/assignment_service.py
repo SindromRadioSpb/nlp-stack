@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from uuid import uuid4
 
 from app.dto.assignments import AssignmentDTO
@@ -54,7 +55,12 @@ class AssignmentService:
                 event_type="assignment_published",
                 artifact_type="assignment",
                 artifact_id=row.assignment_id,
-                payload={"cohort_id": cohort_id},
+                payload={
+                    "cohort_id": cohort_id,
+                    "package_id": package_id,
+                    "package_version_id": package_version_id,
+                    "recorded_at": datetime.now(timezone.utc).isoformat(),
+                },
             )
             await uow.commit()
             return AssignmentDTO.model_validate(row.to_dict())

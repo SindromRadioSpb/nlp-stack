@@ -19,7 +19,11 @@ from api.v1 import (
     review,
 )
 from app.presentation import reviewer_workspace, student_workspace, teacher_workspace
-from api.v1.middleware import generic_exception_handler, validation_exception_handler
+from api.v1.middleware import (
+    generic_exception_handler,
+    register_request_trace_middleware,
+    validation_exception_handler,
+)
 from app.config import get_settings
 from app.container import get_container
 from infra.db.bootstrap import bootstrap_database
@@ -73,6 +77,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    register_request_trace_middleware(app)
 
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
     app.add_exception_handler(Exception, generic_exception_handler)

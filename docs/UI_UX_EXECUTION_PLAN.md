@@ -231,7 +231,13 @@
 - `Reviewer governance workspace surface`:
   runtime now includes a first production server-rendered reviewer home + governance bundle shell over the verified reviewer-context boundary.
 - `Remaining alignment gaps`:
-  advanced provenance/confidence UX surfaces и richer loading/error semantics DTO остаются следующим шагом.
+  advanced provenance/confidence depth и deeper premium panels остаются следующим шагом, но base operational trust slice уже есть на runtime.
+- `Surface honesty state DTOs`:
+  runtime now carries explicit availability, empty/error/review-block semantics for current shells instead of implicit null-only behaviour.
+- `Operational side panels`:
+  runtime now carries richer lifecycle summary: publish readiness, assignment reach, learner uptake, freshness and stale dependency hints.
+- `Operational provenance/confidence slice`:
+  current shells now expose review/version/audit/publish/source-derived trust markers without pretending that Hebrew NLP confidence is already active.
 
 ## Empty / Loading / Error / Review States Matrix
 | Surface Type | Empty State Requirement | Loading State Requirement | Error State Requirement | Review/Governance Requirement |
@@ -252,11 +258,15 @@
 - UI/API alignment framing
 - readiness-gate driven UI delivery planning (vertical slices instead of big-bang frontend)
 - first production Student Reading Workspace slice on the current FastAPI shell
+- teacher and reviewer shells with runtime-backed operational side panels
+- runtime-backed surface honesty semantics and first provenance/confidence trust slice
+- deterministic manual QA fixtures as part of current workspace delivery evidence
 
 ### Next Phase
 - P0 workspace implementation surfaces:
-- surface hardening and richer provenance/confidence depth over production shells
-- deeper operational side panels without breaking role boundaries
+- multi-role service continuity hardening under existing shells
+- richer premium trust depth over current provenance/confidence slice
+- deeper operational panels without breaking role boundaries
 
 ### Vertical Slice Rule
 - UI implementation идёт не “после всего backend” и не “сразу для всех ролей”, а по surface readiness-gates.
@@ -303,6 +313,8 @@
   Если version/review/provenance останутся backend-only, premium trust не состоится.
 - **Visual-polish drift**
   Нельзя подменять workspace architecture декоративным frontend thinking.
+- **Operational-trust confusion**
+  Нельзя выдавать current reviewed/publishable/stale markers за future Hebrew NLP confidence layer.
 
 ## Usage Reminder
 - Этот документ должен обновляться каждый раз, когда меняются workspace contracts, navigation model или Hebrew-first interaction rules.

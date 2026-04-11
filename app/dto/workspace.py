@@ -21,6 +21,35 @@ class StudentPackageCardDTO(DTOModel):
     is_continue: bool = False
 
 
+class SurfaceStateDTO(DTOModel):
+    availability_state: str = "available"
+    availability_reason: str | None = None
+    empty_state_code: str | None = None
+    empty_state_message: str | None = None
+    error_state_code: str | None = None
+    error_state_message: str | None = None
+    loading_hint: str | None = None
+    review_block_reason: str | None = None
+    publish_blockers: list[str] = []
+    stale_flags: list[str] = []
+    next_meaningful_action: str | None = None
+
+
+class ProvenanceCardDTO(DTOModel):
+    title: str
+    status: str
+    detail: str
+    reference_id: str | None = None
+    action_hint: str | None = None
+
+
+class ConfidenceMarkerDTO(DTOModel):
+    label: str
+    state: str
+    detail: str
+    is_blocker: bool = False
+
+
 class StudentHomeDTO(DTOModel):
     learner_id: str
     continue_package_id: str | None = None
@@ -49,6 +78,9 @@ class StudentReadingWorkspaceDTO(DTOModel):
     completion_label: str
     review_visibility: str
     lifecycle_summary: "PackageLifecycleSummaryDTO"
+    surface_state: SurfaceStateDTO
+    provenance_cards: list[ProvenanceCardDTO]
+    confidence_markers: list[ConfidenceMarkerDTO]
     empty_state_title: str | None = None
     empty_state_detail: str | None = None
 
@@ -73,6 +105,9 @@ class TeacherPackageWorkspaceDTO(DTOModel):
     text_units_count: int
     publish_blockers: list[str]
     lifecycle_summary: "PackageLifecycleSummaryDTO"
+    surface_state: SurfaceStateDTO
+    provenance_cards: list[ProvenanceCardDTO]
+    confidence_markers: list[ConfidenceMarkerDTO]
 
 
 class ReviewerBundleCardDTO(DTOModel):
@@ -93,6 +128,9 @@ class ReviewerBundleWorkspaceDTO(DTOModel):
     context: ReviewBundleContextDTO
     decision_consequence_preview: dict[str, str]
     lifecycle_summary: "PackageLifecycleSummaryDTO"
+    surface_state: SurfaceStateDTO
+    provenance_cards: list[ProvenanceCardDTO]
+    confidence_markers: list[ConfidenceMarkerDTO]
 
 
 class PackageLifecycleSummaryDTO(DTOModel):
@@ -113,6 +151,18 @@ class PackageLifecycleSummaryDTO(DTOModel):
     reviewer_to_publish_status: str
     teacher_to_student_status: str
     student_to_teacher_status: str
+    last_reviewed_version: str | None = None
+    latest_decision_at: str | None = None
+    latest_decision_actor: str | None = None
+    publish_readiness: str
+    assignment_reach_snapshot: str
+    learner_activity_snapshot: str
+    feedback_loop_status: str
+    operational_warnings: list[str] = []
+    freshness_state: str
+    stale_dependencies: list[str] = []
+    provenance_cards: list[ProvenanceCardDTO] = []
+    confidence_markers: list[ConfidenceMarkerDTO] = []
 
 
 StudentReadingWorkspaceDTO.model_rebuild()

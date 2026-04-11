@@ -19,6 +19,7 @@
             <div class="header-actions">
                 <a class="secondary-link" href="{{ request.url_for('reviewer_home', reviewer_id=workspace.reviewer_id) }}">Back to reviewer home</a>
                 <span class="meta-chip">Bundle {{ workspace.context.bundle.status }}</span>
+                <span class="meta-chip">Trace {{ request.state.trace_id }}</span>
             </div>
         </header>
 
@@ -36,6 +37,10 @@
                     <h2>Review Inbox Context</h2>
                     <dl class="card-facts">
                         <div>
+                            <dt>Availability</dt>
+                            <dd>{{ workspace.surface_state.availability_state }}</dd>
+                        </div>
+                        <div>
                             <dt>Artifact</dt>
                             <dd>{{ workspace.context.bundle.artifact_type }} {{ workspace.context.bundle.artifact_id }}</dd>
                         </div>
@@ -51,7 +56,14 @@
                             <dt>Latest decision</dt>
                             <dd>{{ workspace.context.latest_decision or "No decision yet" }}</dd>
                         </div>
+                        <div>
+                            <dt>Next meaningful action</dt>
+                            <dd>{{ workspace.surface_state.next_meaningful_action }}</dd>
+                        </div>
                     </dl>
+                    {% if workspace.surface_state.review_block_reason %}
+                    <p class="rail-note">{{ workspace.surface_state.review_block_reason }}</p>
+                    {% endif %}
                 </div>
 
                 <div class="rail-panel">
@@ -132,7 +144,7 @@
                 </div>
 
                 <div class="rail-panel">
-                    <h2>Cross-role consequence visibility</h2>
+                    <h2>Operational side panel</h2>
                     <ul class="event-list">
                         <li>
                             <strong>Teacher → Reviewer</strong>
@@ -150,6 +162,48 @@
                             <strong>Student → Teacher</strong>
                             <span>{{ workspace.lifecycle_summary.student_to_teacher_status }}</span>
                         </li>
+                        <li>
+                            <strong>Version reviewed</strong>
+                            <span>{{ workspace.lifecycle_summary.last_reviewed_version or "No reviewed version reference recorded" }}</span>
+                        </li>
+                        <li>
+                            <strong>Decision actor</strong>
+                            <span>{{ workspace.lifecycle_summary.latest_decision_actor or "No reviewer decision recorded" }}</span>
+                        </li>
+                        <li>
+                            <strong>Decision evidence</strong>
+                            <span>{{ workspace.lifecycle_summary.latest_decision_at or "Decision audit timestamp missing" }}</span>
+                        </li>
+                        {% for warning in workspace.lifecycle_summary.operational_warnings %}
+                        <li>
+                            <strong>Operational warning</strong>
+                            <span>{{ warning }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Operational confidence</h2>
+                    <ul class="event-list">
+                        {% for marker in workspace.confidence_markers %}
+                        <li>
+                            <strong>{{ marker.label }}</strong>
+                            <span>{{ marker.detail }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Provenance and audit</h2>
+                    <ul class="event-list">
+                        {% for card in workspace.provenance_cards %}
+                        <li>
+                            <strong>{{ card.title }}</strong>
+                            <span>{{ card.detail }}</span>
+                        </li>
+                        {% endfor %}
                     </ul>
                 </div>
             </section>

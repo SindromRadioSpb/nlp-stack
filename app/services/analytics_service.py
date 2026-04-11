@@ -101,6 +101,25 @@ class AnalyticsService:
                 ],
             )
 
+    async def get_teacher_uptake_summary(
+        self, *, package_id: str
+    ) -> dict[str, str | int]:
+        analytics = await self.get_package_learning_analytics(package_id=package_id)
+        dominant_action = (
+            max(
+                analytics.recommended_action_frequency.items(),
+                key=lambda item: (item[1], item[0]),
+            )[0]
+            if analytics.recommended_action_frequency
+            else "continue_reading"
+        )
+        return {
+            "active_learners": analytics.active_learners,
+            "learners_with_state": analytics.learners_with_state,
+            "rejected_progress_updates": analytics.rejected_progress_updates,
+            "dominant_next_action": dominant_action,
+        }
+
     @staticmethod
     def _to_float_decimal(value: Decimal | float) -> float:
         return float(value) if isinstance(value, Decimal) else value

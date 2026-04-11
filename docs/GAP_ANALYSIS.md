@@ -10,6 +10,12 @@
 - PROMPT 8 реализован: Alembic baseline, `app/config.py`, DI container, FastAPI app factory, `app/main.py`, shared dependencies/middleware и API integration smoke.
 - Верификация: `python -m pytest -q tests/integration/test_api_smoke.py` + runtime import `from app.main import app`.
 - UI/UX execution layer оформлен как отдельный control-plane track: `docs/UI_UX_EXECUTION_PLAN.md` + обновлённый `docs/EPIC_PATCH_REGISTER.md` фиксируют workspace delivery, object-centric navigation и Hebrew-first interaction rules как delivery concern текущей фазы.
+- Surface-state hardening переведён в runtime: student/teacher/reviewer shells теперь возвращают explicit availability, empty/error/review-block semantics вместо implicit-only null semantics.
+- Lifecycle summary углублён до richer operational side panels: publish readiness, assignment reach, learner uptake, freshness и stale dependency hints теперь runtime-backed.
+- Первый operational provenance/confidence slice добавлен в текущие shells: review/version/audit/publish/source-derived trust markers уже видимы без смешения с future Hebrew NLP confidence.
+- Добавлены dedicated regression suites для non-happy paths, operational panels, provenance/confidence и governance drift.
+- Добавлен repeatable quality gate (`scripts/quality_gate.ps1`) и deterministic manual QA seed path (`scripts/seed_workspace_manual_qa.ps1`).
+- Parallel modernization track теперь зафиксирован отдельно как non-mainline lab horizon: `docs/AI_NLP_MODERNIZATION_TRACK.md`.
 - Усилен course operational baseline: lifecycle transitions (`draft -> active -> archived`), owner-governed status updates и behavioural API coverage для course status/filter logic.
 - Добавлен `learning_state` orchestration baseline: service-level progress validation, event logging и API endpoints для progress/state/events.
 - Добавлен `analytics` baseline как event-driven operational слой поверх `learning_event`/`learning_state` с authoritative metric set без dashboard scope.
@@ -21,14 +27,14 @@
 Текущее baseline даёт уже не только “data spine”, но и runnable application shell:
 - Application Layer (config/DI/bootstrap/use-case orchestration) — минимально runnable.
 - API Layer (FastAPI routes/auth skeleton/middleware) — минимально runnable и покрыт smoke.
-- UI/UX execution/control plane — теперь ведётся как отдельный delivery track; Student Reading Workspace, Teacher Authoring Workspace и Reviewer/Governance Workspace уже реализованы как production shells, дальше остаётся multi-role hardening и richer premium depth.
+- UI/UX execution/control plane — теперь ведётся как отдельный delivery track; Student Reading Workspace, Teacher Authoring Workspace и Reviewer/Governance Workspace уже реализованы как production shells, а shell honesty states, operational side panels и initial provenance/confidence slice уже partially runtime-backed.
 - NLP/AI adapters и document pipeline runtime — по-прежнему отсутствуют.
 
 Это больше не блокирует системный запуск приложения, но всё ещё ограничивает продуктовую полноту Iteration 1, глубину Hebrew-first сценариев и зрелость workspace delivery.
 
 Planning note:
 - **Strategic level:** service completeness остаётся незавершённым направлением до закрытия полного EP-002/EP-005 scope.
-- **Immediate execution level:** cross-role lifecycle visibility hardening закрыт; следующий фокус смещён на surface hardening, richer shells и затем provenance/confidence depth.
+- **Immediate execution level:** текущий horizon уже включает surface hardening, operational trust slice, quality gate и manual QA fixtures; следующий фокус смещён на deeper service continuity и richer premium depth без premature NLP activation.
 
 ## Layer Readiness (from report)
 | Layer | Readiness | Notes |
@@ -38,23 +44,32 @@ Planning note:
 | DTO/contracts | 72–88% | покрывают core контуры, но runtime adapters отсутствуют |
 | Services | 86–92% | core content/glossary/review/assignment/course/learning/analytics runtime усилен, SRS и cross-role lifecycle visibility уже stitched across shells; дальнейший policy hardening и richer shells остаются неполными |
 | ORM/repositories/UoW | 84–92% | relationships + async repositories + concrete UoW + integration tests |
-| Application/API | 55–68% | runnable baseline есть, но coverage пока smoke-level и service layer ещё не полный |
-| UI/UX execution/control plane | 70–78% | governing logic сильная, student/teacher/reviewer production surfaces уже запущены; дальше нужны multi-role hardening и richer premium surfaces |
+| Application/API | 66–76% | runnable baseline есть, regression coverage уже beyond smoke, но service layer ещё не полный |
+| UI/UX execution/control plane | 78–86% | governing logic сильная, production shells уже hardened richer panels и trust slice; дальше нужны deeper premium surfaces |
 | NLP/AI/document pipeline | 0–5% | полностью отсутствуют |
 
 ## Priority Matrix
 | Priority | Work item | Why now |
 |---|---|---|
-| Urgent | Service completeness (`learning_state`, `analytics`, deeper orchestration) | runnable shell уже есть, следующий реальный риск теперь в неполном application layer |
-| Urgent | Surface hardening across student/teacher/reviewer shells | после cross-role stitching следующий риск теперь в richer operational depth и non-happy-path polish |
-| Important | Provenance/confidence panels | premium trust и explainability должны усиливаться уже поверх связанной operational system |
+| Urgent | Service completeness (`learning_state`, `analytics`, deeper orchestration) | shells уже существуют и требуют более сильной continuity semantics |
+| Urgent | Multi-role service continuity hardening | следующий риск теперь в сшивке student/teacher/reviewer как одной operational system |
+| Important | Richer premium trust depth | базовый provenance/confidence slice уже есть, следующий шаг в deeper explainability without clutter |
 | Important | Bootstrap/migration discipline as merge ritual | migration smoke должен выполняться системно, а не выборочно |
-| Important | Extend governance/API regression matrix | после закрытия базового matrix нужна поддержка новых сценариев без drift |
-| Important | Hardening of bootstrap/Alembic workflow | нужно закрепить repeatable startup и migration discipline |
-| Important | UI/UX workspace contracts and payload alignment | нужен отдельный delivery track, чтобы не допустить backend-first drift |
+| Important | Extend governance/API regression matrix | базовый matrix уже расширен, но drift scenarios будут расти вместе с system breadth |
+| Important | Manual QA and evidence discipline | deterministic seed artifacts теперь обязательны для trust-sensitive shell acceptance |
+| Important | UI/UX workspace contracts and payload alignment | delivery track уже запущен и требует ongoing sync with runtime |
 | Important | Evaluation gates harness | Hebrew-first качество требует измеримости |
 | Later | Real NLP/document pipeline | только после стабильного publish/review spine |
 | Later | Speech/provider router runtime | Iteration 5 |
+
+## Parallel Modernization Note
+Strategic modernization recommendations больше не висят “между строк” и вынесены в отдельный non-mainline track:
+- [AI_NLP_MODERNIZATION_TRACK.md](AI_NLP_MODERNIZATION_TRACK.md)
+
+Это intentionally parallel horizon:
+- useful for lab/prep;
+- not active mainline runtime scope;
+- dependent on current trustworthy-shell completion.
 
 ## Migration Path (current → target)
 1. **Make it runnable:** добавить config/DI/app factory + FastAPI routes (Iteration 1).

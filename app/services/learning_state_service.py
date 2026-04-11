@@ -270,6 +270,21 @@ class LearningStateService:
             await uow.commit()
             return SRSCardDTO.model_validate(updated.to_dict())
 
+    def describe_next_action(
+        self,
+        *,
+        next_action: str | None,
+        has_due_cards: bool,
+        progress_percent: float,
+    ) -> str:
+        if has_due_cards or next_action == self.ACTION_REVIEW_DUE:
+            return "Review due cards before continuing into the next reading segment."
+        if next_action == self.ACTION_PRACTICE:
+            return "Practice the current unit before moving further in the package."
+        if progress_percent >= 100:
+            return "Reading pass is complete; continue with review to keep the loop repeatable."
+        return "Continue reading and save the next checkpoint."
+
     async def record_progress_rejection(
         self,
         *,

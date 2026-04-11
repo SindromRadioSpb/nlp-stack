@@ -2,9 +2,12 @@ from __future__ import annotations
 
 from app.dto.review import ReviewBundleDTO
 from app.dto.workspace import (
+    ConfidenceMarkerDTO,
+    ProvenanceCardDTO,
     ReviewerBundleCardDTO,
     ReviewerBundleWorkspaceDTO,
     ReviewerWorkspaceHomeDTO,
+    SurfaceStateDTO,
 )
 from app.services.package_lifecycle_service import PackageLifecycleService
 from app.services.review_service import ReviewService
@@ -78,6 +81,37 @@ class ReviewerWorkspaceService:
         lifecycle_summary = await self._package_lifecycle_service.get_summary(
             package_id=bundle.artifact_id
         )
+        review_block_reason = None
+        if not all(context.decision_preconditions.values()):
+            review_block_reason = "Decision preconditions are incomplete; governance action must stay explicit."
+
+        surface_state = SurfaceStateDTO(
+            availability_state="available",
+            availability_reason="assigned_reviewer_context",
+            loading_hint="Reviewer shell keeps lineage, decision preconditions and audit evidence visible before action.",
+            review_block_reason=review_block_reason,
+            publish_blockers=(
+                []
+                if lifecycle_summary.publish_readiness == "ready_for_assignment_publish"
+                else [
+                    "Package cannot move to assignment publish until governance blockers clear."
+                ]
+            ),
+            stale_flags=lifecycle_summary.stale_dependencies,
+            next_meaningful_action=(
+                "submit_decision"
+                if review_block_reason is None
+                else "inspect_governance_context"
+            ),
+        )
+        provenance_cards = [
+            ProvenanceCardDTO.model_validate(item.model_dump())
+            for item in lifecycle_summary.provenance_cards
+        ]
+        confidence_markers = [
+            ConfidenceMarkerDTO.model_validate(item.model_dump())
+            for item in lifecycle_summary.confidence_markers
+        ]
 
         return ReviewerBundleWorkspaceDTO(
             reviewer_id=reviewer_id,
@@ -88,6 +122,9 @@ class ReviewerWorkspaceService:
                 "changes_requested": "Bundle will remain a governance blocker until another approved decision arrives.",
             },
             lifecycle_summary=lifecycle_summary,
+            surface_state=surface_state,
+            provenance_cards=provenance_cards,
+            confidence_markers=confidence_markers,
         )
 
     async def submit_decision(

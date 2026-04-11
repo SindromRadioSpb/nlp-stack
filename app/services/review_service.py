@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from uuid import uuid4
 
 from app.dto.review import DiffResultDTO, ReviewBundleContextDTO, ReviewBundleDTO
@@ -46,6 +47,8 @@ class ReviewService:
                 payload={
                     "queue_type": queue_type,
                     "bundle_id": row.review_bundle_id,
+                    "version_id": package.current_version_id,
+                    "recorded_at": datetime.now(timezone.utc).isoformat(),
                 },
             )
             await uow.commit()
@@ -126,7 +129,11 @@ class ReviewService:
                 event_type="review_bundle_assigned",
                 artifact_type=row.artifact_type,
                 artifact_id=row.artifact_id,
-                payload={"bundle_id": bundle_id, "reviewer_id": reviewer_id},
+                payload={
+                    "bundle_id": bundle_id,
+                    "reviewer_id": reviewer_id,
+                    "recorded_at": datetime.now(timezone.utc).isoformat(),
+                },
             )
             await uow.commit()
             return ReviewBundleDTO.model_validate(row.to_dict())
@@ -179,6 +186,8 @@ class ReviewService:
                 payload={
                     "bundle_id": bundle_id,
                     "decision": normalized_decision,
+                    "reviewer_id": reviewer_id,
+                    "recorded_at": datetime.now(timezone.utc).isoformat(),
                 },
             )
             await uow.commit()

@@ -9,13 +9,17 @@
   UX architecture, workspace contracts, object-centric navigation, Hebrew-first interaction rules, surface acceptance logic.
 - **Hebrew Premium Runtime**
   Hebrew NLP core, document pipeline, evaluation gates, later speech/provider expansion.
+- **Parallel Modernization Lab**
+  Controlled PoC/prep track for evaluation, retrieval, Docling, OCR and Hebrew runtime pilots without changing current app boundary.
 
 Execution reference for UI/UX track: [UI_UX_EXECUTION_PLAN.md](UI_UX_EXECUTION_PLAN.md).
+Execution reference for lab track: [AI_NLP_MODERNIZATION_TRACK.md](AI_NLP_MODERNIZATION_TRACK.md).
 
 Правило roadmap:
 - UI/UX не начинается “после frontend”.
 - В Iteration 1–2 UI/UX уже должен идти как architecture/contracts/control-plane track.
 - Реализация surfaces не должна обгонять service/API truth, но и не должна откладываться в туманное будущее.
+- Modernization lab не должен выдаваться за текущий mainline runtime horizon.
 
 ## Iteration 1 — P0 Foundation Slice
 См. [global_roadmap.md](../global_roadmap.md#iteration-1--p0-foundation-slice).
@@ -31,7 +35,7 @@ Execution reference for UI/UX track: [UI_UX_EXECUTION_PLAN.md](UI_UX_EXECUTION_P
 - Дополнение по delivery:
   - behavioural API truth tests;
   - learning/SRS loop;
-  - confidence/provenance surfaces;
+  - operational confidence/provenance surfaces;
   - first P0 workspace implementation readiness.
 
 ## Iteration 3 — Institutionalization

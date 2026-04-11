@@ -105,17 +105,17 @@
 - **Primary objective:** не расширять NLP/speech/runtime perimeter, а довести shell до trustworthy состояния и параллельно зафиксировать UI/UX architecture как delivery track.
 - **Planning note:** tactical immediate focus может меняться между hardening-alignment окнами, но strategic service completeness остаётся незавершённой до закрытия полного EP-002 scope.
 - **Active workstreams:**
-  - service completeness;
-  - API behavioural coverage;
-  - review/governance hardening;
-  - bootstrap/migration discipline;
-  - workspace contracts, navigation model, Hebrew-first interaction rules и repeatable learning loop.
+  - multi-role service continuity;
+  - behavioural regression coverage beyond smoke;
+  - merge ritual and migration discipline as repeatable gate;
+  - richer shell depth and operational trust surfaces;
+  - deterministic manual QA and evidence groundwork.
 
 ## Next Up
-- `EP-013` Surface hardening and richer shells
-  Следующий UX слой: richer provenance/confidence depth и deeper operational panels без backend-only drift.
-- `EP-013` Provenance / confidence panels
-  Следующий premium trust layer должен усиливать explainability поверх уже stitched shells.
+- `EP-002` Multi-role service continuity hardening
+  Следующий инженерный риск уже не в отсутствии shells, а в непрозрачной continuity semantics across roles.
+- `EP-013` Richer premium trust depth
+  Следующий UX слой должен углублять explainability без превращения shells в clutter-heavy consoles.
 - `EP-006` Course / Cohort / Admin Operations
   После service/API hardening можно расширять operational surfaces.
 - `EP-010` Search / Retrieval Hardening
@@ -161,6 +161,15 @@
 | PATCH-045 | EP-013 | Teacher Authoring Workspace production shell | core | `verified` | `unassigned` | PATCH-039, PATCH-041, PATCH-044, PATCH-032 | `app/presentation/teacher_workspace.py`, `app/templates/teacher_*.html`, `app/services/teacher_workspace_service.py`, `tests/integration/` | Teacher получает production shell с import/package creation, authoring context, glossary readiness, publish blockers и honest permission/error states. | `code_present`, `tested`, `runtime_verified` | Реализован server-rendered teacher home + package workspace поверх verified authoring-context contracts, без premature frontend stack. |
 | PATCH-046 | EP-013 | Reviewer / Governance Workspace production shell | core | `verified` | `unassigned` | PATCH-040, PATCH-041, PATCH-045 | `app/presentation/reviewer_workspace.py`, `app/templates/reviewer_*.html`, `app/services/reviewer_workspace_service.py`, `tests/integration/` | Reviewer получает production shell с inbox, bundle context, decision block, consequence preview, audit context и honest permission/error states. | `code_present`, `tested`, `runtime_verified` | Реализован server-rendered reviewer home + governance bundle workspace поверх verified reviewer-context contracts. |
 | PATCH-047 | EP-002 | Cross-role lifecycle visibility hardening | hardening | `verified` | `unassigned` | PATCH-045, PATCH-046, PATCH-032 | `app/services/package_lifecycle_service.py`, existing workspace services/templates, `tests/integration/` | Teacher, reviewer и student surfaces показывают единый package-level lifecycle summary: review status, publish consequence, assignment reach и learner feedback loop. | `code_present`, `tested`, `runtime_verified` | Не создаёт новый shell; сшивает уже существующие role-based contours в общую operational system. |
+| PATCH-048 | EP-013 | Surface-state runtime hardening across student teacher and reviewer shells | hardening | `verified` | `unassigned` | PATCH-044, PATCH-045, PATCH-046, PATCH-047 | `app/dto/workspace.py`, workspace services/presentation/templates, `tests/integration/test_workspace_nonhappy_paths.py` | Non-happy-path states больше не implicit-only: availability, blocked reasons, empty/error/review semantics явно выражены на runtime boundary. | `code_present`, `tested`, `runtime_verified` | Student unavailable states now distinguish not published vs review blocked; teacher/reviewer shells render operationally honest states. |
+| PATCH-049 | EP-013 | Deeper operational side panels over stitched package lifecycle summary | core | `verified` | `unassigned` | PATCH-047 | `app/services/package_lifecycle_service.py`, workspace services/templates, review/assignment repositories, `tests/integration/test_workspace_operational_panels.py` | Lifecycle summary стал operational depth layer: publish readiness, assignment reach, learner uptake, freshness and stale dependency hints now visible per role. | `code_present`, `tested`, `runtime_verified` | Deeper panels reuse existing shells and do not create shell sprawl. |
+| PATCH-050 | EP-013 | Provenance and operational confidence panels to role-based shells | core | `verified` | `unassigned` | PATCH-048, PATCH-049 | `app/dto/workspace.py`, `app/services/package_lifecycle_service.py`, existing shell templates, `tests/integration/test_workspace_provenance_confidence.py` | Teacher/reviewer/student shells expose operational trust markers and provenance references without pretending that Hebrew NLP confidence already exists. | `code_present`, `tested`, `runtime_verified` | Confidence stays operational: reviewed/publishable/fresh/audit-complete/glossary-ready, not faux ML probabilities. |
+| PATCH-051 | EP-003 | Behavioural regression expansion for non-happy paths and governance drift | tests | `verified` | `unassigned` | PATCH-048, PATCH-049, PATCH-050 | `tests/integration/test_workspace_nonhappy_paths.py`, `tests/integration/test_workspace_operational_panels.py`, `tests/integration/test_workspace_provenance_confidence.py`, `tests/integration/test_governance_regression.py` | Key shell states, stale relations, incomplete audit evidence and role-boundary regressions are caught automatically. | `tested`, `runtime_verified` | Regression matrix now covers blocked/missing/stale/incomplete-audit scenarios beyond smoke. |
+| PATCH-052 | EP-002 | Service continuity hardening for workspace-facing orchestration | hardening | `verified` | `unassigned` | PATCH-032, PATCH-047, PATCH-049 | `app/services/learning_state_service.py`, `app/services/analytics_service.py`, `app/services/package_lifecycle_service.py`, workspace services | Student next-action semantics and teacher uptake summary are stronger and less duplicated across shells. | `code_present`, `tested`, `runtime_verified` | Hardens current shells only; does not introduce new course/admin or NLP boundaries. |
+| PATCH-053 | EP-012 | Merge ritual hardening and repeatable quality gate | hardening | `verified` | `unassigned` | PATCH-022, PATCH-051 | `scripts/quality_gate.ps1`, `scripts/migration_smoke.ps1`, `README.md`, `docs/SETUP_GUIDE.md` | There is one canonical PowerShell gate for lint, format, regression suite, migration smoke, manual QA seed and runtime import smoke. | `code_present`, `tested`, `runtime_verified` | Merge discipline is now scripted and documented, not memory-only. |
+| PATCH-054 | EP-012 | Observability and evidence groundwork for trust-sensitive workspace flows | hardening | `verified` | `unassigned` | PATCH-048, PATCH-049, PATCH-050 | `api/v1/middleware.py`, `app/app_factory.py`, `app/services/package_lifecycle_service.py`, workspace templates | Workspace requests carry trace ids, lifecycle/provenance build paths are loggable and current trust-sensitive shell paths are diagnosable. | `code_present`, `tested`, `runtime_verified` | Lightweight evidence groundwork only; not a dashboard or full EP-009 activation. |
+| PATCH-055 | EP-012 | Deterministic manual QA fixtures and seed artifacts | tests | `verified` | `unassigned` | PATCH-053, PATCH-054 | `scripts/seed_workspace_manual_qa.ps1`, `scripts/seed_workspace_manual_qa.py`, `docs/MANUAL_QA_FIXTURES.md` | One repeatable command recreates real student/teacher/reviewer fixtures for available, blocked, stale and incomplete-audit scenarios. | `code_present`, `runtime_verified` | Seed path is reset-first for SQLite dev baseline and is part of ongoing manual acceptance. |
+| PATCH-056 | EP-012 | Full docs sync and modernization track traceability | docs | `verified` | `unassigned` | PATCH-048, PATCH-049, PATCH-050, PATCH-053, PATCH-055 | `README.md`, `docs/GAP_ANALYSIS.md`, `docs/ARCHITECTURE.md`, `docs/UI_UX_EXECUTION_PLAN.md`, `docs/ROADMAP.md`, `docs/SETUP_GUIDE.md`, `docs/AI_NLP_MODERNIZATION_TRACK.md`, `docs/MANUAL_QA_FIXTURES.md` | Repo docs explain current verified baseline, active horizon, deterministic manual QA path and parallel modernization lab without chat-history dependency. | `doc_only`, `tested` | Distinguishes current operational confidence from future Hebrew NLP confidence and keeps modernization outside mainline runtime scope. |
 | PATCH-032 | EP-005 | SRS queue and next-action baseline | core | `verified` | `unassigned` | PATCH-026 | `app/services/learning_state_service.py`, `infra/db/repositories/learning_repository.py`, `tests/integration/` | SRS и next actions появляются как repeatable loop. | `tested`, `runtime_verified` | `srs_card` queue теперь участвует в learner-facing continuity; due queue, review action и next-action resolution подтверждены integration tests без drift между state и event log. |
 | PATCH-033 | EP-006 | Cohort/admin operational APIs | core | `deferred` | `unassigned` | PATCH-025, PATCH-024, PATCH-035 | `api/v1/courses.py`, future admin surfaces, `tests/integration/` | Course/cohort/admin operations выходят за рамки shell CRUD и получают ясные workspace contracts. | `tested`, `runtime_verified` | Не активировать, пока service completeness ещё не закрыт. |
 
@@ -173,6 +182,8 @@
 | Runtime import green | Критический import chain проходит. | App/bootstrap patches. |
 | App startup green | Приложение стартует без runtime failure. | EP-001, EP-003, EP-012. |
 | Smoke/API behaviour verified | HTTP boundary подтверждён реальными запросами и behavioural checks. | EP-003, EP-004, EP-005, EP-006. |
+| Manual QA seed green | Deterministic seed entities и маршруты доступны для ручной проверки. | EP-012, EP-013 trust-sensitive patches. |
+| Trace/evidence visible | Workspace flows имеют traceable runtime evidence for diagnosis. | EP-012 hardening patches. |
 | UX contract documented | Workspace map, navigation model и interaction rules формализованы в canonical docs. | EP-013 foundation patches. |
 | Docs updated | Source-of-truth docs отражают новый baseline. | Любой patch, меняющий baseline. |
 | ADR updated if boundary changed | Архитектурное решение обновлено, если изменилась boundary. | Любой patch, меняющий service boundaries или architectural laws. |
@@ -202,15 +213,15 @@
 
 ## Current Snapshot (post-PROMPT 8)
 - **Runnable now**
-  Alembic baseline, FastAPI shell, DI/bootstrap, `app/main.py`, health/readiness endpoints, базовые content/review/assignment/course surfaces, API smoke, student/teacher/reviewer server-rendered workspaces.
+  Alembic baseline, FastAPI shell, DI/bootstrap, `app/main.py`, health/readiness endpoints, базовые content/review/assignment/course surfaces, API smoke, student/teacher/reviewer server-rendered workspaces, quality gate and deterministic manual QA seed path.
 - **Verified now**
-  Async repositories/UoW integration tests, API smoke tests, runtime import, app startup, schema-aware health/readiness, auth mismatch tests, course lifecycle/governance behavioural tests, learning progress/events behavioural tests, event-driven analytics behavioural tests, reading/package/glossary behavioural matrix, review/publish invariants, audit trail coverage, query/index tuning groundwork, Student Reading Workspace slice (`PATCH-044`), SRS queue baseline (`PATCH-032`), Teacher Authoring Workspace shell (`PATCH-045`), Reviewer/Governance Workspace shell (`PATCH-046`), Cross-role lifecycle visibility hardening (`PATCH-047`), lint and format checks.
+  Async repositories/UoW integration tests, API smoke tests, runtime import, app startup, schema-aware health/readiness, auth mismatch tests, course lifecycle/governance behavioural tests, learning progress/events behavioural tests, event-driven analytics behavioural tests, reading/package/glossary behavioural matrix, review/publish invariants, audit trail coverage, query/index tuning groundwork, Student Reading Workspace slice (`PATCH-044`), SRS queue baseline (`PATCH-032`), Teacher Authoring Workspace shell (`PATCH-045`), Reviewer/Governance Workspace shell (`PATCH-046`), Cross-role lifecycle visibility hardening (`PATCH-047`), surface-state runtime hardening (`PATCH-048`), deeper operational side panels (`PATCH-049`), operational provenance/confidence slice (`PATCH-050`), behavioural regression expansion (`PATCH-051`), service continuity hardening (`PATCH-052`), merge ritual quality gate (`PATCH-053`), observability/evidence groundwork (`PATCH-054`), deterministic manual QA fixtures (`PATCH-055`), lint and format checks.
 - **Incomplete now**
-  Service completeness beyond current baseline, behavioural API coverage beyond smoke, bootstrap/migration hardening, richer multi-role shell depth, provenance/confidence depth, analytics completeness, real NLP/document pipeline/speech/provider router runtime.
+  Service completeness beyond current baseline, deeper premium trust depth, richer multi-role shell depth, analytics completeness, course/admin breadth, real NLP/document pipeline/speech/provider router runtime.
 - **UI/UX state now**
-  Workspace strategy и Hebrew-first interaction logic уже governing; student, teacher и reviewer production slices stitched общей lifecycle visibility, следующий слой теперь в richer premium depth.
+  Workspace strategy и Hebrew-first interaction logic уже governing; student, teacher и reviewer production slices stitched общей lifecycle visibility, hardened honest states and operational trust/provenance slice.
 - **Immediate focus**
-  Углублять surface hardening и richer shells над уже stitched student/teacher/reviewer production contours.
+  Углублять multi-role service continuity и richer premium depth над уже hardened student/teacher/reviewer production contours.
 
 Этот snapshot должен оставаться согласованным с `README.md`, `docs/GAP_ANALYSIS.md`, `docs/ARCHITECTURE.md` и `docs/UI_UX_EXECUTION_PLAN.md`.
 
@@ -227,12 +238,14 @@
 
 ## Merge-Gate Reminder
 Минимум для перевода patch в `verified`:
+- `.\scripts\quality_gate.ps1` green для app-impacting patches;
 - `pytest` green по релевантному scope;
 - `ruff check .` green;
 - `ruff format --check .` green;
 - runtime import/app startup green для app-impacting patches;
 - smoke/API behavioural verification для HTTP-facing patches;
 - `.\scripts\migration_smoke.ps1` green для migration-impacting patches;
+- `.\scripts\seed_workspace_manual_qa.ps1` green для trust-sensitive shell patches и ручной приёмки;
 - документация baseline синхронизирована;
 - для UX/control-plane patches: workspace contract docs и acceptance framing синхронизированы.
 

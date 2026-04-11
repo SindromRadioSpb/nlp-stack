@@ -1,11 +1,11 @@
 # Setup Guide
 
-Этот гайд отражает текущий runnable baseline репозитория после PROMPT 8 и фиксирует, что уже работает сейчас, а что остаётся target-state для следующих фаз.
+Этот гайд отражает текущий runnable baseline репозитория и фиксирует repeatable local verification path: migrations, quality gate и deterministic manual QA fixtures.
 
-## Current vs Target (Step_0, after PROMPT 8)
-- **Current:** доступны Alembic, `app/config.py`, DI container, FastAPI app, health/content/review/assignment/course API smoke и integration tests.
-- **Target:** real NLP/document pipeline, richer service layer completeness, production deployment envelope.
-- **Immediate focus:** углубление application/service layer без расширения NLP/speech/provider router.
+## Current vs Target
+- **Current:** доступны Alembic-owned FastAPI shell, student/teacher/reviewer workspaces, regression suite, quality gate и manual QA seed path.
+- **Target:** deeper premium surfaces, fuller service completeness, real Hebrew NLP/document pipeline runtime, production deployment envelope.
+- **Immediate focus:** multi-role service continuity, richer premium trust surfaces и controlled modernization prep without runtime perimeter drift.
 
 ## Prerequisites
 - Python 3.12+
@@ -19,7 +19,7 @@ python -m venv .venv
 pip install fastapi uvicorn sqlalchemy aiosqlite asyncpg alembic dependency-injector pydantic-settings httpx asgi-lifespan pytest pytest-asyncio ruff
 Copy-Item .env.example .env
 python -m alembic upgrade head
-python -m pytest -q
+.\scripts\quality_gate.ps1
 ```
 
 ## Production Setup (PostgreSQL)
@@ -74,10 +74,18 @@ uvicorn app.main:app --reload
 
 ## Running Current Checks
 ```powershell
-python -m pytest -q tests/integration/test_uow_repositories_async.py
-python -m pytest -q tests/integration/test_api_smoke.py
-python -m ruff check .
-python -m ruff format --check .
+.\scripts\quality_gate.ps1
+```
+
+## Deterministic Manual QA Fixtures
+```powershell
+.\scripts\seed_workspace_manual_qa.ps1
+```
+
+Seeded routes and role contexts are documented in:
+- [MANUAL_QA_FIXTURES.md](MANUAL_QA_FIXTURES.md)
+
+The seed path is reset-first for SQLite dev baseline and intended for repeatable manual acceptance, smoke/demo verification and trust-sensitive shell checks.
 ```
 
 ## Troubleshooting

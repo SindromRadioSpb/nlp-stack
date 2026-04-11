@@ -16,6 +16,8 @@
 - Первые real surfaces уже существуют как server-rendered Student Reading Workspace, Teacher Authoring Workspace и Reviewer/Governance Workspace над verified contracts; это production slices, а не mock/demo shells.
 - Эти три surfaces теперь stitched общей package-level lifecycle visibility: review status, publish consequence, assignment reach и learner feedback loop видны across roles.
 - Learning loop теперь включает базовый repeatable SRS queue и learner-facing next-action resolution; это уже application behaviour, а не только schema presence.
+- Surface honesty states, deeper operational side panels и первый operational provenance/confidence slice теперь уже runtime-backed внутри текущих shells.
+- Repeatable quality gate и deterministic manual QA fixtures теперь входят в execution baseline, а не остаются ad hoc operational memory.
 - Полностью отсутствуют только NLP/AI adapters runtime (`ai/`, `document_pipeline/`) и product-complete service layer поверх собранной HTTP boundary.
 
 ## Immediate Focus (post-PROMPT 8)
@@ -23,7 +25,7 @@
 1. Service completeness (`course`, `learning_state`, `analytics` и смежные orchestration gaps).
 2. API truth tests beyond smoke.
 3. Operational hardening: repeatable bootstrap, migrations discipline, stricter merge gate.
-4. Surface hardening, richer shell depth и provenance/confidence visibility над уже stitched student/teacher/reviewer surfaces.
+4. Multi-role service continuity и deeper premium trust surfaces над уже stitched student/teacher/reviewer shells.
 
 ## Target State (14 logical services)
 Ниже границы логических сервисов. На старте они могут жить в modular monolith, но boundaries должны соблюдаться (responsibility и anti-responsibility).
@@ -78,6 +80,10 @@ FastAPI routes и будущие role-specific surfaces как boundary layer. �
 ### Application
 Services + use-cases. Оркестрация workflows, транзакционные границы (UoW), enforcement policies.
 
+Current note:
+- application layer уже отвечает не только за CRUD/use-cases, но и за shell honesty states, lifecycle summary enrichment и operational trust markers;
+- future Hebrew NLP confidence не должен смешиваться с текущим operational confidence.
+
 ### Domain
 Entities, policies, events. Hebrew-first инварианты (review gate, ambiguity rules, glossary precedence).
 
@@ -122,5 +128,16 @@ Create review bundle → assign → submit decision → write audit events → m
 Hebrew-first требования реализуются не “в UI тексте”, а системно:
 - Нормализация/рендеринг: стабильные RTL/LTR split panes, safe Unicode normalization (без потери никуд).
 - Морфология/никуд/омография: отдельный service boundary + confidence artifacts + review workflow для low-confidence.
+- Current operational confidence layer:
+  reviewed/not reviewed, publishable/blocked, fresh/stale, audit complete/incomplete, glossary ready/not ready.
+- Future Hebrew NLP confidence layer:
+  morphology/nikud/ambiguity/OCR/retrieval confidence after EP-007/EP-008 activation.
 - Quality gates: morphology/nikud gate, OCR reading-order gate, glossary consistency gate, bilingual alignment gate, retrieval faithfulness gate.
 - UX rule: surfaces должны явно показывать role context, object context, confidence/provenance и publish/review state там, где это влияет на trust и pedagogical action.
+
+## Parallel Modernization Boundary
+Recommendations по Docling, retrieval, OCR pilots, Hebrew NLP pilots, speech pilots и provider/router prep зафиксированы как parallel lab track в [AI_NLP_MODERNIZATION_TRACK.md](AI_NLP_MODERNIZATION_TRACK.md).
+
+Это не меняет текущую runtime boundary:
+- mainline остаётся application shell + services + current operational trust layer;
+- lab track не должен создавать illusion, что Hebrew NLP runtime уже стал active mainline scope.
