@@ -18,6 +18,10 @@ class CreateCourseRequest(BaseModel):
     organization_id: str | None = None
 
 
+class UpdateCourseStatusRequest(BaseModel):
+    status: str
+
+
 def get_service() -> CourseService:
     return get_container().course_service()
 
@@ -40,9 +44,15 @@ async def create_course(
 @router.get("/", response_model=list[CourseDTO])
 async def list_courses(
     organization_id: str | None = Query(default=None),
+    status: str | None = Query(default=None),
     service: CourseService = Depends(get_service),
 ) -> list[CourseDTO]:
-    return await service.list_courses(organization_id=organization_id)
+    try:
+        return await service.list_courses(
+            organization_id=organization_id, status=status
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.get("/{course_id}", response_model=CourseDTO)
@@ -54,3 +64,24 @@ async def get_course(
     if course is None:
         raise HTTPException(status_code=404, detail="Course not found.")
     return course
+
+
+@router.post("/{course_id}/status", response_model=CourseDTO)
+async def update_course_status(
+    course_id: str,
+    request: UpdateCourseStatusRequest,
+    actor_id: str = Depends(require_actor_id),
+    service: CourseService = Depends(get_service),
+) -> CourseDTO:
+    try:
+        return await service.update_status(
+            course_id=course_id,
+            new_status=request.status,
+            actor_id=actor_id,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc

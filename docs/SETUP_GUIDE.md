@@ -37,6 +37,23 @@ python -m alembic upgrade head
 - `APP_AUTO_INIT_DB=false` — базовый dev/prod режим; schema управляется Alembic.
 - `APP_DB_BOOTSTRAP_MODE=alembic` — использовать только вместе с `APP_AUTO_INIT_DB=true`, когда нужен автопрогон миграций на старте.
 - `APP_DB_BOOTSTRAP_MODE=metadata` — только для изолированных тестовых окружений.
+- После любых ручных изменений схемы truth-source остаётся Alembic history.
+
+## Local Database Reset / Stamp Workflow (PowerShell)
+- **Fresh reset (recommended for local SQLite):**
+  ```powershell
+  if (Test-Path "var\app.sqlite3") { Remove-Item -LiteralPath "var\app.sqlite3" -Force }
+  python -m alembic upgrade head
+  ```
+- **Stamp existing schema without DDL (только если структура уже вручную совпадает с head):**
+  ```powershell
+  python -m alembic stamp head
+  ```
+- **Rebuild from scratch after stamp mistakes:**
+  ```powershell
+  if (Test-Path "var\app.sqlite3") { Remove-Item -LiteralPath "var\app.sqlite3" -Force }
+  python -m alembic upgrade head
+  ```
 
 ## Running the App
 ```powershell

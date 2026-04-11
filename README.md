@@ -33,6 +33,11 @@ Premium Hebrew-first workstation для русскоязычных студен�
    ```
 
 По умолчанию `APP_AUTO_INIT_DB=false`, и dev schema принадлежит Alembic. Режим `APP_DB_BOOTSTRAP_MODE=metadata` разрешён только для изолированных тестовых сценариев.
+При конфликте локальной схемы и миграций используйте reset:
+```powershell
+if (Test-Path "var\app.sqlite3") { Remove-Item -LiteralPath "var\app.sqlite3" -Force }
+python -m alembic upgrade head
+```
 
 ## Architecture Diagram (high level)
 ```text

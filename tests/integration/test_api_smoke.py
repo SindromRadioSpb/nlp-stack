@@ -188,6 +188,73 @@ async def test_actor_mismatch_returns_forbidden(api_client: AsyncClient) -> None
 
 
 @pytest.mark.asyncio
+async def test_course_status_lifecycle_and_filters(api_client: AsyncClient) -> None:
+    seeded = await _seed_api_baseline()
+
+    create_course_response = await api_client.post(
+        "/api/v1/courses/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "title": "Lifecycle Course",
+            "description": "Status lifecycle",
+            "owner_user_id": seeded["teacher_id"],
+            "organization_id": seeded["organization_id"],
+        },
+    )
+    assert create_course_response.status_code == 200
+    created_course = create_course_response.json()
+    assert created_course["status"] == "draft"
+
+    forbidden_status_change = await api_client.post(
+        f"/api/v1/courses/{created_course['course_id']}/status",
+        headers={"X-Actor-Id": "reviewer-api"},
+        json={"status": "active"},
+    )
+    assert forbidden_status_change.status_code == 403
+
+    activate_response = await api_client.post(
+        f"/api/v1/courses/{created_course['course_id']}/status",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={"status": "active"},
+    )
+    assert activate_response.status_code == 200
+    assert activate_response.json()["status"] == "active"
+
+    active_list_response = await api_client.get(
+        "/api/v1/courses/",
+        params={"organization_id": seeded["organization_id"], "status": "active"},
+    )
+    assert active_list_response.status_code == 200
+    assert any(
+        item["course_id"] == created_course["course_id"]
+        for item in active_list_response.json()
+    )
+
+    archive_response = await api_client.post(
+        f"/api/v1/courses/{created_course['course_id']}/status",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={"status": "archived"},
+    )
+    assert archive_response.status_code == 200
+    assert archive_response.json()["status"] == "archived"
+
+    invalid_transition = await api_client.post(
+        f"/api/v1/courses/{created_course['course_id']}/status",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={"status": "draft"},
+    )
+    assert invalid_transition.status_code == 400
+    assert "Invalid status transition" in invalid_transition.json()["detail"]
+
+    invalid_filter = await api_client.get(
+        "/api/v1/courses/",
+        params={"organization_id": seeded["organization_id"], "status": "unknown"},
+    )
+    assert invalid_filter.status_code == 400
+    assert "Unsupported course status" in invalid_filter.json()["detail"]
+
+
+@pytest.mark.asyncio
 async def test_readiness_returns_503_when_schema_is_missing(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

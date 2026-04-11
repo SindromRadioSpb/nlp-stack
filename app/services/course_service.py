@@ -3,6 +3,7 @@ from __future__ import annotations
 from uuid import uuid4
 
 from sqlalchemy import select
+from pydantic import Field
 
 from app.dto.common import DTOModel
 from infra.db.models.course_models import Course
@@ -28,7 +29,7 @@ class ModuleDTO(DTOModel):
     target_levels: list
     target_skills: list
     status: str
-    lessons: list[LessonDTO] = []
+    lessons: list[LessonDTO] = Field(default_factory=list)
 
 
 class CohortDTO(DTOModel):
@@ -45,8 +46,16 @@ class CourseDTO(DTOModel):
     description: str | None = None
     owner_user_id: str | None = None
     status: str
-    modules: list[ModuleDTO] = []
-    cohorts: list[CohortDTO] = []
+    modules: list[ModuleDTO] = Field(default_factory=list)
+    cohorts: list[CohortDTO] = Field(default_factory=list)
+
+
+ALLOWED_COURSE_STATUSES = {"draft", "active", "archived"}
+ALLOWED_STATUS_TRANSITIONS = {
+    "draft": {"active", "archived"},
+    "active": {"archived"},
+    "archived": set(),
+}
 
 
 class CourseService:
@@ -73,15 +82,29 @@ class CourseService:
             await uow.commit()
             return CourseDTO.model_validate(row.to_dict())
 
-    async def list_courses(self, organization_id: str | None = None) -> list[CourseDTO]:
+    async def list_courses(
+        self,
+        organization_id: str | None = None,
+        status: str | None = None,
+    ) -> list[CourseDTO]:
+        if status is not None and status not in ALLOWED_COURSE_STATUSES:
+            raise ValueError(
+                f"Unsupported course status '{status}'. "
+                f"Expected one of: {sorted(ALLOWED_COURSE_STATUSES)}"
+            )
         async with SQLAlchemyUnitOfWork(self._session_factory) as uow:
-            if organization_id:
+            if organization_id and status == "active":
+                rows = await uow.courses.get_active_for_org(organization_id)
+            elif organization_id:
                 rows = await uow.courses.get_all_for_org(organization_id)
             else:
-                result = await uow.session.execute(
-                    select(Course).order_by(Course.course_id.desc())
-                )
+                stmt = select(Course).order_by(Course.course_id.desc())
+                if status is not None:
+                    stmt = stmt.where(Course.status == status)
+                result = await uow.session.execute(stmt)
                 rows = list(result.scalars().all())
+            if status is not None and organization_id:
+                rows = [row for row in rows if row.status == status]
             return [CourseDTO.model_validate(row.to_dict()) for row in rows]
 
     async def get_by_id(
@@ -113,3 +136,37 @@ class CourseService:
                 ]
 
             return CourseDTO(**course.to_dict(), modules=modules, cohorts=cohorts)
+
+    async def update_status(
+        self,
+        *,
+        course_id: str,
+        new_status: str,
+        actor_id: str,
+    ) -> CourseDTO:
+        if new_status not in ALLOWED_COURSE_STATUSES:
+            raise ValueError(
+                f"Unsupported course status '{new_status}'. "
+                f"Expected one of: {sorted(ALLOWED_COURSE_STATUSES)}"
+            )
+
+        async with SQLAlchemyUnitOfWork(self._session_factory) as uow:
+            course = await uow.courses.get_by_id(course_id)
+            if course is None:
+                raise LookupError("Course not found.")
+            if course.owner_user_id != actor_id:
+                raise PermissionError("Only course owner can change course status.")
+            if course.status == new_status:
+                return CourseDTO.model_validate(course.to_dict())
+
+            allowed_transitions = ALLOWED_STATUS_TRANSITIONS.get(course.status, set())
+            if new_status not in allowed_transitions:
+                raise ValueError(
+                    f"Invalid status transition '{course.status}' -> '{new_status}'."
+                )
+
+            updated = await uow.courses.update_status(course_id, new_status)
+            if updated is None:
+                raise LookupError("Course not found.")
+            await uow.commit()
+            return CourseDTO.model_validate(updated.to_dict())
