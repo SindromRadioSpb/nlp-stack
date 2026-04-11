@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -67,7 +68,11 @@ class AppSettings(BaseSettings):
         alias="APP_CORS_ORIGINS",
     )
     api_prefix: str = Field(default="/api/v1", alias="APP_API_PREFIX")
-    auto_init_db: bool = Field(default=True, alias="APP_AUTO_INIT_DB")
+    auto_init_db: bool = Field(default=False, alias="APP_AUTO_INIT_DB")
+    db_bootstrap_mode: Literal["alembic", "metadata"] = Field(
+        default="alembic",
+        alias="APP_DB_BOOTSTRAP_MODE",
+    )
 
 
 class Settings:

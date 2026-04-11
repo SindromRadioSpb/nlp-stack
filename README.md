@@ -11,26 +11,28 @@ Premium Hebrew-first workstation для русскоязычных студен�
 ## Quick Start (dev)
 1. Install Python 3.12+ (target) and create venv.
 2. Install deps:
-   ```bash
+   ```powershell
    pip install fastapi uvicorn sqlalchemy aiosqlite asyncpg alembic dependency-injector pydantic-settings httpx asgi-lifespan pytest pytest-asyncio ruff
    ```
 3. Configure env:
-   ```bash
-   cp .env.example .env
+   ```powershell
+   Copy-Item .env.example .env
    ```
 4. Bootstrap local DB (SQLite):
-   ```bash
-   alembic upgrade head
+   ```powershell
+   python -m alembic upgrade head
    ```
 5. Run app:
-   ```bash
+   ```powershell
    uvicorn app.main:app --reload
    ```
 6. Run smoke + tests:
-   ```bash
+   ```powershell
    python -m pytest -q tests/integration/test_uow_repositories_async.py
    python -m pytest -q tests/integration/test_api_smoke.py
    ```
+
+По умолчанию `APP_AUTO_INIT_DB=false`, и dev schema принадлежит Alembic. Режим `APP_DB_BOOTSTRAP_MODE=metadata` разрешён только для изолированных тестовых сценариев.
 
 ## Architecture Diagram (high level)
 ```text
@@ -93,25 +95,25 @@ docs/                # architecture, roadmap, setup, ADR
 
 ## Development
 - Run app:
-  ```bash
+  ```powershell
   uvicorn app.main:app --reload
   ```
 - Current infra tests:
-  ```bash
+  ```powershell
   python -m pytest -q tests/integration/test_uow_repositories_async.py
   ```
 - Current API smoke:
-  ```bash
+  ```powershell
   python -m pytest -q tests/integration/test_api_smoke.py
   ```
 - Full tests:
-  ```bash
-  pytest -q
+  ```powershell
+  python -m pytest -q
   ```
 - Lint/format:
-  ```bash
-  ruff check .
-  ruff format .
+  ```powershell
+  python -m ruff check .
+  python -m ruff format .
   ```
 
 ## Hebrew-First Notes

@@ -19,6 +19,7 @@ async def api_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("DB_DRIVER", "sqlite")
     monkeypatch.setenv("DB_SQLITE_PATH", str(db_path))
     monkeypatch.setenv("APP_AUTO_INIT_DB", "true")
+    monkeypatch.setenv("APP_DB_BOOTSTRAP_MODE", "metadata")
     monkeypatch.setenv("APP_DEBUG", "false")
 
     reload_settings()
@@ -153,6 +154,7 @@ async def test_app_health_and_auth_smoke(api_client: AsyncClient) -> None:
     health_response = await api_client.get("/api/v1/health/")
     assert health_response.status_code == 200
     assert health_response.json()["database"] == "connected"
+    assert health_response.json()["schema_state"] == "ready"
 
     readiness_response = await api_client.get("/api/v1/health/ready")
     assert readiness_response.status_code == 200
@@ -168,6 +170,51 @@ async def test_app_health_and_auth_smoke(api_client: AsyncClient) -> None:
         },
     )
     assert unauthorized_response.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_actor_mismatch_returns_forbidden(api_client: AsyncClient) -> None:
+    mismatch_response = await api_client.post(
+        "/api/v1/courses/",
+        headers={"X-Actor-Id": "teacher-api-1"},
+        json={
+            "title": "Forbidden",
+            "description": "Actor mismatch",
+            "owner_user_id": "teacher-api-2",
+            "organization_id": "org-api",
+        },
+    )
+    assert mismatch_response.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_readiness_returns_503_when_schema_is_missing(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db_path = tmp_path / "api-schema-missing.sqlite3"
+    monkeypatch.setenv("DB_DRIVER", "sqlite")
+    monkeypatch.setenv("DB_SQLITE_PATH", str(db_path))
+    monkeypatch.setenv("APP_AUTO_INIT_DB", "false")
+    monkeypatch.setenv("APP_DB_BOOTSTRAP_MODE", "alembic")
+    monkeypatch.setenv("APP_DEBUG", "false")
+
+    reload_settings()
+    reset_container()
+    app = create_app()
+
+    async with LifespanManager(app):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(
+            transport=transport,
+            base_url="http://testserver",
+        ) as client:
+            readiness_response = await client.get("/api/v1/health/ready")
+            assert readiness_response.status_code == 503
+            assert "schema is not ready" in readiness_response.json()["detail"]
+
+    reset_container()
+    reload_settings()
 
 
 @pytest.mark.asyncio

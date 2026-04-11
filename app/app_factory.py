@@ -10,7 +10,7 @@ from api.v1 import assignments, courses, glossary, health, packages, readings, r
 from api.v1.middleware import generic_exception_handler, validation_exception_handler
 from app.config import get_settings
 from app.container import get_container
-from infra.db.session import init_db
+from infra.db.bootstrap import bootstrap_database
 
 
 @asynccontextmanager
@@ -29,7 +29,7 @@ async def lifespan(app: FastAPI):
         ]
     )
     if settings.database.is_sqlite and settings.app.auto_init_db:
-        await init_db(engine=container.engine())
+        await bootstrap_database(settings=settings, engine=container.engine())
     try:
         yield
     finally:

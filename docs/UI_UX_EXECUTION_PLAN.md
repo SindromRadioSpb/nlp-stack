@@ -151,26 +151,38 @@
 ## Workspace Contracts
 
 ### Student Workspace Contract
+- Workflow contract (`PATCH-038`):
+  `ContentPackage -> TextUnit -> Token/Lemma -> Assignment/LearningState`
 - Primary loop:
-  continue learning -> open package -> inspect text -> inspect linguistic layer -> act -> save progress -> return
+  continue learning -> open `ContentPackage` -> traverse `TextUnit` sequence -> drill down into `Token/Lemma` -> execute assignment/review action -> persist `LearningState` -> return to next action
 - Core visible states:
-  reading status, ambiguity state, next action, assignment state
+  package publication state, unit progression, ambiguity/confidence state, assignment state, learning-state next action
+- Required payload alignment:
+  reading payload must carry `package_id`, ordered units, per-unit bilingual fields, linguistic references, assignment linkage, and learner progress pointers
 - Anti-patterns:
   teacher CRUD controls, reviewer queue logic, admin config noise
 
 ### Teacher Authoring Workspace Contract
+- Workflow contract (`PATCH-039`):
+  `SourceDocument -> ContentPackage -> Glossary -> ExerciseSet -> Assignment`
 - Primary loop:
-  import/adapt -> inspect package -> curate glossary -> create pedagogical assets -> prepare publish
+  import `SourceDocument` -> build/adapt `ContentPackage` -> curate `Glossary` -> assemble `ExerciseSet` -> prepare `Assignment` and publish gate inputs
 - Core visible states:
-  package lifecycle, glossary readiness, exercise readiness, publish blockers
+  source ingestion state, package lifecycle, glossary readiness, exercise readiness, publish blockers
+- Required payload alignment:
+  authoring payloads must preserve source-document provenance, package status, glossary readiness signals, and assignment publish prerequisites
 - Anti-patterns:
   generic entity forms without workflow continuity
 
 ### Reviewer / Governance Workspace Contract
+- Workflow contract (`PATCH-040`):
+  `ReviewBundle -> ArtifactVersion -> Decision -> AuditEvent`
 - Primary loop:
-  review queue -> inspect diff -> inspect provenance/confidence -> decide -> audit visibility
+  open `ReviewBundle` queue -> inspect `ArtifactVersion` diff/context -> take `Decision` -> verify resulting `AuditEvent` and publish consequence
 - Core visible states:
   status, severity, assignee, version relation, publish consequence
+- Required payload alignment:
+  review payloads must expose version lineage, decision preconditions, provenance/confidence markers, and generated audit event metadata
 - Anti-patterns:
   review state hidden behind low-signal metadata or disconnected admin paths
 

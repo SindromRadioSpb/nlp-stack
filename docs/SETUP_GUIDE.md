@@ -13,12 +13,12 @@
 - VS Code / PyCharm
 
 ## Development Setup (SQLite)
-```bash
+```powershell
 python -m venv .venv
-source .venv/bin/activate  # on Windows use: .venv\\Scripts\\activate
+.\.venv\Scripts\Activate.ps1
 pip install fastapi uvicorn sqlalchemy aiosqlite asyncpg alembic dependency-injector pydantic-settings httpx asgi-lifespan pytest pytest-asyncio ruff
-cp .env.example .env
-alembic upgrade head
+Copy-Item .env.example .env
+python -m alembic upgrade head
 python -m pytest -q
 ```
 
@@ -29,21 +29,26 @@ python -m pytest -q
    - `DATABASE_URL=postgresql+psycopg://...`
 
 ## Alembic Setup
-```bash
-alembic upgrade head
+```powershell
+python -m alembic upgrade head
 ```
 
+## Bootstrap Discipline
+- `APP_AUTO_INIT_DB=false` — базовый dev/prod режим; schema управляется Alembic.
+- `APP_DB_BOOTSTRAP_MODE=alembic` — использовать только вместе с `APP_AUTO_INIT_DB=true`, когда нужен автопрогон миграций на старте.
+- `APP_DB_BOOTSTRAP_MODE=metadata` — только для изолированных тестовых окружений.
+
 ## Running the App
-```bash
+```powershell
 uvicorn app.main:app --reload
 ```
 
 ## Running Current Checks
-```bash
+```powershell
 python -m pytest -q tests/integration/test_uow_repositories_async.py
 python -m pytest -q tests/integration/test_api_smoke.py
-ruff check .
-ruff format --check .
+python -m ruff check .
+python -m ruff format --check .
 ```
 
 ## Troubleshooting
