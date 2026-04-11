@@ -112,8 +112,6 @@
   - workspace contracts, navigation model, Hebrew-first interaction rules и repeatable learning loop.
 
 ## Next Up
-- `EP-013` Teacher Authoring Production Shell
-  После verified student loop следующий product-facing шаг теперь в teacher production surface.
 - `EP-013` Reviewer / Governance Production Shell
   Governance surface должен стать реальной рабочей оболочкой после teacher shell.
 - `EP-006` Course / Cohort / Admin Operations
@@ -158,6 +156,7 @@
 | PATCH-042 | EP-013 | Empty/loading/error/review states matrix | tests | `verified` | `unassigned` | PATCH-038, PATCH-039, PATCH-040 | `docs/UI_UX_EXECUTION_PLAN.md`, `docs/GAP_ANALYSIS.md`, future tests | Для P0 surfaces определены non-happy-path states и evidence expectations. | `doc_only` | Matrix добавлен в canonical UX execution doc. |
 | PATCH-043 | EP-013 | UX acceptance and verification matrix | tests | `verified` | `unassigned` | PATCH-041, PATCH-042 | `docs/UI_UX_EXECUTION_PLAN.md`, `docs/EPIC_PATCH_REGISTER.md` | Для UI/UX delivery задана связь между `doc_only`, `code_present`, `tested`, `runtime_verified`. | `doc_only`, `tested` | Делает UX delivery measurable уже на control-plane уровне. |
 | PATCH-044 | EP-013 | Student Reading Workspace production vertical slice | core | `verified` | `unassigned` | PATCH-038, PATCH-041, EP-001, EP-002, EP-003, EP-012 | `app/presentation/*`, `app/templates/*`, `app/static/*`, `app/services/student_workspace_service.py`, `tests/integration/` | Первый real production surface доступен как student home + reading workspace с split-view, progress continuity, package/review visibility и honest empty/error states. | `code_present`, `tested`, `runtime_verified` | Реализован server-rendered workspace без отдельного frontend stack; HTML surface и honest non-happy paths подтверждены integration tests. |
+| PATCH-045 | EP-013 | Teacher Authoring Workspace production shell | core | `verified` | `unassigned` | PATCH-039, PATCH-041, PATCH-044, PATCH-032 | `app/presentation/teacher_workspace.py`, `app/templates/teacher_*.html`, `app/services/teacher_workspace_service.py`, `tests/integration/` | Teacher получает production shell с import/package creation, authoring context, glossary readiness, publish blockers и honest permission/error states. | `code_present`, `tested`, `runtime_verified` | Реализован server-rendered teacher home + package workspace поверх verified authoring-context contracts, без premature frontend stack. |
 | PATCH-032 | EP-005 | SRS queue and next-action baseline | core | `verified` | `unassigned` | PATCH-026 | `app/services/learning_state_service.py`, `infra/db/repositories/learning_repository.py`, `tests/integration/` | SRS и next actions появляются как repeatable loop. | `tested`, `runtime_verified` | `srs_card` queue теперь участвует в learner-facing continuity; due queue, review action и next-action resolution подтверждены integration tests без drift между state и event log. |
 | PATCH-033 | EP-006 | Cohort/admin operational APIs | core | `deferred` | `unassigned` | PATCH-025, PATCH-024, PATCH-035 | `api/v1/courses.py`, future admin surfaces, `tests/integration/` | Course/cohort/admin operations выходят за рамки shell CRUD и получают ясные workspace contracts. | `tested`, `runtime_verified` | Не активировать, пока service completeness ещё не закрыт. |
 
@@ -199,15 +198,15 @@
 
 ## Current Snapshot (post-PROMPT 8)
 - **Runnable now**
-  Alembic baseline, FastAPI shell, DI/bootstrap, `app/main.py`, health/readiness endpoints, базовые content/review/assignment/course surfaces, API smoke.
+  Alembic baseline, FastAPI shell, DI/bootstrap, `app/main.py`, health/readiness endpoints, базовые content/review/assignment/course surfaces, API smoke, student/teacher server-rendered workspaces.
 - **Verified now**
-  Async repositories/UoW integration tests, API smoke tests, runtime import, app startup, schema-aware health/readiness, auth mismatch tests, course lifecycle/governance behavioural tests, learning progress/events behavioural tests, event-driven analytics behavioural tests, reading/package/glossary behavioural matrix, review/publish invariants, audit trail coverage, query/index tuning groundwork, lint and format checks.
+  Async repositories/UoW integration tests, API smoke tests, runtime import, app startup, schema-aware health/readiness, auth mismatch tests, course lifecycle/governance behavioural tests, learning progress/events behavioural tests, event-driven analytics behavioural tests, reading/package/glossary behavioural matrix, review/publish invariants, audit trail coverage, query/index tuning groundwork, Student Reading Workspace slice (`PATCH-044`), SRS queue baseline (`PATCH-032`), Teacher Authoring Workspace shell (`PATCH-045`), lint and format checks.
 - **Incomplete now**
-  Service completeness beyond current baseline, behavioural API coverage beyond smoke, bootstrap/migration hardening, full learning/SRS loop, analytics completeness, real NLP/document pipeline/speech/provider router runtime.
+  Service completeness beyond current baseline, behavioural API coverage beyond smoke, bootstrap/migration hardening, reviewer/governance production shell, analytics completeness, real NLP/document pipeline/speech/provider router runtime.
 - **UI/UX state now**
-  Workspace strategy и Hebrew-first interaction logic уже governing, но только сейчас оформляются как execution control plane и delivery track; real surface implementation ещё впереди.
+  Workspace strategy и Hebrew-first interaction logic уже governing; student и teacher production slices запущены, reviewer/governance shell остаётся следующим role-based surface.
 - **Immediate focus**
-  Расширять teacher authoring production shell над уже verified authoring/SRS baseline, затем переходить к reviewer/governance production shell.
+  Расширять reviewer/governance production shell над уже verified governance context, затем углублять multi-role service completeness и surface hardening.
 
 Этот snapshot должен оставаться согласованным с `README.md`, `docs/GAP_ANALYSIS.md`, `docs/ARCHITECTURE.md` и `docs/UI_UX_EXECUTION_PLAN.md`.
 

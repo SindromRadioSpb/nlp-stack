@@ -21,14 +21,14 @@
 Текущее baseline даёт уже не только “data spine”, но и runnable application shell:
 - Application Layer (config/DI/bootstrap/use-case orchestration) — минимально runnable.
 - API Layer (FastAPI routes/auth skeleton/middleware) — минимально runnable и покрыт smoke.
-- UI/UX execution/control plane — теперь ведётся как отдельный delivery track; первый role-specific surface уже реализован как Student Reading Workspace, остальные production shells ещё не реализованы.
+- UI/UX execution/control plane — теперь ведётся как отдельный delivery track; Student Reading Workspace и Teacher Authoring Workspace уже реализованы, reviewer/governance shell остаётся следующим production gap.
 - NLP/AI adapters и document pipeline runtime — по-прежнему отсутствуют.
 
 Это больше не блокирует системный запуск приложения, но всё ещё ограничивает продуктовую полноту Iteration 1, глубину Hebrew-first сценариев и зрелость workspace delivery.
 
 Planning note:
 - **Strategic level:** service completeness остаётся незавершённым направлением до закрытия полного EP-002/EP-005 scope.
-- **Immediate execution level:** после закрытия PATCH-032 фокус смещён на teacher authoring shell expansion и затем на reviewer/governance shell expansion.
+- **Immediate execution level:** teacher authoring shell expansion закрыт; следующий фокус смещён на reviewer/governance shell expansion и затем на дальнейшее service/surface hardening.
 
 ## Layer Readiness (from report)
 | Layer | Readiness | Notes |
@@ -39,14 +39,14 @@ Planning note:
 | Services | 84–90% | core content/glossary/review/assignment/course/learning/analytics runtime усилен, базовый perf/index слой закрыт; SRS queue baseline добавлен, дальнейший policy hardening и richer shells остаются неполными |
 | ORM/repositories/UoW | 84–92% | relationships + async repositories + concrete UoW + integration tests |
 | Application/API | 55–68% | runnable baseline есть, но coverage пока smoke-level и service layer ещё не полный |
-| UI/UX execution/control plane | 50–62% | governing logic сильная, первый student production surface уже запущен; teacher/reviewer production shells и richer premium surfaces ещё впереди |
+| UI/UX execution/control plane | 60–70% | governing logic сильная, student и teacher production surfaces уже запущены; reviewer shell и richer premium surfaces ещё впереди |
 | NLP/AI/document pipeline | 0–5% | полностью отсутствуют |
 
 ## Priority Matrix
 | Priority | Work item | Why now |
 |---|---|---|
 | Urgent | Service completeness (`learning_state`, `analytics`, deeper orchestration) | runnable shell уже есть, следующий реальный риск теперь в неполном application layer |
-| Urgent | Teacher authoring production shell expansion | после закрытия PATCH-032 следующий незакрытый product gap теперь в teacher-facing production surface |
+| Urgent | Reviewer/governance production shell expansion | после teacher shell следующий незакрытый product gap теперь в governance-facing production surface |
 | Important | Bootstrap/migration discipline as merge ritual | migration smoke должен выполняться системно, а не выборочно |
 | Important | Extend governance/API regression matrix | после закрытия базового matrix нужна поддержка новых сценариев без drift |
 | Important | Hardening of bootstrap/Alembic workflow | нужно закрепить repeatable startup и migration discipline |

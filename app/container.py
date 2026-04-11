@@ -12,6 +12,7 @@ from app.services import (
     LearningStateService,
     ReviewService,
     StudentWorkspaceService,
+    TeacherWorkspaceService,
 )
 from infra.db.session import build_async_engine, build_async_session_factory
 
@@ -28,6 +29,7 @@ class Container(containers.DeclarativeContainer):
             "api.v1.readings",
             "api.v1.review",
             "app.presentation.student_workspace",
+            "app.presentation.teacher_workspace",
         ]
     )
 
@@ -67,6 +69,12 @@ class Container(containers.DeclarativeContainer):
         StudentWorkspaceService,
         content_package_service=content_package_service,
         learning_state_service=learning_state_service,
+    )
+    teacher_workspace_service = providers.Factory(
+        TeacherWorkspaceService,
+        session_factory=session_factory,
+        content_package_service=content_package_service,
+        glossary_service=glossary_service,
     )
 
 

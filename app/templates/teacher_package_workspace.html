@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Teacher Authoring Workspace</title>
+    <link rel="stylesheet" href="{{ request.url_for('static', path='student_workspace.css') }}">
+</head>
+<body class="workspace-shell workspace-reading">
+    <main class="workspace-frame workspace-frame--reading">
+        <header class="workspace-header">
+            <div>
+                <p class="eyebrow">Teacher Authoring Workspace</p>
+                <h1>{{ workspace.authoring_context.package.package_id }}</h1>
+                <p class="hero-copy">
+                    Source ingestion state, glossary readiness, publish blockers and package lifecycle are visible in one operational shell.
+                </p>
+            </div>
+            <div class="header-actions">
+                <a class="secondary-link" href="{{ request.url_for('teacher_home', teacher_id=workspace.teacher_id) }}">Back to teacher home</a>
+                <span class="meta-chip">Review {{ workspace.authoring_context.package.review_state }}</span>
+            </div>
+        </header>
+
+        {% if notice %}
+        <section class="notice-banner">{{ notice }}</section>
+        {% endif %}
+
+        {% if error %}
+        <section class="notice-banner notice-banner--error">{{ error }}</section>
+        {% endif %}
+
+        <section class="teacher-layout">
+            <aside class="reading-rail">
+                <div class="rail-panel">
+                    <h2>Authoring Context</h2>
+                    <dl class="card-facts">
+                        <div>
+                            <dt>Source ingestion</dt>
+                            <dd>{{ workspace.authoring_context.source_ingestion_state or "Unknown" }}</dd>
+                        </div>
+                        <div>
+                            <dt>Package lifecycle</dt>
+                            <dd>{{ workspace.authoring_context.package.status }}</dd>
+                        </div>
+                        <div>
+                            <dt>Target level</dt>
+                            <dd>{{ workspace.authoring_context.package.target_level }}</dd>
+                        </div>
+                        <div>
+                            <dt>Text units</dt>
+                            <dd>{{ workspace.text_units_count }}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Glossary readiness</h2>
+                    <dl class="card-facts">
+                        <div>
+                            <dt>Candidates</dt>
+                            <dd>{{ workspace.authoring_context.glossary_readiness["candidate_count"] }}</dd>
+                        </div>
+                        <div>
+                            <dt>Unresolved</dt>
+                            <dd>{{ workspace.authoring_context.glossary_readiness["unresolved_candidate_count"] }}</dd>
+                        </div>
+                        <div>
+                            <dt>Approved entries</dt>
+                            <dd>{{ workspace.approved_glossary_entries_count }}</dd>
+                        </div>
+                    </dl>
+                    <form method="post" action="{{ request.url_for('extract_teacher_candidates', teacher_id=workspace.teacher_id, package_id=workspace.authoring_context.package.package_id) }}">
+                        <button class="action-button action-button--secondary" type="submit">Extract glossary candidates</button>
+                    </form>
+                </div>
+            </aside>
+
+            <section class="teacher-stage">
+                <div class="rail-panel">
+                    <h2>Assignment publish prerequisites</h2>
+                    <ul class="event-list">
+                        <li>
+                            <strong>Current version snapshot</strong>
+                            <span>{{ "ready" if workspace.authoring_context.assignment_publish_prerequisites["has_current_version"] else "missing" }}</span>
+                        </li>
+                        <li>
+                            <strong>Review approval</strong>
+                            <span>{{ "ready" if workspace.authoring_context.assignment_publish_prerequisites["review_is_approved"] else "pending" }}</span>
+                        </li>
+                        <li>
+                            <strong>Package status published</strong>
+                            <span>{{ "ready" if workspace.authoring_context.assignment_publish_prerequisites["package_status_is_published"] else "not published" }}</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Publish blockers</h2>
+                    <ul class="event-list">
+                        {% for blocker in workspace.publish_blockers %}
+                        <li>
+                            <strong>Operational signal</strong>
+                            <span>{{ blocker }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

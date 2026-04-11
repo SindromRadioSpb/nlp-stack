@@ -224,6 +224,8 @@
   runtime покрывает due queue, review action и next-action continuity через `srs_card`, learner-bound APIs и student workspace widgets.
 - `Teacher authoring context payload`:
   runtime покрывает `source_ingestion_state`, `glossary_readiness`, `assignment_publish_prerequisites` через dedicated authoring-context endpoint.
+- `Teacher authoring workspace surface`:
+  runtime now includes a first production server-rendered teacher home + package workspace shell over the verified authoring-context boundary.
 - `Reviewer governance context payload`:
   runtime покрывает `version_lineage`, `decision_preconditions`, `latest_decision`, `audit_event_types_recent` через dedicated bundle-context endpoint.
 - `Remaining alignment gaps`:
@@ -251,15 +253,15 @@
 
 ### Next Phase
 - P0 workspace implementation surfaces:
-  - Teacher authoring workspace
   - Reviewer/governance workspace
-- behavioural validation of payloads and state transitions
-- teacher/reviewer production shell expansion over verified runtime contracts
+- behavioural validation of reviewer/governance payloads and state transitions
+- reviewer production shell expansion over verified runtime contracts
 
 ### Vertical Slice Rule
 - UI implementation идёт не “после всего backend” и не “сразу для всех ролей”, а по surface readiness-gates.
 - Первый production slice: Student Reading Workspace уже реализован поверх verified runtime contracts.
-- Teacher/Reviewer runtime alignment уже закрыт; следующий шаг для них — production shell/components implementation над verified contracts.
+- Второй production slice: Teacher Authoring Workspace уже реализован поверх verified authoring contracts.
+- Reviewer runtime alignment уже закрыт; следующий шаг для него — production shell/components implementation над verified contracts.
 
 ### Readiness Gates for Surface Implementation
 | Gate | Requirement |

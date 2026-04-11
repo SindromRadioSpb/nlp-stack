@@ -65,6 +65,22 @@ class ContentPackageRepository:
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 
+    async def get_all_for_creator(
+        self,
+        created_by: str,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[ContentPackage]:
+        stmt = (
+            select(ContentPackage)
+            .where(ContentPackage.created_by == created_by)
+            .order_by(ContentPackage.package_id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
     async def create(self, **kwargs) -> ContentPackage:
         row = ContentPackage(**kwargs)
         self.session.add(row)
@@ -192,6 +208,22 @@ class SourceDocumentRepository:
         stmt = (
             select(SourceDocument)
             .where(SourceDocument.organization_id == organization_id)
+            .order_by(SourceDocument.document_id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def get_all_for_creator(
+        self,
+        created_by: str,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[SourceDocument]:
+        stmt = (
+            select(SourceDocument)
+            .where(SourceDocument.created_by == created_by)
             .order_by(SourceDocument.document_id.desc())
             .offset(offset)
             .limit(limit)

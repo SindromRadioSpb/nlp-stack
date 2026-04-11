@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Teacher Workspace</title>
+    <link rel="stylesheet" href="{{ request.url_for('static', path='student_workspace.css') }}">
+</head>
+<body class="workspace-shell workspace-home">
+    <main class="workspace-frame">
+        <section class="hero-panel">
+            <p class="eyebrow">Teacher Workspace</p>
+            <h1>Authoring shell over verified package contracts</h1>
+            <p class="hero-copy">
+                This production slice keeps the teacher flow operational: source ingestion state,
+                package lifecycle continuity, glossary readiness and publish blockers.
+            </p>
+            <div class="hero-meta">
+                <span class="meta-chip">Teacher {{ workspace.teacher_id }}</span>
+                <span class="meta-chip">Sources {{ workspace.source_documents|length }}</span>
+                <span class="meta-chip">Packages {{ workspace.packages|length }}</span>
+            </div>
+        </section>
+
+        {% if notice %}
+        <section class="notice-banner">{{ notice }}</section>
+        {% endif %}
+
+        {% if error %}
+        <section class="notice-banner notice-banner--error">{{ error }}</section>
+        {% endif %}
+
+        {% if workspace.empty_state_title %}
+        <section class="empty-state">
+            <h2>{{ workspace.empty_state_title }}</h2>
+            <p>{{ workspace.empty_state_detail }}</p>
+        </section>
+        {% else %}
+        <section class="teacher-layout">
+            <aside class="reading-rail">
+                <div class="rail-panel">
+                    <h2>Teacher Import / Package Creation</h2>
+                    <p class="rail-note">
+                        Create the first operational package directly from an existing source document.
+                    </p>
+                    <form class="workspace-form" method="post" action="{{ request.url_for('create_teacher_package', teacher_id=workspace.teacher_id) }}">
+                        <label class="field-group">
+                            <span>Source document</span>
+                            <select name="source_document_id" required>
+                                {% for source in workspace.source_documents %}
+                                <option value="{{ source.document_id }}">
+                                    {{ source.title }} · {{ source.ingestion_status }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label class="field-group">
+                            <span>Target level</span>
+                            <input type="text" name="target_level" value="A1" required>
+                        </label>
+                        <label class="field-group">
+                            <span>Lesson ID (optional)</span>
+                            <input type="text" name="lesson_id" placeholder="lesson-api">
+                        </label>
+                        <button class="action-button" type="submit">Create package from source</button>
+                    </form>
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Available source documents</h2>
+                    <ul class="event-list">
+                        {% for source in workspace.source_documents %}
+                        <li>
+                            <strong>{{ source.title }}</strong>
+                            <span>{{ source.document_id }} · ingestion {{ source.ingestion_status }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </aside>
+
+            <section class="teacher-stage">
+                <div class="rail-panel">
+                    <h2>Authoring packages</h2>
+                    <div class="card-grid">
+                        {% for card in workspace.packages %}
+                        <article class="package-card">
+                            <div class="card-topline">
+                                <span class="status-pill">Status {{ card.package.status }}</span>
+                                <span class="status-pill status-pill--muted">Review {{ card.package.review_state }}</span>
+                            </div>
+                            <h3>{{ card.package.package_id }}</h3>
+                            <p class="card-description">
+                                {{ card.package.package_kind }} · target {{ card.package.target_level }}
+                            </p>
+                            <dl class="card-facts">
+                                <div>
+                                    <dt>Source</dt>
+                                    <dd>{{ card.package.source_document_id or "Not linked" }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Version</dt>
+                                    <dd>{{ card.package.current_version_id or "No snapshot yet" }}</dd>
+                                </div>
+                            </dl>
+                            <a class="card-cta" href="{{ request.url_for('teacher_package_workspace', teacher_id=workspace.teacher_id, package_id=card.package.package_id) }}">
+                                {{ card.entry_label }}
+                            </a>
+                        </article>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+        </section>
+        {% endif %}
+    </main>
+</body>
+</html>

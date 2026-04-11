@@ -1029,6 +1029,80 @@ async def test_srs_queue_and_next_action_repeatable_loop(
 
 
 @pytest.mark.asyncio
+async def test_teacher_home_workspace_shows_authoring_entrypoints(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+
+    response = await api_client.get(f"/workspace/teacher/{seeded['teacher_id']}")
+    assert response.status_code == 200
+    assert "Teacher Workspace" in response.text
+    assert "Teacher Import / Package Creation" in response.text
+    assert "Create package from source" in response.text
+    assert seeded["source_document_id"] in response.text
+
+
+@pytest.mark.asyncio
+async def test_teacher_authoring_workspace_production_shell_runtime_surface(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+
+    create_response = await api_client.post(
+        f"/workspace/teacher/{seeded['teacher_id']}/packages/create",
+        data={
+            "source_document_id": seeded["source_document_id"],
+            "target_level": "A1",
+            "lesson_id": seeded["lesson_id"],
+        },
+        follow_redirects=True,
+    )
+    assert create_response.status_code == 200
+    assert "Teacher Authoring Workspace" in create_response.text
+    assert "Source ingestion" in create_response.text
+    assert "Glossary readiness" in create_response.text
+    assert "Publish blockers" in create_response.text
+    assert "parsed" in create_response.text
+    assert "Create a current version snapshot before assignment publish." in (
+        create_response.text
+    )
+
+    extract_response = await api_client.post(
+        f"{create_response.url.path}/extract-candidates",
+        follow_redirects=True,
+    )
+    assert extract_response.status_code == 200
+    assert "Glossary candidates extracted" in extract_response.text
+
+
+@pytest.mark.asyncio
+async def test_teacher_authoring_workspace_returns_honest_permission_error(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+    package_response = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": seeded["source_document_id"],
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert package_response.status_code == 200
+    package = package_response.json()
+
+    response = await api_client.get(
+        f"/workspace/teacher/reviewer-api/packages/{package['package_id']}"
+    )
+    assert response.status_code == 403
+    assert "Package is outside this authoring scope" in response.text
+    assert "Only the package creator can open this authoring shell." in response.text
+
+
+@pytest.mark.asyncio
 async def test_api_end_to_end_smoke(api_client: AsyncClient) -> None:
     seeded = await _seed_api_baseline()
 

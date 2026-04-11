@@ -1,7 +1,12 @@
 from __future__ import annotations
 
 from app.dto.common import DTOModel
-from app.dto.content import ContentPackageDTO, TextUnitDTO
+from app.dto.content import (
+    ContentPackageDTO,
+    PackageAuthoringContextDTO,
+    SourceDocumentDTO,
+    TextUnitDTO,
+)
 from app.dto.learning import LearningEventDTO, LearningStateDTO, SRSCardDTO
 
 
@@ -44,3 +49,24 @@ class StudentReadingWorkspaceDTO(DTOModel):
     review_visibility: str
     empty_state_title: str | None = None
     empty_state_detail: str | None = None
+
+
+class TeacherPackageCardDTO(DTOModel):
+    package: ContentPackageDTO
+    entry_label: str
+
+
+class TeacherWorkspaceHomeDTO(DTOModel):
+    teacher_id: str
+    source_documents: list[SourceDocumentDTO]
+    packages: list[TeacherPackageCardDTO]
+    empty_state_title: str | None = None
+    empty_state_detail: str | None = None
+
+
+class TeacherPackageWorkspaceDTO(DTOModel):
+    teacher_id: str
+    authoring_context: PackageAuthoringContextDTO
+    approved_glossary_entries_count: int
+    text_units_count: int
+    publish_blockers: list[str]

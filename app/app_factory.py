@@ -18,7 +18,7 @@ from api.v1 import (
     readings,
     review,
 )
-from app.presentation import student_workspace
+from app.presentation import student_workspace, teacher_workspace
 from api.v1.middleware import generic_exception_handler, validation_exception_handler
 from app.config import get_settings
 from app.container import get_container
@@ -40,6 +40,7 @@ async def lifespan(app: FastAPI):
             assignments,
             courses,
             student_workspace,
+            teacher_workspace,
         ]
     )
     if settings.database.is_sqlite and settings.app.auto_init_db:
@@ -90,4 +91,5 @@ def create_app() -> FastAPI:
     )
     app.include_router(courses.router, prefix=f"{prefix}/courses", tags=["Courses"])
     app.include_router(student_workspace.router, tags=["Workspace"])
+    app.include_router(teacher_workspace.router, tags=["Workspace"])
     return app
