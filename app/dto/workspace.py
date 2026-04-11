@@ -48,6 +48,7 @@ class StudentReadingWorkspaceDTO(DTOModel):
     next_action: str
     completion_label: str
     review_visibility: str
+    lifecycle_summary: "PackageLifecycleSummaryDTO"
     empty_state_title: str | None = None
     empty_state_detail: str | None = None
 
@@ -71,6 +72,7 @@ class TeacherPackageWorkspaceDTO(DTOModel):
     approved_glossary_entries_count: int
     text_units_count: int
     publish_blockers: list[str]
+    lifecycle_summary: "PackageLifecycleSummaryDTO"
 
 
 class ReviewerBundleCardDTO(DTOModel):
@@ -90,3 +92,29 @@ class ReviewerBundleWorkspaceDTO(DTOModel):
     reviewer_id: str
     context: ReviewBundleContextDTO
     decision_consequence_preview: dict[str, str]
+    lifecycle_summary: "PackageLifecycleSummaryDTO"
+
+
+class PackageLifecycleSummaryDTO(DTOModel):
+    package_id: str
+    package_status: str
+    review_state: str
+    current_version_id: str | None = None
+    latest_review_bundle_id: str | None = None
+    latest_review_bundle_status: str | None = None
+    latest_review_assigned_to: str | None = None
+    latest_review_decision: str | None = None
+    published_assignments_count: int = 0
+    latest_assignment_id: str | None = None
+    learners_with_state: int = 0
+    active_learners: int = 0
+    rejected_progress_updates: int = 0
+    teacher_to_reviewer_status: str
+    reviewer_to_publish_status: str
+    teacher_to_student_status: str
+    student_to_teacher_status: str
+
+
+StudentReadingWorkspaceDTO.model_rebuild()
+TeacherPackageWorkspaceDTO.model_rebuild()
+ReviewerBundleWorkspaceDTO.model_rebuild()

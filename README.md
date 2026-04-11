@@ -4,9 +4,9 @@ Premium Hebrew-first workstation для русскоязычных студен�
 
 ## Current Reality (Step_0 baseline)
 - **Runnable now:** Alembic baseline, `app/config.py`, DI container, FastAPI app factory, `app/main.py`, health/content/review/assignment/course API smoke.
-- **Verified now:** infra integration tests + API behavioural trust layer + runtime import + query/index tuning groundwork + first production Student Reading Workspace slice + PATCH-032 SRS queue baseline + Teacher Authoring Workspace shell + Reviewer/Governance Workspace shell.
+- **Verified now:** infra integration tests + API behavioural trust layer + runtime import + query/index tuning groundwork + first production Student Reading Workspace slice + PATCH-032 SRS queue baseline + Teacher Authoring Workspace shell + Reviewer/Governance Workspace shell + cross-role lifecycle visibility across all three shells.
 - **Not complete as product:** real NLP/document pipeline/speech/provider router всё ещё вне текущей фазы.
-- **Immediate focus after this step:** multi-role service completeness hardening, затем surface hardening и richer premium shells.
+- **Immediate focus after this step:** surface hardening и richer premium shells, затем deeper provenance/confidence panels.
 
 ## Quick Start (dev)
 1. Install Python 3.12+ (target) and create venv.

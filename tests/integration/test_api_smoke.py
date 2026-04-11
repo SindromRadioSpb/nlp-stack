@@ -1265,6 +1265,120 @@ async def test_reviewer_governance_workspace_returns_honest_permission_error(
 
 
 @pytest.mark.asyncio
+async def test_cross_role_lifecycle_visibility_is_stitched_across_shells(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+    package_response = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": seeded["source_document_id"],
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert package_response.status_code == 200
+    package = package_response.json()
+    version_id = await _promote_package_for_publish(
+        package["package_id"], seeded["teacher_id"]
+    )
+
+    review_bundle_response = await api_client.post(
+        "/api/v1/review/bundles",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "artifact_type": "package",
+            "artifact_id": package["package_id"],
+            "queue_type": "publish_approval",
+            "severity": "normal",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert review_bundle_response.status_code == 200
+    review_bundle = review_bundle_response.json()
+
+    assign_response = await api_client.post(
+        f"/api/v1/review/bundles/{review_bundle['review_bundle_id']}/assign",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={"reviewer_id": "reviewer-api"},
+    )
+    assert assign_response.status_code == 200
+
+    teacher_before_review = await api_client.get(
+        f"/workspace/teacher/{seeded['teacher_id']}/packages/{package['package_id']}"
+    )
+    assert teacher_before_review.status_code == 200
+    assert "Cross-role lifecycle visibility" in teacher_before_review.text
+    assert review_bundle["review_bundle_id"] in teacher_before_review.text
+    assert (
+        "Publish remains blocked until review approval and current version are present."
+        in teacher_before_review.text
+    )
+    assert "Learner-visible now via 0 published assignment(s)." in (
+        teacher_before_review.text
+    )
+
+    reviewer_decision = await api_client.post(
+        f"/workspace/reviewer/reviewer-api/bundles/{review_bundle['review_bundle_id']}/decision",
+        data={"decision": "approved", "comment": "ready"},
+        follow_redirects=True,
+    )
+    assert reviewer_decision.status_code == 200
+    assert "Cross-role consequence visibility" in reviewer_decision.text
+    assert "Assignment publish can proceed." in reviewer_decision.text
+
+    assignment_response = await api_client.post(
+        "/api/v1/assignments/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "package_id": package["package_id"],
+            "package_version_id": version_id,
+            "cohort_id": seeded["cohort_id"],
+            "title": "Lifecycle assignment",
+            "due_at": None,
+            "grading_mode": "hybrid",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert assignment_response.status_code == 200
+
+    await api_client.post(
+        f"/api/v1/readings/{package['package_id']}/progress",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        json={
+            "learner_id": seeded["learner_id"],
+            "completion_percent": 25,
+            "current_text_unit_id": "unit-api-1",
+            "next_recommended_action": "continue_reading",
+        },
+    )
+
+    teacher_after_progress = await api_client.get(
+        f"/workspace/teacher/{seeded['teacher_id']}/packages/{package['package_id']}"
+    )
+    assert teacher_after_progress.status_code == 200
+    assert "Learner-visible now via 1 published assignment(s)." in (
+        teacher_after_progress.text
+    )
+    assert "1 active learner(s), 1 learner state snapshot(s)" in (
+        teacher_after_progress.text
+    )
+
+    student_workspace = await api_client.get(
+        f"/workspace/student/{seeded['learner_id']}/readings/{package['package_id']}"
+    )
+    assert student_workspace.status_code == 200
+    assert "Cross-role visibility" in student_workspace.text
+    assert "Learner-visible now via 1 published assignment(s)." in (
+        student_workspace.text
+    )
+    assert "Assignment publish can proceed." in student_workspace.text
+
+
+@pytest.mark.asyncio
 async def test_api_end_to_end_smoke(api_client: AsyncClient) -> None:
     seeded = await _seed_api_baseline()
 

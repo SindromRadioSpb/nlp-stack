@@ -131,6 +131,23 @@ class ReviewBundleRepository:
         )
         return list((await self.session.execute(stmt)).scalars().all())
 
+    async def get_for_artifact(
+        self,
+        artifact_type: str,
+        artifact_id: str,
+        limit: int = 20,
+    ) -> list[ReviewBundle]:
+        stmt = (
+            select(ReviewBundle)
+            .where(
+                ReviewBundle.artifact_type == artifact_type,
+                ReviewBundle.artifact_id == artifact_id,
+            )
+            .order_by(ReviewBundle.review_bundle_id.desc())
+            .limit(limit)
+        )
+        return list((await self.session.execute(stmt)).scalars().all())
+
     async def get_assigned_to(
         self, reviewer_id: str, status: str | None = None
     ) -> list[ReviewBundle]:

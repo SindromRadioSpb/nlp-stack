@@ -10,6 +10,7 @@ from app.services import (
     CourseService,
     GlossaryService,
     LearningStateService,
+    PackageLifecycleService,
     ReviewService,
     ReviewerWorkspaceService,
     StudentWorkspaceService,
@@ -67,21 +68,29 @@ class Container(containers.DeclarativeContainer):
         LearningStateService,
         session_factory=session_factory,
     )
+    package_lifecycle_service = providers.Factory(
+        PackageLifecycleService,
+        session_factory=session_factory,
+        analytics_service=analytics_service,
+    )
     student_workspace_service = providers.Factory(
         StudentWorkspaceService,
         content_package_service=content_package_service,
         learning_state_service=learning_state_service,
+        package_lifecycle_service=package_lifecycle_service,
     )
     teacher_workspace_service = providers.Factory(
         TeacherWorkspaceService,
         session_factory=session_factory,
         content_package_service=content_package_service,
         glossary_service=glossary_service,
+        package_lifecycle_service=package_lifecycle_service,
     )
     reviewer_workspace_service = providers.Factory(
         ReviewerWorkspaceService,
         session_factory=session_factory,
         review_service=review_service,
+        package_lifecycle_service=package_lifecycle_service,
     )
 
 

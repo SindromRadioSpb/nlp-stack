@@ -8,6 +8,7 @@ from app.dto.workspace import (
 )
 from app.services.content_package_service import ContentPackageService
 from app.services.learning_state_service import LearningStateService
+from app.services.package_lifecycle_service import PackageLifecycleService
 
 
 class StudentWorkspaceService:
@@ -16,9 +17,11 @@ class StudentWorkspaceService:
         *,
         content_package_service: ContentPackageService,
         learning_state_service: LearningStateService,
+        package_lifecycle_service: PackageLifecycleService,
     ) -> None:
         self._content_package_service = content_package_service
         self._learning_state_service = learning_state_service
+        self._package_lifecycle_service = package_lifecycle_service
 
     async def get_home(self, *, learner_id: str) -> StudentHomeDTO:
         packages = await self._content_package_service.list_packages(
@@ -165,6 +168,9 @@ class StudentWorkspaceService:
             if package.review_state
             else package.status
         )
+        lifecycle_summary = await self._package_lifecycle_service.get_summary(
+            package_id=package_id
+        )
 
         empty_state_title = None
         empty_state_detail = None
@@ -186,6 +192,7 @@ class StudentWorkspaceService:
             next_action=next_action,
             completion_label=f"{round(progress_percent)}% completed",
             review_visibility=review_visibility,
+            lifecycle_summary=lifecycle_summary,
             empty_state_title=empty_state_title,
             empty_state_detail=empty_state_detail,
         )

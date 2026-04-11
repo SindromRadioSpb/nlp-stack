@@ -28,7 +28,7 @@
 
 Planning note:
 - **Strategic level:** service completeness остаётся незавершённым направлением до закрытия полного EP-002/EP-005 scope.
-- **Immediate execution level:** reviewer/governance shell expansion закрыт; следующий фокус смещён на multi-role service completeness hardening и затем на richer surface depth.
+- **Immediate execution level:** cross-role lifecycle visibility hardening закрыт; следующий фокус смещён на surface hardening, richer shells и затем provenance/confidence depth.
 
 ## Layer Readiness (from report)
 | Layer | Readiness | Notes |
@@ -36,7 +36,7 @@ Planning note:
 | SQL migrations | 90–95% | Alembic baseline есть, но нужна дальнейшая дисциплина миграций и bootstrap-проверок |
 | Domain entities/policies | 68–84% | есть модель и тесты политик |
 | DTO/contracts | 72–88% | покрывают core контуры, но runtime adapters отсутствуют |
-| Services | 84–90% | core content/glossary/review/assignment/course/learning/analytics runtime усилен, базовый perf/index слой закрыт; SRS queue baseline добавлен, дальнейший policy hardening и richer shells остаются неполными |
+| Services | 86–92% | core content/glossary/review/assignment/course/learning/analytics runtime усилен, SRS и cross-role lifecycle visibility уже stitched across shells; дальнейший policy hardening и richer shells остаются неполными |
 | ORM/repositories/UoW | 84–92% | relationships + async repositories + concrete UoW + integration tests |
 | Application/API | 55–68% | runnable baseline есть, но coverage пока smoke-level и service layer ещё не полный |
 | UI/UX execution/control plane | 70–78% | governing logic сильная, student/teacher/reviewer production surfaces уже запущены; дальше нужны multi-role hardening и richer premium surfaces |
@@ -46,8 +46,8 @@ Planning note:
 | Priority | Work item | Why now |
 |---|---|---|
 | Urgent | Service completeness (`learning_state`, `analytics`, deeper orchestration) | runnable shell уже есть, следующий реальный риск теперь в неполном application layer |
-| Urgent | Multi-role service completeness hardening | после запуска трёх role-based shells следующий риск теперь в связности и зрелости cross-role flows |
-| Important | Surface hardening and richer governance/teacher/student shells | richer provenance/confidence и deeper operational shells нужно строить уже поверх production contours |
+| Urgent | Surface hardening across student/teacher/reviewer shells | после cross-role stitching следующий риск теперь в richer operational depth и non-happy-path polish |
+| Important | Provenance/confidence panels | premium trust и explainability должны усиливаться уже поверх связанной operational system |
 | Important | Bootstrap/migration discipline as merge ritual | migration smoke должен выполняться системно, а не выборочно |
 | Important | Extend governance/API regression matrix | после закрытия базового matrix нужна поддержка новых сценариев без drift |
 | Important | Hardening of bootstrap/Alembic workflow | нужно закрепить repeatable startup и migration discipline |

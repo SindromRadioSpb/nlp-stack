@@ -6,6 +6,7 @@ from app.dto.workspace import (
     ReviewerBundleWorkspaceDTO,
     ReviewerWorkspaceHomeDTO,
 )
+from app.services.package_lifecycle_service import PackageLifecycleService
 from app.services.review_service import ReviewService
 from infra.db.session import AsyncSessionFactory
 from infra.db.unit_of_work import SQLAlchemyUnitOfWork
@@ -17,9 +18,11 @@ class ReviewerWorkspaceService:
         *,
         session_factory: AsyncSessionFactory,
         review_service: ReviewService,
+        package_lifecycle_service: PackageLifecycleService,
     ) -> None:
         self._session_factory = session_factory
         self._review_service = review_service
+        self._package_lifecycle_service = package_lifecycle_service
 
     async def get_home(self, *, reviewer_id: str) -> ReviewerWorkspaceHomeDTO:
         async with SQLAlchemyUnitOfWork(self._session_factory) as uow:
@@ -72,6 +75,9 @@ class ReviewerWorkspaceService:
             raise PermissionError(
                 "Only the assigned reviewer can open this governance shell."
             )
+        lifecycle_summary = await self._package_lifecycle_service.get_summary(
+            package_id=bundle.artifact_id
+        )
 
         return ReviewerBundleWorkspaceDTO(
             reviewer_id=reviewer_id,
@@ -81,6 +87,7 @@ class ReviewerWorkspaceService:
                 "rejected": "Package review state will move to rejected and publish must stop.",
                 "changes_requested": "Bundle will remain a governance blocker until another approved decision arrives.",
             },
+            lifecycle_summary=lifecycle_summary,
         )
 
     async def submit_decision(

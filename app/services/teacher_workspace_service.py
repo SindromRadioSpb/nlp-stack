@@ -8,6 +8,7 @@ from app.dto.workspace import (
 )
 from app.services.content_package_service import ContentPackageService
 from app.services.glossary_service import GlossaryService
+from app.services.package_lifecycle_service import PackageLifecycleService
 from infra.db.session import AsyncSessionFactory
 from infra.db.unit_of_work import SQLAlchemyUnitOfWork
 
@@ -19,10 +20,12 @@ class TeacherWorkspaceService:
         session_factory: AsyncSessionFactory,
         content_package_service: ContentPackageService,
         glossary_service: GlossaryService,
+        package_lifecycle_service: PackageLifecycleService,
     ) -> None:
         self._session_factory = session_factory
         self._content_package_service = content_package_service
         self._glossary_service = glossary_service
+        self._package_lifecycle_service = package_lifecycle_service
 
     async def get_home(self, *, teacher_id: str) -> TeacherWorkspaceHomeDTO:
         async with SQLAlchemyUnitOfWork(self._session_factory) as uow:
@@ -84,6 +87,9 @@ class TeacherWorkspaceService:
             skip=0,
             limit=500,
         )
+        lifecycle_summary = await self._package_lifecycle_service.get_summary(
+            package_id=package_id
+        )
 
         blockers: list[str] = []
         prerequisites = authoring_context.assignment_publish_prerequisites
@@ -109,6 +115,7 @@ class TeacherWorkspaceService:
             approved_glossary_entries_count=len(glossary.entries),
             text_units_count=len(text_units),
             publish_blockers=blockers,
+            lifecycle_summary=lifecycle_summary,
         )
 
     async def create_package(

@@ -121,6 +121,24 @@
                     <p class="rail-note">No learning events yet. The first checkpoint will make continuity visible here.</p>
                     {% endif %}
                 </div>
+
+                <div class="rail-panel">
+                    <h2>Cross-role visibility</h2>
+                    <ul class="event-list">
+                        <li>
+                            <strong>Package visibility</strong>
+                            <span>{{ workspace.lifecycle_summary.teacher_to_student_status }}</span>
+                        </li>
+                        <li>
+                            <strong>Review and publish</strong>
+                            <span>{{ workspace.lifecycle_summary.reviewer_to_publish_status }}</span>
+                        </li>
+                        <li>
+                            <strong>Teacher feedback loop</strong>
+                            <span>{{ workspace.lifecycle_summary.student_to_teacher_status }}</span>
+                        </li>
+                    </ul>
+                </div>
             </aside>
 
             <section class="split-stage">

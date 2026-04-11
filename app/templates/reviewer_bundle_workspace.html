@@ -130,6 +130,28 @@
                         {% endfor %}
                     </ul>
                 </div>
+
+                <div class="rail-panel">
+                    <h2>Cross-role consequence visibility</h2>
+                    <ul class="event-list">
+                        <li>
+                            <strong>Teacher → Reviewer</strong>
+                            <span>{{ workspace.lifecycle_summary.teacher_to_reviewer_status }}</span>
+                        </li>
+                        <li>
+                            <strong>Reviewer → Publish</strong>
+                            <span>{{ workspace.lifecycle_summary.reviewer_to_publish_status }}</span>
+                        </li>
+                        <li>
+                            <strong>Teacher → Student</strong>
+                            <span>{{ workspace.lifecycle_summary.teacher_to_student_status }}</span>
+                        </li>
+                        <li>
+                            <strong>Student → Teacher</strong>
+                            <span>{{ workspace.lifecycle_summary.student_to_teacher_status }}</span>
+                        </li>
+                    </ul>
+                </div>
             </section>
         </section>
     </main>

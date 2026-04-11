@@ -255,15 +255,16 @@
 
 ### Next Phase
 - P0 workspace implementation surfaces:
-- multi-role service completeness hardening across student/teacher/reviewer flows
 - surface hardening and richer provenance/confidence depth over production shells
+- deeper operational side panels without breaking role boundaries
 
 ### Vertical Slice Rule
 - UI implementation идёт не “после всего backend” и не “сразу для всех ролей”, а по surface readiness-gates.
 - Первый production slice: Student Reading Workspace уже реализован поверх verified runtime contracts.
 - Второй production slice: Teacher Authoring Workspace уже реализован поверх verified authoring contracts.
 - Третий production slice: Reviewer/Governance Workspace уже реализован поверх verified governance contracts.
-- Следующий шаг: не новый backend-only цикл, а multi-role hardening и richer shell depth над уже собранными contours.
+- Cross-role lifecycle visibility уже stitched across student/teacher/reviewer contours.
+- Следующий шаг: richer shell depth и provenance/confidence surfaces без backend-only drift.
 
 ### Readiness Gates for Surface Implementation
 | Gate | Requirement |

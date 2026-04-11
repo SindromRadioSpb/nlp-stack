@@ -14,6 +14,7 @@
 - Application shell теперь runnable: `app/config.py`, `app/container.py`, `app/app_factory.py`, `app/main.py`, `api/v1/*`, shared dependencies, middleware, API smoke tests.
 - UI/UX delivery логика теперь считается частью architecture execution baseline: workspaces, navigation model и Hebrew-first interaction rules не относятся к “потом будет frontend”; canonical execution framing зафиксирован в `docs/UI_UX_EXECUTION_PLAN.md`.
 - Первые real surfaces уже существуют как server-rendered Student Reading Workspace, Teacher Authoring Workspace и Reviewer/Governance Workspace над verified contracts; это production slices, а не mock/demo shells.
+- Эти три surfaces теперь stitched общей package-level lifecycle visibility: review status, publish consequence, assignment reach и learner feedback loop видны across roles.
 - Learning loop теперь включает базовый repeatable SRS queue и learner-facing next-action resolution; это уже application behaviour, а не только schema presence.
 - Полностью отсутствуют только NLP/AI adapters runtime (`ai/`, `document_pipeline/`) и product-complete service layer поверх собранной HTTP boundary.
 
@@ -22,7 +23,7 @@
 1. Service completeness (`course`, `learning_state`, `analytics` и смежные orchestration gaps).
 2. API truth tests beyond smoke.
 3. Operational hardening: repeatable bootstrap, migrations discipline, stricter merge gate.
-4. Multi-role service completeness hardening и richer shell depth над уже собранными student/teacher/reviewer surfaces.
+4. Surface hardening, richer shell depth и provenance/confidence visibility над уже stitched student/teacher/reviewer surfaces.
 
 ## Target State (14 logical services)
 Ниже границы логических сервисов. На старте они могут жить в modular monolith, но boundaries должны соблюдаться (responsibility и anti-responsibility).

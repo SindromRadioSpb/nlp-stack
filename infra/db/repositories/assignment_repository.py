@@ -41,6 +41,21 @@ class AssignmentRepository:
         )
         return list((await self.session.execute(stmt)).scalars().all())
 
+    async def get_for_package(
+        self,
+        package_id: str,
+        status: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[Assignment]:
+        stmt = select(Assignment).where(Assignment.package_id == package_id)
+        if status is not None:
+            stmt = stmt.where(Assignment.status == status)
+        stmt = (
+            stmt.order_by(Assignment.assignment_id.desc()).offset(offset).limit(limit)
+        )
+        return list((await self.session.execute(stmt)).scalars().all())
+
     async def create(self, **kwargs) -> Assignment:
         row = Assignment(**kwargs)
         self.session.add(row)
