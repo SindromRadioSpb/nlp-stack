@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reading Workspace</title>
+    <link rel="stylesheet" href="{{ request.url_for('static', path='student_workspace.css') }}">
+    <script defer src="{{ request.url_for('static', path='student_workspace.js') }}"></script>
+</head>
+<body class="workspace-shell workspace-reading">
+    <main class="workspace-frame workspace-frame--reading">
+        <header class="workspace-header">
+            <div>
+                <p class="eyebrow">Reading Workspace</p>
+                <h1>{{ workspace.package.package_id }}</h1>
+                <p class="hero-copy">
+                    Published package with split-view reading, progress continuity and honest governance visibility.
+                </p>
+            </div>
+            <div class="header-actions">
+                <a class="secondary-link" href="{{ request.url_for('student_home', learner_id=workspace.learner_id) }}">Back to student home</a>
+                <span class="meta-chip">{{ workspace.review_visibility }}</span>
+            </div>
+        </header>
+
+        {% if notice %}
+        <section class="notice-banner">{{ notice }}</section>
+        {% endif %}
+
+        <section class="reading-layout">
+            <aside class="reading-rail">
+                <div class="rail-panel">
+                    <h2>Continuity</h2>
+                    <dl class="card-facts">
+                        <div>
+                            <dt>Progress</dt>
+                            <dd>{{ workspace.completion_label }}</dd>
+                        </div>
+                        <div>
+                            <dt>Next action</dt>
+                            <dd>{{ workspace.next_action }}</dd>
+                        </div>
+                        <div>
+                            <dt>Current unit</dt>
+                            <dd>{{ workspace.current_state.current_text_unit_id if workspace.current_state else "First unit pending" }}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Ordered text units</h2>
+                    {% if workspace.units %}
+                    <nav class="unit-nav">
+                        {% for item in workspace.units %}
+                        <a
+                            class="unit-nav__item {% if item.is_active %}unit-nav__item--active{% endif %}"
+                            href="{{ request.url_for('student_reading_workspace', learner_id=workspace.learner_id, package_id=workspace.package.package_id) }}?unit_id={{ item.unit.text_unit_id }}"
+                        >
+                            <span>Unit {{ item.unit.unit_order }}</span>
+                            <strong>{{ item.unit.text_level or workspace.package.target_level }}</strong>
+                            <small>{% if item.is_completed %}checkpoint saved{% else %}available{% endif %}</small>
+                        </a>
+                        {% endfor %}
+                    </nav>
+                    {% else %}
+                    <div class="empty-state empty-state--compact">
+                        <h3>{{ workspace.empty_state_title }}</h3>
+                        <p>{{ workspace.empty_state_detail }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="rail-panel">
+                    <h2>Recent learning events</h2>
+                    {% if workspace.recent_events %}
+                    <ul class="event-list">
+                        {% for event in workspace.recent_events %}
+                        <li>
+                            <strong>{{ event.event_type }}</strong>
+                            <span>{{ event.event_payload.get("next_recommended_action", event.event_payload.get("reason", "context updated")) }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="rail-note">No learning events yet. The first checkpoint will make continuity visible here.</p>
+                    {% endif %}
+                </div>
+            </aside>
+
+            <section class="split-stage">
+                {% if workspace.active_unit %}
+                <div class="pane pane--he">
+                    <div class="pane-header">
+                        <p class="eyebrow">Hebrew</p>
+                        <h2>Unit {{ workspace.active_unit.unit_order }}</h2>
+                    </div>
+                    <article class="hebrew-text" dir="rtl">{{ workspace.active_unit.adapted_text_he or workspace.active_unit.source_text_he }}</article>
+                </div>
+
+                <div class="pane pane--ru">
+                    <div class="pane-header">
+                        <p class="eyebrow">Russian support</p>
+                        <h2>Aligned explanation</h2>
+                    </div>
+                    <article class="support-text">{{ workspace.active_unit.aligned_text_ru or "Aligned Russian support is not available for this unit yet." }}</article>
+                    <div class="workspace-controls">
+                        <button
+                            class="action-button"
+                            data-progress-button
+                            data-learner-id="{{ workspace.learner_id }}"
+                            data-package-id="{{ workspace.package.package_id }}"
+                            data-text-unit-id="{{ workspace.active_unit.text_unit_id }}"
+                            data-unit-order="{{ workspace.active_unit.unit_order }}"
+                            data-total-units="{{ workspace.units|length }}"
+                            data-next-action="{% if workspace.active_unit.unit_order == workspace.units|length %}review_due{% else %}continue_reading{% endif %}"
+                        >
+                            {% if workspace.active_unit.unit_order == workspace.units|length %}
+                            Complete reading and move to review
+                            {% else %}
+                            Save checkpoint and continue
+                            {% endif %}
+                        </button>
+                        <p class="rail-note">Progress is persisted through the same verified reading API used by the integration suite.</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state empty-state--full">
+                    <h2>{{ workspace.empty_state_title }}</h2>
+                    <p>{{ workspace.empty_state_detail }}</p>
+                </div>
+                {% endif %}
+            </section>
+        </section>
+    </main>
+</body>
+</html>

@@ -13,6 +13,7 @@
 - Async integration baseline подтверждён на SQLite (`aiosqlite`): commit/rollback, CRUD, relationship eager loading, cascade, m2m, self-reference, composite key.
 - Application shell теперь runnable: `app/config.py`, `app/container.py`, `app/app_factory.py`, `app/main.py`, `api/v1/*`, shared dependencies, middleware, API smoke tests.
 - UI/UX delivery логика теперь считается частью architecture execution baseline: workspaces, navigation model и Hebrew-first interaction rules не относятся к “потом будет frontend”; canonical execution framing зафиксирован в `docs/UI_UX_EXECUTION_PLAN.md`.
+- Первый real surface уже существует как server-rendered Student Reading Workspace над verified reading contracts; это production slice, а не mock/demo shell.
 - Полностью отсутствуют только NLP/AI adapters runtime (`ai/`, `document_pipeline/`) и product-complete service layer поверх собранной HTTP boundary.
 
 ## Immediate Focus (post-PROMPT 8)

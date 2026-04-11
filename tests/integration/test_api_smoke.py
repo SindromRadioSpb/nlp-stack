@@ -829,6 +829,95 @@ async def test_reviewer_governance_payload_alignment_runtime_contract(
 
 
 @pytest.mark.asyncio
+async def test_student_home_workspace_shows_empty_state_without_published_packages(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+
+    response = await api_client.get(f"/workspace/student/{seeded['learner_id']}")
+    assert response.status_code == 200
+    assert "No published reading packages yet" in response.text
+    assert "teacher needs to publish the first package" in response.text
+
+
+@pytest.mark.asyncio
+async def test_student_reading_workspace_vertical_slice_runtime_surface(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+    package_response = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": seeded["source_document_id"],
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert package_response.status_code == 200
+    package = package_response.json()
+    await _promote_package_for_publish(package["package_id"], seeded["teacher_id"])
+
+    await api_client.post(
+        f"/api/v1/readings/{package['package_id']}/progress",
+        headers={"X-Actor-Id": seeded["learner_id"]},
+        json={
+            "learner_id": seeded["learner_id"],
+            "completion_percent": 35,
+            "current_text_unit_id": "unit-api-1",
+            "next_recommended_action": "continue_reading",
+        },
+    )
+
+    home_response = await api_client.get(f"/workspace/student/{seeded['learner_id']}")
+    assert home_response.status_code == 200
+    assert "Continue learning" in home_response.text
+    assert package["package_id"] in home_response.text
+
+    workspace_response = await api_client.get(
+        f"/workspace/student/{seeded['learner_id']}/readings/{package['package_id']}"
+    )
+    assert workspace_response.status_code == 200
+    assert "Reading Workspace" in workspace_response.text
+    assert "Progress" in workspace_response.text
+    assert "שלום עולם" in workspace_response.text
+    assert "Привет мир" in workspace_response.text
+    assert "review: pending" in workspace_response.text
+    assert "current_text_unit_id" not in workspace_response.text
+
+
+@pytest.mark.asyncio
+async def test_student_reading_workspace_returns_honest_error_for_unpublished_package(
+    api_client: AsyncClient,
+) -> None:
+    seeded = await _seed_api_baseline()
+    package_response = await api_client.post(
+        "/api/v1/packages/",
+        headers={"X-Actor-Id": seeded["teacher_id"]},
+        json={
+            "lesson_id": seeded["lesson_id"],
+            "source_document_id": seeded["source_document_id"],
+            "package_kind": "reading",
+            "target_level": "A1",
+            "created_by": seeded["teacher_id"],
+        },
+    )
+    assert package_response.status_code == 200
+    package = package_response.json()
+
+    workspace_response = await api_client.get(
+        f"/workspace/student/{seeded['learner_id']}/readings/{package['package_id']}"
+    )
+    assert workspace_response.status_code == 403
+    assert "Package is not published yet" in workspace_response.text
+    assert "Student reading is available only after the package is published." in (
+        workspace_response.text
+    )
+
+
+@pytest.mark.asyncio
 async def test_api_end_to_end_smoke(api_client: AsyncClient) -> None:
     seeded = await _seed_api_baseline()
 

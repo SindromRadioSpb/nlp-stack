@@ -153,6 +153,7 @@
 | PATCH-041 | EP-013 | UI/API payload contract alignment | hardening | `verified` | `unassigned` | PATCH-038, PATCH-039, PATCH-040, EP-003 | `docs/UI_UX_EXECUTION_PLAN.md`, `docs/GAP_ANALYSIS.md`, `api/v1/*`, DTO surfaces, `tests/integration/test_api_smoke.py` | Для ключевых surfaces определено, какие payload contracts нужны already now и чего в current API ещё не хватает. | `doc_only`, `tested`, `runtime_verified` | Добавлена runtime verification reading-workspace payload contract (package/units/progress/events). |
 | PATCH-042 | EP-013 | Empty/loading/error/review states matrix | tests | `verified` | `unassigned` | PATCH-038, PATCH-039, PATCH-040 | `docs/UI_UX_EXECUTION_PLAN.md`, `docs/GAP_ANALYSIS.md`, future tests | Для P0 surfaces определены non-happy-path states и evidence expectations. | `doc_only` | Matrix добавлен в canonical UX execution doc. |
 | PATCH-043 | EP-013 | UX acceptance and verification matrix | tests | `verified` | `unassigned` | PATCH-041, PATCH-042 | `docs/UI_UX_EXECUTION_PLAN.md`, `docs/EPIC_PATCH_REGISTER.md` | Для UI/UX delivery задана связь между `doc_only`, `code_present`, `tested`, `runtime_verified`. | `doc_only`, `tested` | Делает UX delivery measurable уже на control-plane уровне. |
+| PATCH-044 | EP-013 | Student Reading Workspace production vertical slice | core | `verified` | `unassigned` | PATCH-038, PATCH-041, EP-001, EP-002, EP-003, EP-012 | `app/presentation/*`, `app/templates/*`, `app/static/*`, `app/services/student_workspace_service.py`, `tests/integration/` | Первый real production surface доступен как student home + reading workspace с split-view, progress continuity, package/review visibility и honest empty/error states. | `code_present`, `tested`, `runtime_verified` | Реализован server-rendered workspace без отдельного frontend stack; HTML surface и honest non-happy paths подтверждены integration tests. |
 | PATCH-032 | EP-005 | SRS queue and next-action baseline | core | `deferred` | `unassigned` | PATCH-026 | `app/services/learning_state_service.py`, `infra/db/repositories/learning_repository.py`, `tests/integration/` | SRS и next actions появляются как repeatable loop. | `tested`, `runtime_verified` | Отложен до закрытия current P0 operational horizon. |
 | PATCH-033 | EP-006 | Cohort/admin operational APIs | core | `deferred` | `unassigned` | PATCH-025, PATCH-024, PATCH-035 | `api/v1/courses.py`, future admin surfaces, `tests/integration/` | Course/cohort/admin operations выходят за рамки shell CRUD и получают ясные workspace contracts. | `tested`, `runtime_verified` | Не активировать, пока service completeness ещё не закрыт. |
 
@@ -202,7 +203,7 @@
 - **UI/UX state now**
   Workspace strategy и Hebrew-first interaction logic уже governing, но только сейчас оформляются как execution control plane и delivery track; real surface implementation ещё впереди.
 - **Immediate focus**
-  Запуск Student Reading Workspace vertical slice по readiness-gates и вход в `EP-005` (`PATCH-032`) на базе уже verified teacher/reviewer runtime alignment.
+  Войти в `EP-005` (`PATCH-032`) для repeatable SRS loop на базе уже работающего Student Reading Workspace, затем углублять teacher/reviewer production shells.
 
 Этот snapshot должен оставаться согласованным с `README.md`, `docs/GAP_ANALYSIS.md`, `docs/ARCHITECTURE.md` и `docs/UI_UX_EXECUTION_PLAN.md`.
 

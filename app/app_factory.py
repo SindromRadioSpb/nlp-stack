@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from api.v1 import (
     analytics,
@@ -16,6 +18,7 @@ from api.v1 import (
     readings,
     review,
 )
+from app.presentation import student_workspace
 from api.v1.middleware import generic_exception_handler, validation_exception_handler
 from app.config import get_settings
 from app.container import get_container
@@ -36,6 +39,7 @@ async def lifespan(app: FastAPI):
             review,
             assignments,
             courses,
+            student_workspace,
         ]
     )
     if settings.database.is_sqlite and settings.app.auto_init_db:
@@ -49,6 +53,7 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    app_dir = Path(__file__).resolve().parent
     app = FastAPI(
         title=settings.app.name,
         version=settings.app.version,
@@ -69,6 +74,7 @@ def create_app() -> FastAPI:
 
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
     app.add_exception_handler(Exception, generic_exception_handler)
+    app.mount("/static", StaticFiles(directory=app_dir / "static"), name="static")
 
     prefix = settings.app.api_prefix
     app.include_router(health.router, prefix=f"{prefix}/health", tags=["Health"])
@@ -83,4 +89,5 @@ def create_app() -> FastAPI:
         assignments.router, prefix=f"{prefix}/assignments", tags=["Assignments"]
     )
     app.include_router(courses.router, prefix=f"{prefix}/courses", tags=["Courses"])
+    app.include_router(student_workspace.router, tags=["Workspace"])
     return app

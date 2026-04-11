@@ -210,6 +210,8 @@
 - Нельзя строить disconnected frontend strategy, которая позже потребует переламывать payload model.
 
 ### Current Runtime Support Snapshot (post trust/perf hardening)
+- `Student reading workspace surface`:
+  runtime now includes a first production server-rendered student home + reading workspace slice over the verified reading API boundary.
 - `Reading package payload`:
   runtime покрывает `package_id`, `status`, `review_state`, `target_level`, что уже поддерживает основные reading workspace state gates.
 - `Reading units payload`:
@@ -243,17 +245,18 @@
 - execution control integration
 - UI/API alignment framing
 - readiness-gate driven UI delivery planning (vertical slices instead of big-bang frontend)
+- first production Student Reading Workspace slice on the current FastAPI shell
 
 ### Next Phase
 - P0 workspace implementation surfaces:
-  - Student reading workspace
   - Teacher authoring workspace
   - Reviewer/governance workspace
 - behavioural validation of payloads and state transitions
+- EP-005 / PATCH-032 for repeatable SRS loop and next-action continuity
 
 ### Vertical Slice Rule
 - UI implementation идёт не “после всего backend” и не “сразу для всех ролей”, а по surface readiness-gates.
-- Первый production slice: Student Reading Workspace (contract + runtime payload support уже подтверждены).
+- Первый production slice: Student Reading Workspace уже реализован поверх verified runtime contracts.
 - Teacher/Reviewer runtime alignment уже закрыт; следующий шаг для них — production shell/components implementation над verified contracts.
 
 ### Readiness Gates for Surface Implementation

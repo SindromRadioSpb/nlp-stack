@@ -5,6 +5,7 @@ from app.services.course_service import CourseDTO, CourseService
 from app.services.glossary_service import GlossaryService
 from app.services.learning_state_service import LearningStateService
 from app.services.review_service import ReviewService
+from app.services.student_workspace_service import StudentWorkspaceService
 
 __all__ = [
     "AssignmentService",
@@ -15,4 +16,5 @@ __all__ = [
     "GlossaryService",
     "LearningStateService",
     "ReviewService",
+    "StudentWorkspaceService",
 ]

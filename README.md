@@ -4,9 +4,9 @@ Premium Hebrew-first workstation для русскоязычных студен�
 
 ## Current Reality (Step_0 baseline)
 - **Runnable now:** Alembic baseline, `app/config.py`, DI container, FastAPI app factory, `app/main.py`, health/content/review/assignment/course API smoke.
-- **Verified now:** infra integration tests + API behavioural trust layer + runtime import + query/index tuning groundwork.
+- **Verified now:** infra integration tests + API behavioural trust layer + runtime import + query/index tuning groundwork + first production Student Reading Workspace slice.
 - **Not complete as product:** real NLP/document pipeline/speech/provider router всё ещё вне текущей фазы.
-- **Immediate focus after this step:** запуск Student Reading Workspace как первого UI vertical slice и вход в EP-005 / PATCH-032 (SRS queue baseline) после закрытого teacher/reviewer runtime alignment.
+- **Immediate focus after this step:** вход в EP-005 / PATCH-032 (SRS queue baseline) на базе уже работающего Student Reading Workspace, затем расширение teacher/reviewer production shells.
 
 ## Quick Start (dev)
 1. Install Python 3.12+ (target) and create venv.

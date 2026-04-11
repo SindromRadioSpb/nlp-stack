@@ -28,7 +28,7 @@
 
 Planning note:
 - **Strategic level:** service completeness остаётся незавершённым направлением до закрытия полного EP-002/EP-005 scope.
-- **Immediate execution level:** после закрытия teacher/reviewer payload alignment verification фокус смещён на Student Reading Workspace vertical slice и вход в EP-005/PATCH-032.
+- **Immediate execution level:** после запуска Student Reading Workspace vertical slice фокус смещён на вход в EP-005/PATCH-032 и затем на углубление teacher/reviewer shells.
 
 ## Layer Readiness (from report)
 | Layer | Readiness | Notes |
@@ -46,7 +46,7 @@ Planning note:
 | Priority | Work item | Why now |
 |---|---|---|
 | Urgent | Service completeness (`learning_state`, `analytics`, deeper orchestration) | runnable shell уже есть, следующий реальный риск теперь в неполном application layer |
-| Urgent | EP-005 / PATCH-032 (SRS queue + repeatable next-action loop) | после trust-layer и verified workspace alignment главный незакрытый learning-loop gap теперь в SRS baseline |
+| Urgent | EP-005 / PATCH-032 (SRS queue + repeatable next-action loop) | после запуска Student Reading Workspace главный незакрытый learning-loop gap теперь в SRS baseline |
 | Important | Bootstrap/migration discipline as merge ritual | migration smoke должен выполняться системно, а не выборочно |
 | Important | Extend governance/API regression matrix | после закрытия базового matrix нужна поддержка новых сценариев без drift |
 | Important | Hardening of bootstrap/Alembic workflow | нужно закрепить repeatable startup и migration discipline |

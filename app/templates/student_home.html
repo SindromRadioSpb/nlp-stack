@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Workspace</title>
+    <link rel="stylesheet" href="{{ request.url_for('static', path='student_workspace.css') }}">
+</head>
+<body class="workspace-shell workspace-home">
+    <main class="workspace-frame">
+        <section class="hero-panel">
+            <p class="eyebrow">Student Workspace</p>
+            <h1>Continue learning without losing Hebrew context</h1>
+            <p class="hero-copy">
+                This slice keeps the student loop operational: published reading packages,
+                current progress, next action, and honest review visibility.
+            </p>
+            <div class="hero-meta">
+                <span class="meta-chip">Learner {{ workspace.learner_id }}</span>
+                {% if workspace.continue_package_id %}
+                <a class="primary-link" href="{{ request.url_for('student_reading_workspace', learner_id=workspace.learner_id, package_id=workspace.continue_package_id) }}">
+                    Open continue-learning package
+                </a>
+                {% endif %}
+            </div>
+        </section>
+
+        {% if workspace.empty_state_title %}
+        <section class="empty-state">
+            <h2>{{ workspace.empty_state_title }}</h2>
+            <p>{{ workspace.empty_state_detail }}</p>
+        </section>
+        {% else %}
+        <section class="card-grid">
+            {% for card in workspace.packages %}
+            <article class="package-card {% if card.is_continue %}package-card--active{% endif %}">
+                <div class="card-topline">
+                    <span class="status-pill">Status {{ card.package.status }}</span>
+                    <span class="status-pill status-pill--muted">Review {{ card.package.review_state }}</span>
+                </div>
+                <h2>{{ card.package.package_id }}</h2>
+                <p class="card-description">
+                    Level {{ card.package.target_level }} · {{ card.package.package_kind }}
+                </p>
+                <dl class="card-facts">
+                    <div>
+                        <dt>Progress</dt>
+                        <dd>{% if card.completion_percent is not none %}{{ "%.0f"|format(card.completion_percent) }}%{% else %}Not started{% endif %}</dd>
+                    </div>
+                    <div>
+                        <dt>Next action</dt>
+                        <dd>{{ card.next_recommended_action or "continue_reading" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Current unit</dt>
+                        <dd>{{ card.current_text_unit_id or "First unit" }}</dd>
+                    </div>
+                </dl>
+                <a class="card-cta" href="{{ request.url_for('student_reading_workspace', learner_id=workspace.learner_id, package_id=card.package.package_id) }}">
+                    {{ card.entry_label }}
+                </a>
+            </article>
+            {% endfor %}
+        </section>
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -24,6 +24,21 @@ class LearningStateService:
                 return None
             return LearningStateDTO.model_validate(state.to_dict())
 
+    async def list_states(
+        self,
+        *,
+        learner_id: str,
+        limit: int = 100,
+        skip: int = 0,
+    ) -> list[LearningStateDTO]:
+        async with SQLAlchemyUnitOfWork(self._session_factory) as uow:
+            rows = await uow.learning_states.list_for_learner(
+                learner_id=learner_id,
+                limit=limit,
+                offset=skip,
+            )
+            return [LearningStateDTO.model_validate(item.to_dict()) for item in rows]
+
     async def list_events(
         self,
         *,

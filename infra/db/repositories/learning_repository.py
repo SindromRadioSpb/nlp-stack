@@ -77,6 +77,25 @@ class LearningStateRepository:
         await self.session.flush()
         return row
 
+    async def list_for_learner(
+        self,
+        learner_id: str,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[LearningState]:
+        stmt = (
+            select(LearningState)
+            .where(LearningState.learner_id == learner_id)
+            .order_by(
+                LearningState.last_seen_at.is_(None),
+                LearningState.last_seen_at.desc(),
+                LearningState.package_id.desc(),
+            )
+            .offset(offset)
+            .limit(limit)
+        )
+        return list((await self.session.execute(stmt)).scalars().all())
+
 
 class LearningEventRepository:
     def __init__(self, session: AsyncSession) -> None:
