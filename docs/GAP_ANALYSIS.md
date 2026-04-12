@@ -16,6 +16,9 @@
 - Добавлены dedicated regression suites для non-happy paths, operational panels, provenance/confidence и governance drift.
 - Добавлен repeatable quality gate (`scripts/quality_gate.ps1`) и deterministic manual QA seed path (`scripts/seed_workspace_manual_qa.ps1`).
 - Parallel modernization track теперь зафиксирован отдельно как non-mainline lab horizon: `docs/AI_NLP_MODERNIZATION_TRACK.md`.
+- Реализован institutional breadth baseline: `course/cohort/admin` APIs и server-rendered operational surfaces больше не остаются planned-only.
+- Реализован deterministic lexical retrieval baseline с shared search surface, deep-link rules и persisted retrieval traces.
+- Реализован explicit evaluation preparation slice: evaluation run ledger, goldens/manifests, metrics harness и evaluation smoke.
 - Усилен course operational baseline: lifecycle transitions (`draft -> active -> archived`), owner-governed status updates и behavioural API coverage для course status/filter logic.
 - Добавлен `learning_state` orchestration baseline: service-level progress validation, event logging и API endpoints для progress/state/events.
 - Добавлен `analytics` baseline как event-driven operational слой поверх `learning_event`/`learning_state` с authoritative metric set без dashboard scope.
@@ -27,15 +30,15 @@
 Текущее baseline даёт уже не только “data spine”, но и runnable application shell:
 - Application Layer (config/DI/bootstrap/use-case orchestration) — минимально runnable.
 - API Layer (FastAPI routes/auth skeleton/middleware) — минимально runnable и покрыт smoke.
-- UI/UX execution/control plane — теперь ведётся как отдельный delivery track; Student Reading Workspace, Teacher Authoring Workspace и Reviewer/Governance Workspace уже реализованы как production shells, а shell honesty states, operational side panels и initial provenance/confidence slice уже partially runtime-backed.
-- NLP/AI adapters и document pipeline runtime — по-прежнему отсутствуют.
+- UI/UX execution/control plane — теперь ведётся как отдельный delivery track; Student Reading Workspace, Teacher Authoring Workspace, Reviewer/Governance Workspace, Course/Admin surfaces и shared search surface уже реализованы как production/operational slices.
+- NLP/AI adapters и document pipeline runtime — по-прежнему отсутствуют; evaluation layer пока измеряет только current mainline shell/search/governance baseline.
 
 Это больше не блокирует системный запуск приложения, но всё ещё ограничивает продуктовую полноту Iteration 1, глубину Hebrew-first сценариев и зрелость workspace delivery.
 
 Planning note:
 - **Strategic level:** service completeness остаётся незавершённым направлением до закрытия полного EP-002/EP-005 scope.
 - **Immediate execution level:** текущий horizon уже включает surface hardening, operational trust slice, quality gate и manual QA fixtures; следующий фокус смещён на deeper service continuity и richer premium depth без premature NLP activation.
-- **Immediate execution level (next window):** минимальный pre-Iteration-3 hardening set уже закрыт; tactical focus теперь может смещаться к `EP-006` course/admin breadth, `EP-010` retrieval/search hardening и `EP-009` evidence/evaluation preparation без premature NLP activation.
+- **Immediate execution level (current window):** institutional breadth, deterministic retrieval и evaluation-prep baseline уже подняты; следующий tactical focus может смещаться к deeper breadth/maturity без premature Hebrew runtime activation.
 
 ## Layer Readiness (from report)
 | Layer | Readiness | Notes |
@@ -43,18 +46,19 @@ Planning note:
 | SQL migrations | 90–95% | Alembic baseline есть, но нужна дальнейшая дисциплина миграций и bootstrap-проверок |
 | Domain entities/policies | 68–84% | есть модель и тесты политик |
 | DTO/contracts | 72–88% | покрывают core контуры, но runtime adapters отсутствуют |
-| Services | 88–93% | core content/glossary/review/assignment/course/learning/analytics runtime усилен, SRS и cross-role lifecycle visibility уже stitched across shells; pre-Iteration-3 continuity hardening закрыт, но institutional breadth и deeper analytics остаются неполными |
-| ORM/repositories/UoW | 84–92% | relationships + async repositories + concrete UoW + integration tests |
-| Application/API | 66–76% | runnable baseline есть, regression coverage уже beyond smoke, но service layer ещё не полный |
-| UI/UX execution/control plane | 82–89% | governing logic сильная, production shells уже hardened richer panels, continuity cues и stronger trust slice; дальше нужны institutional and Hebrew-premium surfaces |
+| Services | 90–94% | institutional breadth, deterministic retrieval boundary и evaluation ledger уже добавлены; deeper maturity still remains |
+| ORM/repositories/UoW | 86–93% | relationships + async repositories + concrete UoW + integration tests + explicit retrieval/evaluation repositories |
+| Application/API | 76–84% | runnable baseline, behavioural coverage beyond smoke, course/admin/search/evaluation APIs now present |
+| UI/UX execution/control plane | 86–91% | governing logic сильная, production shells включают institutional and shared-search slices; дальше нужны richer premium depth |
 | NLP/AI/document pipeline | 0–5% | полностью отсутствуют |
 
 ## Priority Matrix
 | Priority | Work item | Why now |
 |---|---|---|
-| Urgent | Course/cohort/admin operational breadth | следующий главный продуктовый gap уже не в shell launch, а в institutional operations |
-| Urgent | Search/retrieval hardening | после shell hardening retrieval correctness/traces становится следующим отдельным trust-layer |
-| Important | Evaluation/evidence harness preparation | runtime trust layer уже есть, следующий шаг — сделать measurable quality/evidence discipline explicit |
+| Urgent | Institutional/search/eval baseline stabilization | только что реализованный breadth/search/eval prep должен быть удержан без drift |
+| Important | Deeper course/cohort/admin maturity | breadth есть, дальше нужна operational depth |
+| Important | Retrieval quality and evidence depth | lexical baseline есть, дальше нужен deeper retrieval maturity |
+| Important | Evaluation/evidence harness expansion | prep slice реализован, но это ещё не full EP-009 |
 | Important | Bootstrap/migration discipline as merge ritual | migration smoke должен выполняться системно, а не выборочно |
 | Important | Extend governance/API regression matrix | базовый matrix уже расширен, но drift scenarios будут расти вместе с system breadth |
 | Important | Manual QA and evidence discipline | deterministic seed artifacts теперь обязательны для trust-sensitive shell acceptance |
@@ -77,6 +81,6 @@ Strategic modernization recommendations больше не висят “межд
 1. **Make it runnable:** добавить config/DI/app factory + FastAPI routes (Iteration 1).
 2. **Make it trustworthy:** API truth tests, review gates/version snapshots/audit + workspace contracts и UX state rules (Iteration 1–2).
 3. **Make it repeatable:** learning events + SRS queue + next actions (Iteration 2).
-4. **Make it operable:** course/cohort/admin ops + library flows + performance + operational surfaces (Iteration 3).
-5. **Make it Hebrew-premium:** NLP adapters + doc pipeline MVP + evaluation harness + Hebrew-premium surfaces (Iteration 4).
+4. **Make it operable:** course/cohort/admin ops + library flows + shared search + evaluation prep (Iteration 3).
+5. **Make it Hebrew-premium:** NLP adapters + doc pipeline MVP + full evaluation harness + Hebrew-premium surfaces (Iteration 4).
 6. **Make it scalable:** provider router + CI/Docker + speech where needed (Iteration 5).

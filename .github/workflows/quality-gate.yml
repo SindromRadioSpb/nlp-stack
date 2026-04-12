@@ -30,3 +30,11 @@ jobs:
       - name: Run quality gate
         shell: pwsh
         run: .\scripts\quality_gate.ps1
+
+      - name: Upload evaluation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-artifacts
+          path: artifacts/eval
+          if-no-files-found: ignore

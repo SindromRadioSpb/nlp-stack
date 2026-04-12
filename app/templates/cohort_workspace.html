@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Cohort Workspace</title>
+    <link rel="stylesheet" href="/static/student_workspace.css" />
+</head>
+<body class="workspace-shell">
+    <main class="workspace-grid">
+        <section class="workspace-main">
+            <p class="workspace-kicker">Cohort operations</p>
+            <h1>{{ workspace.cohort_context.cohort.title }}</h1>
+            <p>Status: {{ workspace.cohort_context.cohort.status }}</p>
+            <section class="panel">
+                <h2>Assignment reach</h2>
+                <p>Assignments: {{ workspace.cohort_context.assignment_count }}</p>
+                <p>Published assignments: {{ workspace.cohort_context.published_assignment_count }}</p>
+                <p>Learner state snapshots: {{ workspace.cohort_context.learner_state_count }}</p>
+                <p>Active learners: {{ workspace.cohort_context.active_learner_count }}</p>
+            </section>
+            <section class="panel">
+                <h2>Members</h2>
+                <ul>
+                    {% for member in workspace.cohort_context.members %}
+                    <li>{{ member.learner_display_name or member.learner_id }} — {{ member.learner_email or "no-email" }}</li>
+                    {% else %}
+                    <li>No cohort members yet.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </section>
+        <aside class="workspace-side">
+            <section class="panel">
+                <h2>Operational warnings</h2>
+                {% for warning in workspace.cohort_context.operational_warnings %}
+                <p>{{ warning }}</p>
+                {% else %}
+                <p>No current warnings.</p>
+                {% endfor %}
+            </section>
+        </aside>
+    </main>
+</body>
+</html>
+

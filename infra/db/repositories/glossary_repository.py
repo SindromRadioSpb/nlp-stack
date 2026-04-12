@@ -20,6 +20,20 @@ class GlossaryEntryRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
+    async def get_all(
+        self,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[GlossaryEntry]:
+        stmt = (
+            select(GlossaryEntry)
+            .order_by(GlossaryEntry.glossary_entry_id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
     async def get_by_id(self, entry_id: str) -> GlossaryEntry | None:
         stmt = select(GlossaryEntry).where(GlossaryEntry.glossary_entry_id == entry_id)
         result = await self.session.execute(stmt)

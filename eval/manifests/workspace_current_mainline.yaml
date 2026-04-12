@@ -1,0 +1,4 @@
+suite: workspace_current_mainline
+component: role_workspaces
+golden_path: eval/goldens/workspace/current_mainline.jsonl
+

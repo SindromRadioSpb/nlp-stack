@@ -49,6 +49,8 @@ Execution reference for lab track: [AI_NLP_MODERNIZATION_TRACK.md](AI_NLP_MODERN
 - Дополнение по delivery:
   - course/cohort/admin operational surfaces;
   - shared library and object-centric navigation expansion;
+  - deterministic lexical retrieval baseline + shared search surface;
+  - explicit evaluation/evidence preparation slice for current mainline;
   - stronger teacher/methodist workspace maturity.
 
 ## Iteration 4 — Hebrew Premium Expansion
@@ -70,7 +72,7 @@ Execution reference for lab track: [AI_NLP_MODERNIZATION_TRACK.md](AI_NLP_MODERN
 Month 1-2  | Iteration 1: App shell + FastAPI + smoke + UX architecture/workspace contracts
 Month 3-4  | Iteration 2: Learning/SRS + versioning + audit + API truth + first workspace readiness
 Month 5-6  | Iteration 3: Course/cohort ops + content library + admin APIs + operational surfaces
-Month 7-8  | Iteration 4: Hebrew NLP adapters + document pipeline MVP + Hebrew-premium surfaces
+Month 7-8  | Iteration 4: Hebrew NLP adapters + document pipeline MVP + full evaluation harness + Hebrew-premium surfaces
 Month 9-10 | Iteration 5: Speech + provider router runtime + CI/Docker + enterprise surfaces
 ```
 

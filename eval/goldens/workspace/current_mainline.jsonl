@@ -1,0 +1,4 @@
+{"golden_id":"workspace-student-blocked-review","surface":"student","actor_id":"learner-manualqa","object_id":"pkg-manualqa-review-blocked","expected_code":"package_review_blocked"}
+{"golden_id":"workspace-student-not-published","surface":"student","actor_id":"learner-manualqa","object_id":"pkg-manualqa-draft","expected_code":"package_not_published"}
+{"golden_id":"workspace-teacher-ready","surface":"teacher","actor_id":"teacher-manualqa","object_id":"pkg-manualqa-ready","expected_next_action":"publish_assignment"}
+

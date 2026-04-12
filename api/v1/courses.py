@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 from api.v1.dependencies import ensure_actor_match, require_actor_id
 from app.container import get_container
+from app.dto.course_admin import CourseOperationalContextDTO, PublishTargetsPreviewDTO
 from app.services.course_service import CourseDTO, CourseService
 
 
@@ -20,6 +21,10 @@ class CreateCourseRequest(BaseModel):
 
 class UpdateCourseStatusRequest(BaseModel):
     status: str
+
+
+class PublishTargetsRequest(BaseModel):
+    package_id: str
 
 
 def get_service() -> CourseService:
@@ -64,6 +69,48 @@ async def get_course(
     if course is None:
         raise HTTPException(status_code=404, detail="Course not found.")
     return course
+
+
+@router.get(
+    "/{course_id}/operational-context",
+    response_model=CourseOperationalContextDTO,
+)
+async def get_course_operational_context(
+    course_id: str,
+    actor_id: str = Depends(require_actor_id),
+    service: CourseService = Depends(get_service),
+) -> CourseOperationalContextDTO:
+    try:
+        return await service.get_operational_context(
+            course_id=course_id,
+            actor_id=actor_id,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+
+@router.post(
+    "/{course_id}/publish-targets",
+    response_model=PublishTargetsPreviewDTO,
+)
+async def get_course_publish_targets(
+    course_id: str,
+    request: PublishTargetsRequest,
+    actor_id: str = Depends(require_actor_id),
+    service: CourseService = Depends(get_service),
+) -> PublishTargetsPreviewDTO:
+    try:
+        return await service.get_publish_targets(
+            course_id=course_id,
+            package_id=request.package_id,
+            actor_id=actor_id,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
 
 
 @router.post("/{course_id}/status", response_model=CourseDTO)

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Course / Admin Workspace</title>
+    <link rel="stylesheet" href="/static/student_workspace.css" />
+</head>
+<body class="workspace-shell">
+    <main class="workspace-grid">
+        <section class="workspace-main">
+            <p class="workspace-kicker">Institutional operations</p>
+            <h1>Course / Admin Workspace</h1>
+            <p>Operational entry point for courses, cohorts and shared library surfaces.</p>
+            {% if workspace.empty_state_title %}
+            <section class="panel">
+                <h2>{{ workspace.empty_state_title }}</h2>
+                <p>{{ workspace.empty_state_detail }}</p>
+            </section>
+            {% endif %}
+            <section class="panel">
+                <h2>Owned courses</h2>
+                <ul>
+                    {% for item in workspace.courses %}
+                    <li><a href="/workspace/course-admin/{{ workspace.actor_id }}/courses/{{ item.course_id }}">{{ item.title }}</a> — {{ item.status }} — {{ item.entry_label }}</li>
+                    {% else %}
+                    <li>No owned courses in current scope.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+            <section class="panel">
+                <h2>Managed cohorts</h2>
+                <ul>
+                    {% for item in workspace.cohorts %}
+                    <li><a href="/workspace/course-admin/{{ workspace.actor_id }}/cohorts/{{ item.cohort_id }}">{{ item.title }}</a> — {{ item.status }} — {{ item.entry_label }}</li>
+                    {% else %}
+                    <li>No managed cohorts yet.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </section>
+        <aside class="workspace-side">
+            <section class="panel">
+                <h2>Role scope</h2>
+                <p>Owned courses: {{ workspace.role_scope.owned_course_ids|length }}</p>
+                <p>Managed cohorts: {{ workspace.role_scope.managed_cohort_ids|length }}</p>
+                <p>Created packages: {{ workspace.role_scope.created_package_ids|length }}</p>
+            </section>
+            <section class="panel">
+                <h2>Shared library</h2>
+                <p>Courses: {{ workspace.library_context.courses|length }}</p>
+                <p>Source documents: {{ workspace.library_context.source_documents|length }}</p>
+                <p>Packages: {{ workspace.library_context.packages|length }}</p>
+                <p><a href="/workspace/admin/{{ workspace.actor_id }}/library">Open library workspace</a></p>
+            </section>
+        </aside>
+    </main>
+</body>
+</html>

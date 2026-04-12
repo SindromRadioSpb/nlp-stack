@@ -18,6 +18,9 @@
 - Learning loop теперь включает базовый repeatable SRS queue и learner-facing next-action resolution; это уже application behaviour, а не только schema presence.
 - Surface honesty states, deeper operational side panels и первый operational provenance/confidence slice теперь уже runtime-backed внутри текущих shells.
 - Repeatable quality gate и deterministic manual QA fixtures теперь входят в execution baseline, а не остаются ad hoc operational memory.
+- Course/cohort/admin operational APIs and server-rendered institutional surfaces теперь входят в current mainline boundary.
+- Shared search/retrieval boundary теперь explicit: deterministic lexical search, deep-link rules and retrieval traces are runtime-backed.
+- Evaluation/evidence preparation now exists as an explicit current-mainline ledger/smoke layer, but it still does not activate future Hebrew runtime adapters.
 - Полностью отсутствуют только NLP/AI adapters runtime (`ai/`, `document_pipeline/`) и product-complete service layer поверх собранной HTTP boundary.
 
 ## Immediate Focus (post-PROMPT 8)
@@ -70,6 +73,10 @@ Anti-responsibility: core content lifecycle.
 13. **Evaluation/Observability**
 Responsibility: golden sets, regression gates, metrics, provider logs, dashboards.
 Anti-responsibility: subjective “качество на глаз”.
+
+Current implementation note:
+- retrieval/search currently runs as deterministic lexical baseline with future vector/rerank slot, not as active embedding runtime;
+- evaluation currently runs as prep slice over shell/search/governance evidence, not as full Hebrew runtime quality layer.
 14. **AI Provider Router**
 Responsibility: policy-based routing, quotas/cost, fallbacks, logging.
 Anti-responsibility: direct model calls bypassing router/logs.

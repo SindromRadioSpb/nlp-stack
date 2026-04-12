@@ -1,5 +1,14 @@
 from __future__ import annotations
 
+from pydantic import Field
+
+from app.dto.course_admin import (
+    AdminLibraryContextDTO,
+    AdminRoleScopeContextDTO,
+    CohortOperationalDTO,
+    CourseOperationalContextDTO,
+    PublishTargetsPreviewDTO,
+)
 from app.dto.common import DTOModel
 from app.dto.content import (
     ContentPackageDTO,
@@ -144,6 +153,50 @@ class ReviewerBundleWorkspaceDTO(DTOModel):
     surface_state: SurfaceStateDTO
     provenance_cards: list[ProvenanceCardDTO]
     confidence_markers: list[ConfidenceMarkerDTO]
+
+
+class CourseWorkspaceCardDTO(DTOModel):
+    course_id: str
+    title: str
+    status: str
+    entry_label: str
+
+
+class CohortWorkspaceCardDTO(DTOModel):
+    cohort_id: str
+    title: str
+    status: str
+    entry_label: str
+
+
+class CourseAdminHomeDTO(DTOModel):
+    actor_id: str
+    courses: list[CourseWorkspaceCardDTO] = Field(default_factory=list)
+    cohorts: list[CohortWorkspaceCardDTO] = Field(default_factory=list)
+    role_scope: AdminRoleScopeContextDTO
+    library_context: AdminLibraryContextDTO
+    empty_state_title: str | None = None
+    empty_state_detail: str | None = None
+
+
+class CourseWorkspaceDTO(DTOModel):
+    actor_id: str
+    operational_context: CourseOperationalContextDTO
+    publish_targets: list[PublishTargetsPreviewDTO] = Field(default_factory=list)
+    surface_state: SurfaceStateDTO
+
+
+class CohortWorkspaceDTO(DTOModel):
+    actor_id: str
+    cohort_context: CohortOperationalDTO
+    surface_state: SurfaceStateDTO
+
+
+class AdminLibraryWorkspaceDTO(DTOModel):
+    actor_id: str
+    library_context: AdminLibraryContextDTO
+    role_scope: AdminRoleScopeContextDTO
+    surface_state: SurfaceStateDTO
 
 
 class PackageLifecycleSummaryDTO(DTOModel):

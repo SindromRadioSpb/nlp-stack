@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Shared Search</title>
+    <link rel="stylesheet" href="/static/student_workspace.css" />
+</head>
+<body class="workspace-shell">
+    <main class="workspace-grid">
+        <section class="workspace-main">
+            <p class="workspace-kicker">Shared search</p>
+            <h1>Object-centric retrieval</h1>
+            <form method="get">
+                <input type="text" name="q" value="{{ query or '' }}" placeholder="Search courses, cohorts, packages, glossary, review bundles" />
+                <button type="submit">Search</button>
+            </form>
+            {% if response %}
+            <section class="panel">
+                <h2>Results</h2>
+                <p>Trace: {{ response.trace_id }}</p>
+                <ul>
+                    {% for item in response.results %}
+                    <li>
+                        <a href="{{ item.deep_link }}">{{ item.title }}</a>
+                        — {{ item.subtitle }} — {{ item.status }}
+                        <div>{{ item.ranking_explanation|join(", ") }}</div>
+                    </li>
+                    {% else %}
+                    <li>{{ response.warnings|join(" ") }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endif %}
+        </section>
+        <aside class="workspace-side">
+            <section class="panel">
+                <h2>Search rules</h2>
+                <p>Deterministic lexical ranking. No faux AI confidence.</p>
+                <p>Deep links remain role-safe and object-centric.</p>
+            </section>
+        </aside>
+    </main>
+</body>
+</html>
+

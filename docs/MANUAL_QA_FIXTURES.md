@@ -5,6 +5,7 @@
 
 Документ нужен, чтобы:
 - student/teacher/reviewer scenarios можно было проверить в любой момент после reset/reseed;
+- course/admin/search scenarios можно было проверить тем же детерминированным путём;
 - manual QA не зависел от случайных локальных данных;
 - same entities использовались для smoke/demo/manual verification;
 - merge ritual имел детерминированный ручной acceptance path, а не “открой что-нибудь и посмотри”.
@@ -14,6 +15,8 @@ PowerShell only:
 
 ```powershell
 .\scripts\seed_workspace_manual_qa.ps1
+.\scripts\seed_course_admin_manual_qa.ps1
+.\scripts\seed_search_manual_qa.ps1
 ```
 
 Скрипт делает reset-first workflow для SQLite dev baseline, затем:
@@ -74,6 +77,24 @@ PowerShell only:
 - Incomplete audit bundle:
   `http://127.0.0.1:8000/workspace/reviewer/reviewer-manualqa/bundles/rb-manualqa-incomplete-audit`
 
+### Course / Admin
+- Course/admin home:
+  `http://127.0.0.1:8000/workspace/course-admin/teacher-manualqa`
+- Course workspace:
+  `http://127.0.0.1:8000/workspace/course-admin/teacher-manualqa/courses/course-manualqa`
+- Cohort workspace:
+  `http://127.0.0.1:8000/workspace/course-admin/teacher-manualqa/cohorts/cohort-manualqa`
+- Admin library:
+  `http://127.0.0.1:8000/workspace/admin/teacher-manualqa/library`
+
+### Shared Search
+- Teacher search:
+  `http://127.0.0.1:8000/workspace/search/teacher-manualqa?q=manualqa`
+- Student search:
+  `http://127.0.0.1:8000/workspace/search/learner-manualqa?q=pkg-manualqa-available`
+- Reviewer search:
+  `http://127.0.0.1:8000/workspace/search/reviewer-manualqa?q=rb-manualqa`
+
 ## What Must Be Visible
 ### Student checks
 - available package shows split-view, SRS queue and trust context;
@@ -93,6 +114,19 @@ PowerShell only:
 - stale bundle shows lagging review/version warning;
 - incomplete audit bundle shows missing audit evidence warning;
 - reviewer shell never exposes teacher authoring controls.
+
+### Course / Admin checks
+- course workspace shows cohorts, package counts, assignment counts and learner uptake signals;
+- cohort workspace shows member list, assignment reach and active learner count;
+- admin library shows source documents, package states and role scope notes;
+- empty/warning states stay actionable and do not collapse into generic admin noise.
+
+### Shared Search checks
+- results are object-centric and role-safe;
+- trace id is returned with results;
+- deep links land in the correct workspace for the current actor;
+- forbidden draft package does not appear for the learner;
+- context panel can be requested for a found object.
 
 ## Reset / Reseed Workflow
 Recommended local workflow:
@@ -114,6 +148,8 @@ uvicorn app.main:app --reload
 - `PATCH-050` adds provenance/confidence runtime slice, which these fixtures display.
 - `PATCH-054` and `PATCH-055` rely on these deterministic entities as evidence baseline.
 - `PATCH-056` keeps this document tied to current execution and merge ritual.
+- `PATCH-062` to `PATCH-070` extend this baseline to institutional and search surfaces.
+- `PATCH-071` to `PATCH-075` make these fixtures part of evaluation/evidence preparation.
 
 ## Ongoing Rule
 Manual QA fixtures являются частью execution baseline, а не optional helper.
@@ -121,6 +157,7 @@ Manual QA fixtures являются частью execution baseline, а не opt
 Если меняется:
 - workspace route structure;
 - role identities;
+- search/object deep-link rules;
 - publish/review/trust semantics;
 - quality gate;
 

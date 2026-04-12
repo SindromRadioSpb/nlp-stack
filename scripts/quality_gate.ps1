@@ -24,6 +24,19 @@ Invoke-Step -Name "workspace regression suite" -Arguments @(
     "-q",
     "tests\\integration\\test_api_smoke.py",
     "tests\\integration\\test_uow_repositories_async.py",
+    "tests\\integration\\test_course_cohort_api.py",
+    "tests\\integration\\test_admin_ops_api.py",
+    "tests\\integration\\test_course_admin_workspace.py",
+    "tests\\integration\\test_course_assignment_analytics.py",
+    "tests\\integration\\test_search_repositories.py",
+    "tests\\integration\\test_search_service.py",
+    "tests\\integration\\test_search_api.py",
+    "tests\\integration\\test_search_workspace_routing.py",
+    "tests\\integration\\test_retrieval_trace_visibility.py",
+    "tests\\integration\\test_search_nonhappy_paths.py",
+    "tests\\integration\\test_evaluation_service.py",
+    "tests\\integration\\test_evaluation_api.py",
+    "tests\\integration\\test_evaluation_smoke.py",
     "tests\\integration\\test_workspace_continuity.py",
     "tests\\integration\\test_workspace_nonhappy_paths.py",
     "tests\\integration\\test_workspace_operational_panels.py",
@@ -43,6 +56,18 @@ if ($LASTEXITCODE -ne 0) {
     throw "Step failed: manual qa seed"
 }
 
+Write-Host "[quality-gate] course/admin manual qa seed"
+& .\scripts\seed_course_admin_manual_qa.ps1
+if ($LASTEXITCODE -ne 0) {
+    throw "Step failed: course/admin manual qa seed"
+}
+
+Write-Host "[quality-gate] search manual qa seed"
+& .\scripts\seed_search_manual_qa.ps1
+if ($LASTEXITCODE -ne 0) {
+    throw "Step failed: search manual qa seed"
+}
+
 Invoke-Step -Name "runtime import smoke" -Arguments @(
     "-c",
     "from app.main import app; print(type(app).__name__)"
@@ -52,6 +77,12 @@ Write-Host "[quality-gate] runtime startup smoke"
 & .\scripts\runtime_startup_smoke.ps1
 if ($LASTEXITCODE -ne 0) {
     throw "Step failed: runtime startup smoke"
+}
+
+Write-Host "[quality-gate] evaluation smoke"
+& .\scripts\evaluation_smoke.ps1
+if ($LASTEXITCODE -ne 0) {
+    throw "Step failed: evaluation smoke"
 }
 
 Write-Host "[quality-gate] completed successfully"

@@ -9,16 +9,26 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from api.v1 import (
+    admin,
     analytics,
     assignments,
+    cohorts,
     courses,
+    evaluation,
     glossary,
     health,
     packages,
     readings,
     review,
+    search,
 )
-from app.presentation import reviewer_workspace, student_workspace, teacher_workspace
+from app.presentation import (
+    course_admin_workspace,
+    reviewer_workspace,
+    shared_search,
+    student_workspace,
+    teacher_workspace,
+)
 from api.v1.middleware import (
     generic_exception_handler,
     register_request_trace_middleware,
@@ -39,11 +49,17 @@ async def lifespan(app: FastAPI):
             analytics,
             readings,
             packages,
+            evaluation,
             glossary,
             review,
+            search,
             assignments,
+            admin,
+            cohorts,
             courses,
+            course_admin_workspace,
             reviewer_workspace,
+            shared_search,
             student_workspace,
             teacher_workspace,
         ]
@@ -90,13 +106,21 @@ def create_app() -> FastAPI:
     )
     app.include_router(readings.router, prefix=f"{prefix}/readings", tags=["Readings"])
     app.include_router(packages.router, prefix=f"{prefix}/packages", tags=["Packages"])
+    app.include_router(
+        evaluation.router, prefix=f"{prefix}/evaluation", tags=["Evaluation"]
+    )
     app.include_router(glossary.router, prefix=f"{prefix}/glossary", tags=["Glossary"])
     app.include_router(review.router, prefix=f"{prefix}/review", tags=["Review"])
+    app.include_router(search.router, prefix=f"{prefix}/search", tags=["Search"])
     app.include_router(
         assignments.router, prefix=f"{prefix}/assignments", tags=["Assignments"]
     )
+    app.include_router(admin.router, prefix=f"{prefix}/admin", tags=["Admin"])
+    app.include_router(cohorts.router, prefix=f"{prefix}/cohorts", tags=["Cohorts"])
     app.include_router(courses.router, prefix=f"{prefix}/courses", tags=["Courses"])
+    app.include_router(course_admin_workspace.router, tags=["Workspace"])
     app.include_router(reviewer_workspace.router, tags=["Workspace"])
+    app.include_router(shared_search.router, tags=["Workspace"])
     app.include_router(student_workspace.router, tags=["Workspace"])
     app.include_router(teacher_workspace.router, tags=["Workspace"])
     return app

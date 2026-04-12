@@ -1,0 +1,4 @@
+suite: review_publish_current_mainline
+component: governance_spine
+golden_path: eval/goldens/review_publish/current_mainline.jsonl
+

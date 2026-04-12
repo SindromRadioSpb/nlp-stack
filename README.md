@@ -3,10 +3,10 @@
 Premium Hebrew-first workstation для русскоязычных студентов и ивритоязычных преподавателей: student learning loop + teacher/content ops loop + review/governance loop на базе document pipeline, Hebrew NLP core и glossary-aware билингвальной медиaции.
 
 ## Current Reality
-- **Runnable now:** Alembic-owned app shell, FastAPI runtime, health/readiness endpoints, server-rendered student/teacher/reviewer workspaces.
-- **Verified now:** infra integration tests, API behavioural trust layer, SRS queue baseline, cross-role lifecycle visibility, runtime surface hardening, deeper operational side panels, deeper continuity/trust slice, repeatable quality gate, runtime startup smoke, CI-backed gate and deterministic manual QA seed path.
-- **Not complete as product:** course/admin breadth, deeper premium surfaces, real Hebrew NLP runtime, document pipeline runtime, speech/provider router всё ещё вне mainline perimeter.
-- **Immediate focus:** move into institutional breadth deliberately: `course/cohort/admin`, `search/retrieval`, then explicit evaluation/evidence preparation before Hebrew NLP/document/speech runtime.
+- **Runnable now:** Alembic-owned app shell, FastAPI runtime, health/readiness endpoints, server-rendered student/teacher/reviewer/course-admin/shared-search workspaces.
+- **Verified now:** infra integration tests, API behavioural trust layer, SRS queue baseline, cross-role lifecycle visibility, runtime surface hardening, deeper operational side panels, provenance/confidence slice, institutional `course/cohort/admin` APIs and workspaces, deterministic lexical search with retrieval traces, evaluation prep ledger/goldens/metrics smoke, repeatable quality gate, runtime startup smoke, CI-backed gate and deterministic manual QA seed paths.
+- **Not complete as product:** deeper course/cohort/admin breadth, richer premium surfaces, full search relevance depth, full evaluation harness, real Hebrew NLP runtime, document pipeline runtime, speech/provider router всё ещё вне mainline perimeter.
+- **Immediate focus:** deepen institutional/search/evaluation maturity without activating Hebrew NLP/document/speech runtime in mainline.
 
 ## Quick Start (dev)
 1. Install Python 3.12+ (target) and create venv.
@@ -86,6 +86,7 @@ python -m alembic upgrade head
 - `[docs/GAP_ANALYSIS.md](docs/GAP_ANALYSIS.md)` — current state and gaps.
 - `[docs/ROADMAP.md](docs/ROADMAP.md)` — iteration horizon and delivery tracks.
 - `[docs/MANUAL_QA_FIXTURES.md](docs/MANUAL_QA_FIXTURES.md)` — deterministic manual QA entities, routes and acceptance path.
+- `[docs/EVALUATION_HARNESS.md](docs/EVALUATION_HARNESS.md)` — current mainline evaluation prep slice, suites, manifests, smoke path and status boundaries.
 - `[docs/AI_NLP_MODERNIZATION_TRACK.md](docs/AI_NLP_MODERNIZATION_TRACK.md)` — parallel lab/PoC track outside current runtime perimeter.
 
 ## Key Features (P0)
@@ -120,6 +121,18 @@ docs/                # architecture, roadmap, setup, ADR
   ```powershell
   python -m pytest -q `
     tests/integration/test_api_smoke.py `
+    tests/integration/test_course_cohort_api.py `
+    tests/integration/test_admin_ops_api.py `
+    tests/integration/test_course_admin_workspace.py `
+    tests/integration/test_course_assignment_analytics.py `
+    tests/integration/test_search_service.py `
+    tests/integration/test_search_api.py `
+    tests/integration/test_search_workspace_routing.py `
+    tests/integration/test_retrieval_trace_visibility.py `
+    tests/integration/test_search_nonhappy_paths.py `
+    tests/integration/test_evaluation_service.py `
+    tests/integration/test_evaluation_api.py `
+    tests/integration/test_evaluation_smoke.py `
     tests/integration/test_workspace_nonhappy_paths.py `
     tests/integration/test_workspace_operational_panels.py `
     tests/integration/test_workspace_provenance_confidence.py `
@@ -148,8 +161,23 @@ docs/                # architecture, roadmap, setup, ADR
   ```powershell
   .\scripts\seed_workspace_manual_qa.ps1
   ```
+- Seed institutional course/admin fixtures:
+  ```powershell
+  .\scripts\seed_course_admin_manual_qa.ps1
+  ```
+- Seed shared search fixtures:
+  ```powershell
+  .\scripts\seed_search_manual_qa.ps1
+  ```
 - Open the seeded surfaces documented in [docs/MANUAL_QA_FIXTURES.md](docs/MANUAL_QA_FIXTURES.md).
 - Use this path for repeatable manual smoke after reset/reseed, not ad hoc local data.
+
+## Evaluation Prep Baseline
+- Run current mainline evaluation smoke:
+  ```powershell
+  .\scripts\evaluation_smoke.ps1
+  ```
+- This is an explicit preparation slice for current mainline only. It does **not** mean Hebrew NLP / document / speech runtime evaluation is already active.
 
 ## Hebrew-First Notes
 RTL/LTR, nikud, морфологическая плотность и омография требуют:

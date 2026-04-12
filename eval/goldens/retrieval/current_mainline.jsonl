@@ -1,0 +1,3 @@
+{"golden_id":"retrieval-teacher-package","actor_id":"teacher-manualqa","query":"pkg-manualqa-ready","expected_top_object_id":"pkg-manualqa-ready","expected_object_type":"content_package"}
+{"golden_id":"retrieval-reviewer-bundle","actor_id":"reviewer-manualqa","query":"rb-manualqa-pending-review","expected_top_object_id":"rb-manualqa-pending-review","expected_object_type":"review_bundle"}
+

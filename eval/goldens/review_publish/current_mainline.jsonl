@@ -1,0 +1,3 @@
+{"golden_id":"review-pending-bundle","reviewer_id":"reviewer-manualqa","bundle_id":"rb-manualqa-pending-review","expected_status":"open"}
+{"golden_id":"review-incomplete-audit","reviewer_id":"reviewer-manualqa","bundle_id":"rb-manualqa-incomplete-audit","expected_warning":"Audit completeness"}
+

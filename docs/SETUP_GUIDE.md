@@ -1,11 +1,11 @@
 # Setup Guide
 
-Этот гайд отражает текущий runnable baseline репозитория и фиксирует repeatable local verification path: migrations, quality gate и deterministic manual QA fixtures.
+Этот гайд отражает текущий runnable baseline репозитория и фиксирует repeatable local verification path: migrations, quality gate, deterministic manual QA fixtures и current-mainline evaluation smoke.
 
 ## Current vs Target
-- **Current:** доступны Alembic-owned FastAPI shell, student/teacher/reviewer workspaces, regression suite, quality gate, runtime startup smoke, CI-backed gate и manual QA seed path.
+- **Current:** доступны Alembic-owned FastAPI shell, student/teacher/reviewer/course-admin/search workspaces, regression suite, quality gate, runtime startup smoke, evaluation smoke, CI-backed gate и multiple manual QA seed paths.
 - **Target:** deeper premium surfaces, fuller service completeness, real Hebrew NLP/document pipeline runtime, production deployment envelope.
-- **Immediate focus:** move to institutional breadth (`course/cohort/admin`, retrieval/search hardening) while keeping current trustworthy shell and merge discipline stable.
+- **Immediate focus:** deepen institutional breadth, retrieval/search maturity and evaluation/evidence discipline while keeping current trustworthy shell stable.
 
 ## Prerequisites
 - Python 3.12+
@@ -86,13 +86,15 @@ uvicorn app.main:app --reload
 ## Deterministic Manual QA Fixtures
 ```powershell
 .\scripts\seed_workspace_manual_qa.ps1
+.\scripts\seed_course_admin_manual_qa.ps1
+.\scripts\seed_search_manual_qa.ps1
+.\scripts\evaluation_smoke.ps1
 ```
 
 Seeded routes and role contexts are documented in:
 - [MANUAL_QA_FIXTURES.md](MANUAL_QA_FIXTURES.md)
 
 The seed path is reset-first for SQLite dev baseline and intended for repeatable manual acceptance, smoke/demo verification and trust-sensitive shell checks.
-```
 
 ## Troubleshooting
 - SQLite locked: убедись, что процессы не держат файл БД открытым; в dev избегай параллельных writer’ов.

@@ -230,8 +230,12 @@
   runtime покрывает `version_lineage`, `decision_preconditions`, `latest_decision`, `audit_event_types_recent` через dedicated bundle-context endpoint.
 - `Reviewer governance workspace surface`:
   runtime now includes a first production server-rendered reviewer home + governance bundle shell over the verified reviewer-context boundary.
+- `Course/admin workspace surfaces`:
+  runtime now includes server-rendered course home, course workspace, cohort workspace and admin/library surface over institutional APIs.
+- `Shared search surface`:
+  runtime now includes shared search results surface, role-safe deep links and context panel endpoint over deterministic lexical retrieval.
 - `Remaining alignment gaps`:
-  advanced provenance/confidence depth и deeper premium panels остаются следующим шагом, но base operational trust slice уже есть на runtime.
+  advanced provenance/confidence depth и deeper premium panels остаются следующим шагом, но base operational trust slice, institutional breadth and shared search are already on runtime.
 - `Surface honesty state DTOs`:
   runtime now carries explicit availability, empty/error/review-block semantics for current shells instead of implicit null-only behaviour.
 - `Operational side panels`:
@@ -267,9 +271,9 @@
 
 ### Next Phase
 - P0 workspace implementation surfaces:
-- course/admin/library surfaces as the next institutional stratum
-- retrieval/search-safe object navigation and evidence-friendly context
-- later Hebrew-premium trust and linguistic depth after current mainline breadth matures
+- deepen course/admin/library surfaces as the next institutional stratum
+- deepen retrieval/search-safe object navigation and evidence-friendly context
+- expand evaluation-linked trust cues without pretending that Hebrew runtime confidence is already active
 
 ### Vertical Slice Rule
 - UI implementation идёт не “после всего backend” и не “сразу для всех ролей”, а по surface readiness-gates.

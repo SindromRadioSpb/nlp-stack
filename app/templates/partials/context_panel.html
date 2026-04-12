@@ -1,0 +1,13 @@
+<section class="panel">
+    <h2>{{ panel.title }}</h2>
+    <p>{{ panel.subtitle }}</p>
+    <p>{{ panel.state_summary }}</p>
+    <ul>
+        {% for item in panel.neighboring_links %}
+        <li><a href="{{ item.deep_link }}">{{ item.label }}</a></li>
+        {% else %}
+        <li>No neighboring links in current context.</li>
+        {% endfor %}
+    </ul>
+</section>
+

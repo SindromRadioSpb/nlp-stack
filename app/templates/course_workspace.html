@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Course Workspace</title>
+    <link rel="stylesheet" href="/static/student_workspace.css" />
+</head>
+<body class="workspace-shell">
+    <main class="workspace-grid">
+        <section class="workspace-main">
+            <p class="workspace-kicker">Course operations</p>
+            <h1>{{ workspace.operational_context.course.title }}</h1>
+            <p>Status: {{ workspace.operational_context.course.status }}</p>
+            <section class="panel">
+                <h2>Operational summary</h2>
+                <p>Packages: {{ workspace.operational_context.content_package_count }}</p>
+                <p>Published packages: {{ workspace.operational_context.published_package_count }}</p>
+                <p>Assignments: {{ workspace.operational_context.assignment_count }}</p>
+                <p>Active learners: {{ workspace.operational_context.active_learner_count }}</p>
+                <p>Package reuse across assignments: {{ workspace.operational_context.package_reuse_count }}</p>
+            </section>
+            <section class="panel">
+                <h2>Cohorts</h2>
+                <ul>
+                    {% for item in workspace.operational_context.cohorts %}
+                    <li>
+                        <a href="/workspace/course-admin/{{ workspace.actor_id }}/cohorts/{{ item.cohort.cohort_id }}">{{ item.cohort.title }}</a>
+                        — assignments {{ item.assignment_count }}, active learners {{ item.active_learner_count }}
+                    </li>
+                    {% else %}
+                    <li>No cohorts attached to this course yet.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+            <section class="panel">
+                <h2>Modules</h2>
+                <ul>
+                    {% for module in workspace.operational_context.modules %}
+                    <li>{{ module.title }} — {{ module.lessons|length }} lesson(s)</li>
+                    {% else %}
+                    <li>No modules found.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </section>
+        <aside class="workspace-side">
+            <section class="panel">
+                <h2>Surface state</h2>
+                <p>{{ workspace.surface_state.availability_reason }}</p>
+                <p>{{ workspace.surface_state.loading_hint }}</p>
+                {% for warning in workspace.operational_context.operational_warnings %}
+                <p>{{ warning }}</p>
+                {% endfor %}
+            </section>
+        </aside>
+    </main>
+</body>
+</html>
+

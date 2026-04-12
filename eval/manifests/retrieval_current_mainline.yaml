@@ -1,0 +1,4 @@
+suite: retrieval_current_mainline
+component: search_boundary
+golden_path: eval/goldens/retrieval/current_mainline.jsonl
+

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Admin Library Workspace</title>
+    <link rel="stylesheet" href="/static/student_workspace.css" />
+</head>
+<body class="workspace-shell">
+    <main class="workspace-grid">
+        <section class="workspace-main">
+            <p class="workspace-kicker">Shared library</p>
+            <h1>Admin / Library Workspace</h1>
+            <section class="panel">
+                <h2>Source documents</h2>
+                <ul>
+                    {% for item in workspace.library_context.source_documents %}
+                    <li>{{ item.title }} — {{ item.ingestion_status }} — packages {{ item.package_count }}</li>
+                    {% else %}
+                    <li>No source documents in shared library.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+            <section class="panel">
+                <h2>Packages</h2>
+                <ul>
+                    {% for item in workspace.library_context.packages %}
+                    <li>{{ item.package_id }} — {{ item.status }} / {{ item.review_state }}</li>
+                    {% else %}
+                    <li>No packages in shared library.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </section>
+        <aside class="workspace-side">
+            <section class="panel">
+                <h2>Role scope</h2>
+                {% for note in workspace.role_scope.operational_notes %}
+                <p>{{ note }}</p>
+                {% endfor %}
+            </section>
+            <section class="panel">
+                <h2>Surface state</h2>
+                <p>{{ workspace.surface_state.loading_hint }}</p>
+                {% for warning in workspace.library_context.operational_warnings %}
+                <p>{{ warning }}</p>
+                {% endfor %}
+            </section>
+        </aside>
+    </main>
+</body>
+</html>
+
