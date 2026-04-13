@@ -31,6 +31,12 @@
 
 Если module или screen описан здесь, но не отражён как runtime-backed в execution docs, он должен читаться как blueprint scope, а не как already shipped capability.
 
+Implementation companion docs for pilot build:
+- `docs/PILOT_PRODUCT_REQUIREMENTS.md`
+- `docs/FRONTEND_IMPLEMENTATION_ARCHITECTURE.md`
+
+Этот blueprint остаётся module/screen-level handoff layer и не заменяет pilot scope lock или frontend execution architecture.
+
 ## Canonical Product Objects
 Платформа строится не вокруг generic screens и не вокруг AI-chat interaction.
 Её canonical object model для UI/UX должен опираться на:

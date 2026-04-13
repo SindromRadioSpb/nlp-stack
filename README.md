@@ -84,6 +84,8 @@ python -m alembic upgrade head
 - `[docs/UI_UX_EXECUTION_PLAN.md](docs/UI_UX_EXECUTION_PLAN.md)` — workspace delivery, navigation model, Hebrew-first interaction rules, UX acceptance framing.
 - `[docs/UI_UX_BLUEPRINT_HEBREW_FIRST.md](docs/UI_UX_BLUEPRINT_HEBREW_FIRST.md)` — implementation-facing module/screen blueprint for pilot and next-stage workspace delivery.
 - `[docs/UI_GOVERNANCE_STANDARD_PREMIUM_PLATFORM.md](docs/UI_GOVERNANCE_STANDARD_PREMIUM_PLATFORM.md)` — normative UI governance standard for browser-first desktop/mobile product design, design review, frontend handoff and QA.
+- `[docs/PILOT_PRODUCT_REQUIREMENTS.md](docs/PILOT_PRODUCT_REQUIREMENTS.md)` — locked pilot scope, working-pilot definition, in-scope modules/roles and non-goals.
+- `[docs/FRONTEND_IMPLEMENTATION_ARCHITECTURE.md](docs/FRONTEND_IMPLEMENTATION_ARCHITECTURE.md)` — SSR-first frontend execution model for pilot UI build over current FastAPI/Jinja2 runtime.
 - `[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)` — boundaries, service responsibilities, UX delivery boundary.
 - `[docs/GAP_ANALYSIS.md](docs/GAP_ANALYSIS.md)` — current state and gaps.
 - `[docs/ROADMAP.md](docs/ROADMAP.md)` — iteration horizon and delivery tracks.
