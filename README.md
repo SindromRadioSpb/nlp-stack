@@ -86,6 +86,12 @@ python -m alembic upgrade head
 - `[docs/UI_GOVERNANCE_STANDARD_PREMIUM_PLATFORM.md](docs/UI_GOVERNANCE_STANDARD_PREMIUM_PLATFORM.md)` — normative UI governance standard for browser-first desktop/mobile product design, design review, frontend handoff and QA.
 - `[docs/PILOT_PRODUCT_REQUIREMENTS.md](docs/PILOT_PRODUCT_REQUIREMENTS.md)` — locked pilot scope, working-pilot definition, in-scope modules/roles and non-goals.
 - `[docs/FRONTEND_IMPLEMENTATION_ARCHITECTURE.md](docs/FRONTEND_IMPLEMENTATION_ARCHITECTURE.md)` — SSR-first frontend execution model for pilot UI build over current FastAPI/Jinja2 runtime.
+- `[docs/UI_SCREEN_SPECS_PILOT.md](docs/UI_SCREEN_SPECS_PILOT.md)` — buildable pilot screen specs with mandatory blocks, states, permissions and desktop/mobile behavior.
+- `[docs/UX_FLOWS_LEARNER.md](docs/UX_FLOWS_LEARNER.md)` / `[docs/UX_FLOWS_TEACHER.md](docs/UX_FLOWS_TEACHER.md)` / `[docs/UX_FLOWS_REVIEWER_ADMIN.md](docs/UX_FLOWS_REVIEWER_ADMIN.md)` — role-task flow contracts for pilot delivery.
+- `[docs/UI_COMPONENT_SPEC.md](docs/UI_COMPONENT_SPEC.md)` — reusable component inventory and introduction rules.
+- `[docs/UI_STATE_CONTRACTS.md](docs/UI_STATE_CONTRACTS.md)` — canonical loading/error/empty/blocked/retry/autosave/stale contracts.
+- `[docs/DESIGN_TOKENS_STANDARD.md](docs/DESIGN_TOKENS_STANDARD.md)` — token baseline for color, typography, spacing, breakpoints and density.
+- `[docs/UI_ACCEPTANCE_CRITERIA_PILOT.md](docs/UI_ACCEPTANCE_CRITERIA_PILOT.md)` — shared acceptance basis for design, frontend and QA.
 - `[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)` — boundaries, service responsibilities, UX delivery boundary.
 - `[docs/GAP_ANALYSIS.md](docs/GAP_ANALYSIS.md)` — current state and gaps.
 - `[docs/ROADMAP.md](docs/ROADMAP.md)` — iteration horizon and delivery tracks.

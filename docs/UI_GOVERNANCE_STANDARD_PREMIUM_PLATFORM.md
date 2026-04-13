@@ -603,6 +603,10 @@ Implementation enforcement artifacts for pilot build:
 - `docs/UX_FLOWS_LEARNER.md`
 - `docs/UX_FLOWS_TEACHER.md`
 - `docs/UX_FLOWS_REVIEWER_ADMIN.md`
+- `docs/UI_COMPONENT_SPEC.md`
+- `docs/UI_STATE_CONTRACTS.md`
+- `docs/DESIGN_TOKENS_STANDARD.md`
+- `docs/UI_ACCEPTANCE_CRITERIA_PILOT.md`
 
 ## 22. Decision matrix
 
