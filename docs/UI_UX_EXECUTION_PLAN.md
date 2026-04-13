@@ -269,6 +269,7 @@
 - execution control integration
 - UI/API alignment framing
 - readiness-gate driven UI delivery planning (vertical slices instead of big-bang frontend)
+- pilot implementation layer now begins with fixed scope and frontend model, and must continue through screen specs plus role flows before active UI buildout
 - first production Student Reading Workspace slice on the current FastAPI shell
 - teacher and reviewer shells with runtime-backed operational side panels
 - runtime-backed surface honesty semantics and first provenance/confidence trust slice
@@ -288,6 +289,7 @@
 - Третий production slice: Reviewer/Governance Workspace уже реализован поверх verified governance contracts.
 - Cross-role lifecycle visibility уже stitched across student/teacher/reviewer contours.
 - Следующий шаг: richer shell depth и provenance/confidence surfaces без backend-only drift.
+- Следующий implementation-layer step: convert pilot surfaces into screen-by-screen specs and role-task flows before high-volume UI coding.
 
 ### Readiness Gates for Surface Implementation
 | Gate | Requirement |

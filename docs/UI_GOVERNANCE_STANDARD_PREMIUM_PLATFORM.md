@@ -598,6 +598,12 @@ Every governed rule in this standard should use these fields:
 - QA uses it as acceptance and regression checklist.
 - Exceptions require documented rationale, affected surfaces and rollback criteria.
 
+Implementation enforcement artifacts for pilot build:
+- `docs/UI_SCREEN_SPECS_PILOT.md`
+- `docs/UX_FLOWS_LEARNER.md`
+- `docs/UX_FLOWS_TEACHER.md`
+- `docs/UX_FLOWS_REVIEWER_ADMIN.md`
+
 ## 22. Decision matrix
 
 | Decision | Why recommended | Acceptable alternatives | When alternative is valid | Risk of wrong choice | Confidence |
