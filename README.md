@@ -82,12 +82,23 @@ python -m alembic upgrade head
 ## Execution Documents
 - `[docs/EPIC_PATCH_REGISTER.md](docs/EPIC_PATCH_REGISTER.md)` — active epics, patches, dependencies, evidence.
 - `[docs/UI_UX_EXECUTION_PLAN.md](docs/UI_UX_EXECUTION_PLAN.md)` — workspace delivery, navigation model, Hebrew-first interaction rules, UX acceptance framing.
+- `[docs/UI_UX_BLUEPRINT_HEBREW_FIRST.md](docs/UI_UX_BLUEPRINT_HEBREW_FIRST.md)` — implementation-facing module/screen blueprint for pilot and next-stage workspace delivery.
+- `[docs/UI_GOVERNANCE_STANDARD_PREMIUM_PLATFORM.md](docs/UI_GOVERNANCE_STANDARD_PREMIUM_PLATFORM.md)` — normative UI governance standard for browser-first desktop/mobile product design, design review, frontend handoff and QA.
 - `[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)` — boundaries, service responsibilities, UX delivery boundary.
 - `[docs/GAP_ANALYSIS.md](docs/GAP_ANALYSIS.md)` — current state and gaps.
 - `[docs/ROADMAP.md](docs/ROADMAP.md)` — iteration horizon and delivery tracks.
 - `[docs/MANUAL_QA_FIXTURES.md](docs/MANUAL_QA_FIXTURES.md)` — deterministic manual QA entities, routes and acceptance path.
 - `[docs/EVALUATION_HARNESS.md](docs/EVALUATION_HARNESS.md)` — current mainline evaluation prep slice, suites, manifests, smoke path and status boundaries.
 - `[docs/AI_NLP_MODERNIZATION_TRACK.md](docs/AI_NLP_MODERNIZATION_TRACK.md)` — parallel lab/PoC track outside current runtime perimeter.
+- `[docs/NLP_PIPELINE_SPEECH_STACK_PREP.md](docs/NLP_PIPELINE_SPEECH_STACK_PREP.md)` — code-level prep registry for future Hebrew NLP, document pipeline, speech, retrieval and integration adapter families.
+- `[docs/PREMIUM_UI_UX_LANGUAGE_LEARNING_RECOMMENDATIONS.md](docs/PREMIUM_UI_UX_LANGUAGE_LEARNING_RECOMMENDATIONS.md)` — research-backed premium UI/UX and pedagogy recommendations for Hebrew-first language learning.
+- `[docs/INTEGRATION_PLAYBOOK_HEBREW_FIRST.md](docs/INTEGRATION_PLAYBOOK_HEBREW_FIRST.md)` — integration strategy for video, collaboration and institutional delivery surfaces.
+
+Последние два документа являются research-backed planning assets вне текущего runtime perimeter. Они описывают рекомендуемое направление продукта и интеграций, а не уже реализованный product scope.
+
+Blueprint-документ занимает промежуточный слой между research-direction и execution docs: он описывает implementation-facing modules, screens, priorities and dependencies, но не заменяет runtime truth в `README.md`, `docs/ARCHITECTURE.md` и `docs/EPIC_PATCH_REGISTER.md`.
+Stack-prep документ занимает такой же промежуточный слой для будущих adapter families: он фиксирует contracts, optional dependency groups и capability flags, но не означает active Hebrew NLP/document/speech runtime.
+UI governance standard задаёт обязательные UI rules, anti-patterns и enforcement model для design/frontend/QA, но тоже не является runtime-status документом.
 
 ## Key Features (P0)
 - Role-based workspaces: Student, Teacher, Reviewer, Admin (без “одного экрана на всех”).
@@ -198,6 +209,16 @@ RTL/LTR, nikud, морфологическая плотность и омогр�
 - DictaLM 3.0 via vLLM/TGI.
 
 Они описаны как controlled parallel track в [docs/AI_NLP_MODERNIZATION_TRACK.md](docs/AI_NLP_MODERNIZATION_TRACK.md). Правило остаётся прежним: trustworthy shell first, premium AI runtime later.
+
+## Stack Prep Layer
+- Prep-only adapter contracts and skeletons now live under `app/contracts/` and `app/adapters/`.
+- Optional dependency groups live under `requirements/`.
+- Capability flags live in `.env` and `app/config.py`.
+- Verify the prep layer with:
+  ```powershell
+  .\scripts\stack_prep_smoke.ps1
+  ```
+- This layer exists to support future Hebrew NLP / pipeline / speech implementation without activating those runtime families in current mainline.
 
 ## Contributing
 См. [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).

@@ -1,0 +1,6 @@
+# Optional prep group: external integration adapters
+# LTI / xAPI / Caliper remain contract-first; add institution-specific libs later.
+google-api-python-client>=2.149
+google-auth>=2.35
+google-auth-oauthlib>=1.2
+google-auth-httplib2>=0.2

@@ -10,6 +10,8 @@
 - PROMPT 8 реализован: Alembic baseline, `app/config.py`, DI container, FastAPI app factory, `app/main.py`, shared dependencies/middleware и API integration smoke.
 - Верификация: `python -m pytest -q tests/integration/test_api_smoke.py` + runtime import `from app.main import app`.
 - UI/UX execution layer оформлен как отдельный control-plane track: `docs/UI_UX_EXECUTION_PLAN.md` + обновлённый `docs/EPIC_PATCH_REGISTER.md` фиксируют workspace delivery, object-centric navigation и Hebrew-first interaction rules как delivery concern текущей фазы.
+- Дополнительно создан implementation-facing handoff layer: `docs/UI_UX_BLUEPRINT_HEBREW_FIRST.md`, который собирает modules, screens, priorities, dependencies и integration hooks без ложных runtime claims.
+- Дополнительно материализован code-level prep layer для future runtime families: `docs/NLP_PIPELINE_SPEECH_STACK_PREP.md`, `app/contracts/`, `app/adapters/`, optional dependency groups и prep smoke path.
 - Surface-state hardening переведён в runtime: student/teacher/reviewer shells теперь возвращают explicit availability, empty/error/review-block semantics вместо implicit-only null semantics.
 - Lifecycle summary углублён до richer operational side panels: publish readiness, assignment reach, learner uptake, freshness и stale dependency hints теперь runtime-backed.
 - Первый operational provenance/confidence slice добавлен в текущие shells: review/version/audit/publish/source-derived trust markers уже видимы без смешения с future Hebrew NLP confidence.
@@ -49,7 +51,7 @@ Planning note:
 | Services | 90–94% | institutional breadth, deterministic retrieval boundary и evaluation ledger уже добавлены; deeper maturity still remains |
 | ORM/repositories/UoW | 86–93% | relationships + async repositories + concrete UoW + integration tests + explicit retrieval/evaluation repositories |
 | Application/API | 76–84% | runnable baseline, behavioural coverage beyond smoke, course/admin/search/evaluation APIs now present |
-| UI/UX execution/control plane | 86–91% | governing logic сильная, production shells включают institutional and shared-search slices; дальше нужны richer premium depth |
+| UI/UX execution/control plane | 88–93% | governing logic сильная, production shells включают institutional and shared-search slices; blueprint handoff layer зафиксирован; дальше нужны richer premium depth и disciplined implementation |
 | NLP/AI/document pipeline | 0–5% | полностью отсутствуют |
 
 ## Priority Matrix

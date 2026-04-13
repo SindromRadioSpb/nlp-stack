@@ -28,6 +28,11 @@
 ## Parallel Lab / PoC Track
 Ниже workstreams, которые можно готовить параллельно как lab/prep, но не включать в текущий runtime perimeter без дополнительных preconditions.
 
+Code-level prep note:
+- repo now contains prep-only adapter contracts and skeletons under `app/contracts/` and `app/adapters/`;
+- capability flags and optional dependency groups are part of this prep layer;
+- this still does not mean runtime activation.
+
 ### Replace Now (lab / prep)
 - **Evaluation / trace groundwork**
   Нужен как подготовка к EP-009, но не как dashboard feature.
@@ -82,6 +87,22 @@
 | HebPipe / YAP | Hebrew morphology lab | Нельзя смешивать runtime morphology confidence с current operational confidence. |
 | faster-whisper + ivrit.ai | speech lab | Speech surfaces позже current workspace horizon. |
 | DictaLM 3.0 via vLLM/TGI | controlled serving lab | Нужны quotas, traces, security hardening и eval discipline. |
+
+## Prep Layer in Repository
+The following repo assets now formalize this track without activating it:
+- `docs/NLP_PIPELINE_SPEECH_STACK_PREP.md`
+- `app/contracts/*`
+- `app/adapters/*`
+- `requirements/nlp.txt`
+- `requirements/pipeline.txt`
+- `requirements/speech.txt`
+- `requirements/retrieval.txt`
+- `requirements/integrations.txt`
+- `scripts/stack_prep_smoke.ps1`
+
+Interpretation rule:
+- `prep_only` means the family is shaped and importable;
+- it does not mean the family is available in current app runtime.
 
 ## Security Caveat for MCP / Tool Ecosystems
 - tool-heavy orchestration нельзя включать в mainline до explicit security hardening;

@@ -1,0 +1,5 @@
+# Optional prep group: speech / audio
+faster-whisper>=1.0
+ctranslate2>=4.4
+soundfile>=0.12
+librosa>=0.10

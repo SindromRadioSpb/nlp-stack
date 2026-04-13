@@ -22,6 +22,18 @@ python -m alembic upgrade head
 .\scripts\quality_gate.ps1
 ```
 
+## Optional Prep Dependency Groups
+Future runtime families are split into optional prep groups:
+```powershell
+pip install -r requirements\nlp.txt
+pip install -r requirements\pipeline.txt
+pip install -r requirements\speech.txt
+pip install -r requirements\retrieval.txt
+pip install -r requirements\integrations.txt
+```
+
+These groups are prep-only. Installing them does not activate Hebrew NLP, document pipeline or speech runtime in the current app.
+
 ## Production Setup (PostgreSQL)
 1. Install PostgreSQL 16.
 2. Create DB/user.
@@ -76,6 +88,17 @@ uvicorn app.main:app --reload
 ```powershell
 .\scripts\quality_gate.ps1
 ```
+
+## Stack Prep Smoke
+```powershell
+.\scripts\stack_prep_smoke.ps1
+```
+
+This verifies:
+- adapter contracts import;
+- prep-only adapter skeletons import;
+- capability flags resolve correctly;
+- no future family is accidentally runtime-active.
 
 ## CI-backed Merge Gate
 - Canonical workflow:

@@ -27,3 +27,5 @@ build/
 dist/
 *.egg-info/
 
+# Generated evidence / smoke outputs
+artifacts/

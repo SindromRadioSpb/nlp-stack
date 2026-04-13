@@ -21,7 +21,8 @@
 - Course/cohort/admin operational APIs and server-rendered institutional surfaces теперь входят в current mainline boundary.
 - Shared search/retrieval boundary теперь explicit: deterministic lexical search, deep-link rules and retrieval traces are runtime-backed.
 - Evaluation/evidence preparation now exists as an explicit current-mainline ledger/smoke layer, but it still does not activate future Hebrew runtime adapters.
-- Полностью отсутствуют только NLP/AI adapters runtime (`ai/`, `document_pipeline/`) и product-complete service layer поверх собранной HTTP boundary.
+- Code-level prep layer for future NLP/pipeline/speech/retrieval/integration adapters now exists (`app/contracts/`, `app/adapters/`, `docs/NLP_PIPELINE_SPEECH_STACK_PREP.md`), but these families remain `prep_only`.
+- Полностью отсутствуют только real NLP/AI/document/speech runtime activation and product-complete service layer поверх собранной HTTP boundary.
 
 ## Immediate Focus (post-PROMPT 8)
 Следующий приоритет: углублять application/service layer, не расширяя NLP/speech слой раньше времени.
@@ -149,3 +150,4 @@ Recommendations по Docling, retrieval, OCR pilots, Hebrew NLP pilots, speech p
 Это не меняет текущую runtime boundary:
 - mainline остаётся application shell + services + current operational trust layer;
 - lab track не должен создавать illusion, что Hebrew NLP runtime уже стал active mainline scope.
+- prep-only adapter families inside repo also must not создавать такую иллюзию.

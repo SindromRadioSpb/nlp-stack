@@ -13,11 +13,13 @@
   Controlled PoC/prep track for evaluation, retrieval, Docling, OCR and Hebrew runtime pilots without changing current app boundary.
 
 Execution reference for UI/UX track: [UI_UX_EXECUTION_PLAN.md](UI_UX_EXECUTION_PLAN.md).
+Implementation-facing blueprint reference: [UI_UX_BLUEPRINT_HEBREW_FIRST.md](UI_UX_BLUEPRINT_HEBREW_FIRST.md).
 Execution reference for lab track: [AI_NLP_MODERNIZATION_TRACK.md](AI_NLP_MODERNIZATION_TRACK.md).
 
 Правило roadmap:
 - UI/UX не начинается “после frontend”.
 - В Iteration 1–2 UI/UX уже должен идти как architecture/contracts/control-plane track.
+- После стабилизации control-plane следующий документный слой должен быть blueprint-driven, чтобы implementation не начиналась из narrative notes.
 - Реализация surfaces не должна обгонять service/API truth, но и не должна откладываться в туманное будущее.
 - Modernization lab не должен выдаваться за текущий mainline runtime horizon.
 

@@ -1,0 +1,5 @@
+# Optional prep group: document pipeline
+# Surya packaging remains environment-specific and is not forced here.
+docling>=2.0
+pytesseract>=0.3
+pymupdf>=1.24

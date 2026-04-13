@@ -73,6 +73,53 @@ class AppSettings(BaseSettings):
         default="alembic",
         alias="APP_DB_BOOTSTRAP_MODE",
     )
+    cap_hebrew_nlp: Literal[
+        "disabled", "prep_only", "adapter_ready", "runtime_active"
+    ] = Field(
+        default="prep_only",
+        alias="APP_CAP_HEBREW_NLP",
+    )
+    cap_document_pipeline: Literal[
+        "disabled", "prep_only", "adapter_ready", "runtime_active"
+    ] = Field(
+        default="prep_only",
+        alias="APP_CAP_DOCUMENT_PIPELINE",
+    )
+    cap_speech: Literal["disabled", "prep_only", "adapter_ready", "runtime_active"] = (
+        Field(
+            default="prep_only",
+            alias="APP_CAP_SPEECH",
+        )
+    )
+    cap_retrieval_semantic: Literal[
+        "disabled", "prep_only", "adapter_ready", "runtime_active"
+    ] = Field(
+        default="prep_only",
+        alias="APP_CAP_RETRIEVAL_SEMANTIC",
+    )
+    cap_integrations: Literal[
+        "disabled", "prep_only", "adapter_ready", "runtime_active"
+    ] = Field(
+        default="prep_only",
+        alias="APP_CAP_INTEGRATIONS",
+    )
+    hebrew_nlp_adapter: str = Field(default="dicta", alias="APP_HEBREW_NLP_ADAPTER")
+    document_pipeline_adapter: str = Field(
+        default="docling",
+        alias="APP_DOCUMENT_PIPELINE_ADAPTER",
+    )
+    speech_stt_adapter: str = Field(
+        default="faster_whisper",
+        alias="APP_SPEECH_STT_ADAPTER",
+    )
+    retrieval_semantic_adapter: str = Field(
+        default="sentence_transformers",
+        alias="APP_RETRIEVAL_SEMANTIC_ADAPTER",
+    )
+    integration_adapter_mode: str = Field(
+        default="contracts_only",
+        alias="APP_INTEGRATION_ADAPTER_MODE",
+    )
 
 
 class Settings:

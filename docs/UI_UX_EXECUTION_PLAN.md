@@ -7,12 +7,18 @@
 - `docs/ARCHITECTURE.md`, который задаёт system boundaries;
 - `docs/ROADMAP.md`, который задаёт iteration horizon;
 - `docs/EPIC_PATCH_REGISTER.md`, который управляет epic/patch execution.
+- `docs/UI_UX_BLUEPRINT_HEBREW_FIRST.md`, который переводит эту execution-логику в implementation-facing module/screen blueprint.
 
 Этот документ используется так:
 - как canonical reference для workspace delivery;
 - как основа для UI/API contract decisions;
 - как anti-drift слой против backend-only planning;
 - как проверка, что будущие surfaces остаются role-based, object-centric и Hebrew-first.
+
+Связь документов:
+- `docs/UI_UX_EXECUTION_PLAN.md` = control-plane, rules, contracts, acceptance framing
+- `docs/UI_UX_BLUEPRINT_HEBREW_FIRST.md` = module/screen handoff layer for future implementation
+- research docs = premium product direction and integration policy
 
 ## Governing Principles
 - **Role-based workspaces**
